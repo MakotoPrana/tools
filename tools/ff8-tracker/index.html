@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FF8 カンスト任務記録</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="FF8の全ステータスMAX・全カード最大枚数・全アイテム100個のカンストやり込みを記録するトラッカーと攻略ガイド。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Chakra+Petch:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: SeeDの任務報告書。淡々と、正確に、残り件数を示す
+   IDEA: ガーデンの端末に映る任務ログ。進捗はトリプル・トライアドの盤面のように埋まっていく
+   LAYOUT: 上部タブ（進捗/ステータス/カード/アイテム/攻略/データ）。進捗は3目標のリングと「残り」一覧、各一覧は検索＋絞り込み＋数値入力 */
+:root{
+--bg:#eaeef5;--panel:#f8fafd;--line:#cfd7e4;--ink:#17223a;--mute:#5d6a82;
+--acc:#2457b0;--acc2:#3d7be0;--gold:#a8791c;--ok:#2f7a4f;--warn:#b5482d;--chip:#dfe5ef;
+--fd:"Cinzel","Times New Roman",serif;--fj:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;--fn:"Chakra Petch","Zen Kaku Gothic New",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--bg:#0e1422;--panel:#161f33;--line:#2a3550;--ink:#e2e8f3;--mute:#93a0b8;
+--acc:#7ea4ff;--acc2:#a9c2ff;--gold:#e2bb5e;--ok:#6fcf97;--warn:#ff8a6b;--chip:#1f2a42;color-scheme:dark}}
+:root[data-theme="dark"]{
+--bg:#0e1422;--panel:#161f33;--line:#2a3550;--ink:#e2e8f3;--mute:#93a0b8;
+--acc:#7ea4ff;--acc2:#a9c2ff;--gold:#e2bb5e;--ok:#6fcf97;--warn:#ff8a6b;--chip:#1f2a42;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--fj);overflow-x:clip}
+.wrap{max-width:1080px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.wrap{padding-block:18px 6px}
+.back{color:var(--mute);text-decoration:none;font-size:13px}
+.eyebrow{font:700 12px var(--fd);letter-spacing:.22em;color:var(--gold);margin-top:6px}
+h1{margin:2px 0 0;font:700 clamp(24px,5.6vw,36px)/1.15 var(--fj);text-wrap:balance}
+h2{margin:0 0 10px;font:700 19px/1.3 var(--fj);text-wrap:balance}
+h3{margin:0 0 6px;font:700 16px/1.35 var(--fj)}
+.sub{color:var(--mute);font-size:13px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;padding-block:8px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:1 0 auto;min-height:42px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--mute);font:700 14px var(--fj);cursor:pointer}
+nav button[aria-selected="true"]{background:var(--chip);color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+main.wrap{padding-block:16px 90px}
+section[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.goal{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
+.ring{position:relative;width:96px;aspect-ratio:1;max-width:100%}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;font:700 22px var(--fn);color:var(--acc)}
+.goal .k{font:700 11px var(--fd);letter-spacing:.18em;color:var(--mute)}
+.goal .t{font-weight:700;font-size:17px}
+.goal .n{font:500 14px var(--fn);color:var(--mute);font-variant-numeric:tabular-nums}
+.total{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:14px}
+.total .big{font:700 clamp(34px,9vw,52px)/1 var(--fn);color:var(--acc)}
+.bar{height:7px;border-radius:4px;background:var(--chip);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:4px;transition:width .4s}
+.bar.g i{background:linear-gradient(90deg,var(--gold),var(--acc2))}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.row b{font:500 14px var(--fn);white-space:nowrap;font-variant-numeric:tabular-nums}
+.stack{display:grid;gap:9px}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.todo li{display:flex;gap:8px;align-items:baseline;font-size:14px}
+.todo li span:first-child{flex:1}
+.pill{display:inline-block;font:700 11px var(--fj);padding:1px 8px;border-radius:999px;background:var(--chip);color:var(--mute);white-space:nowrap}
+.pill.w{color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn);background:transparent}
+.pill.ok{color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok);background:transparent}
+.pill.r{color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:transparent}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.controls input[type=search]{flex:1 1 220px}
+.controls select{flex:1 1 140px}
+input,select,textarea{font:16px var(--fj);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:42px}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{min-height:42px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:700 14px var(--fj);cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:700 13px var(--fn);cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+.count{font-size:13px;color:var(--mute);margin:2px 2px 8px}
+.list{display:grid;gap:6px}
+.it{background:var(--panel);border:1px solid var(--line);border-radius:11px}
+.it.done{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.it .hd{display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:54px}
+.lv{flex:none;width:38px;height:38px;border-radius:8px;display:grid;place-content:center;font:700 13px var(--fn);background:var(--chip);color:var(--mute);text-align:center;line-height:1}
+.lv small{display:block;font-size:9px;letter-spacing:.08em}
+.lv.rare{background:transparent;box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold)}
+.nm{flex:1;cursor:pointer}
+.nm .j{font-weight:700;line-height:1.3}
+.nm .e{font-size:12.5px;color:var(--mute);line-height:1.35}
+.qty{flex:none;display:flex;align-items:center;gap:4px}
+.qty input{width:64px;text-align:right;font:500 16px var(--fn);min-height:38px;padding:4px 6px}
+.qty .of{font:500 13px var(--fn);color:var(--mute);width:38px}
+.qty button{min-width:34px;min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:700 14px var(--fn);cursor:pointer;padding:0 6px}
+.qty button.mx{color:var(--acc)}
+.it.done .qty .of{color:var(--ok);font-weight:700}
+.body{border-top:1px solid var(--line);padding:10px 12px;display:grid;gap:8px;font-size:14px}
+.body label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.body label input{width:110px}
+.body label input.wide{flex:1 1 180px;width:auto}
+.more{display:flex;justify-content:center;margin-top:10px}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ch .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.ch .top .name{font-weight:700;font-size:18px}
+.ch .top .sc{font:700 14px var(--fn);color:var(--mute)}
+.ch.done .top .sc{color:var(--ok)}
+.st{display:grid;grid-template-columns:1fr;gap:5px}
+.sr{display:grid;grid-template-columns:4.6em 1fr 74px 40px;gap:8px;align-items:center}
+.sr .l{font-size:14px;color:var(--mute)}
+.sr .bar{margin:0}
+.sr input{width:74px;text-align:right;font:500 15px var(--fn);min-height:36px;padding:3px 6px}
+.sr button{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--acc);font:700 11px var(--fn);cursor:pointer;padding:0}
+.sr.max .l{color:var(--ok);font-weight:700}
+.sr.max input{color:var(--ok)}
+.opts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:12px;font-size:14px}
+.opts label{display:flex;gap:6px;align-items:center}
+.opts input{min-height:auto;width:18px;height:18px}
+.guide{display:grid;gap:10px;max-width:820px}
+details.gd{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+details.gd>summary{cursor:pointer;padding:13px 16px;font-weight:700;font-size:16px;list-style:none;display:flex;gap:10px;align-items:baseline}
+details.gd>summary::-webkit-details-marker{display:none}
+details.gd>summary::before{content:"▸";color:var(--acc);transition:transform .15s}
+details.gd[open]>summary::before{transform:rotate(90deg)}
+details.gd .in{padding:0 16px 14px;font-size:15px}
+details.gd .in p{margin:0 0 10px}
+details.gd .in ul,details.gd .in ol{margin:0 0 10px;padding-left:1.3em}
+details.gd .in li{margin-bottom:4px}
+.tbl{overflow-x:auto;margin:0 0 10px}
+.tbl table{border-collapse:collapse;font-size:14px;min-width:460px;width:100%}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tbl th{color:var(--mute);font-weight:700;font-size:13px}
+.note{font-size:13px;color:var(--mute)}
+.callout{border-left:3px solid var(--warn);padding:6px 12px;background:var(--chip);border-radius:0 8px 8px 0;font-size:14px;margin:0 0 10px}
+kbd,.mono{font-family:var(--fn)}
+.form{display:grid;gap:10px}
+textarea{width:100%;min-height:120px;font:13px var(--fn)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.show{opacity:1}
+@media (max-width:520px){.qty .pm{display:none}.goal{grid-template-columns:80px 1fr}.ring{width:80px}}
+</style>
+</head>
+<body>
+<header class="wrap">
+<a class="back" href="../">‹ ツール一覧</a>
+<div class="eyebrow">FINAL FANTASY VIII · COMPLETION LOG</div>
+<h1>FF8 カンスト任務記録</h1>
+<div class="sub">全ステータスMAX・全カード最大枚数・全アイテム100個の進み具合を記録します。<span id="sync">保存先：確認中…</span></div>
+</header>
+<nav><div class="wrap" role="tablist">
+<button role="tab" data-t="prog" aria-selected="true">進捗</button>
+<button role="tab" data-t="stats" aria-selected="false">ステータス</button>
+<button role="tab" data-t="cards" aria-selected="false">カード</button>
+<button role="tab" data-t="items" aria-selected="false">アイテム</button>
+<button role="tab" data-t="guide" aria-selected="false">攻略ガイド</button>
+<button role="tab" data-t="data" aria-selected="false">データ</button>
+</div></nav>
+
+<main class="wrap">
+<!-- ===== 進捗 ===== -->
+<section id="prog">
+<div class="card" style="margin-bottom:14px">
+<div class="total"><span class="big" id="totalPct">0%</span><span class="sub">3つの目標の平均達成率</span></div>
+<div class="grid g3" id="goals"></div>
+</div>
+<div class="grid g2">
+<div class="card"><h2>Disc 4 までに終わらせること</h2><p class="note" style="margin:0 0 8px">Disc 4 ではカード勝負ができません。カード勝負でしか集められないカードを先に。</p><ul class="todo" id="todoDisc"></ul></div>
+<div class="card"><h2>カードのレベル別</h2><div class="stack" id="cardLv"></div></div>
+<div class="card"><h2>アイテムの分類別</h2><div class="stack" id="itemCat"></div></div>
+<div class="card"><h2>キャラクター別</h2><div class="stack" id="charSum"></div></div>
+</div>
+</section>
+
+<!-- ===== ステータス ===== -->
+<section id="stats" hidden>
+<div class="opts">
+<label><input type="checkbox" id="optEH"> 回避・命中も目標に含める</label>
+<label><input type="checkbox" id="optEx"> ラグナ・キロス・ウォード・サイファー・イデアも記録する</label>
+</div>
+<p class="note" style="margin:0 0 12px">ステータス画面の数値を入力します。目標は Lv100・HP9999・その他255。「MAX」で上限値を入れます。</p>
+<div class="chars" id="chars"></div>
+</section>
+
+<!-- ===== カード ===== -->
+<section id="cards" hidden>
+<div class="controls">
+<input type="search" id="cq" placeholder="カード名で検索" autocomplete="off">
+<select id="cs">
+<option value="">すべての状態</option>
+<option value="todo">未完了</option>
+<option value="zero">未所持（0枚）</option>
+<option value="done">最大枚数に到達</option>
+<option value="disc">カード勝負が必要（Lv6以上）</option>
+</select>
+</div>
+<div class="chips" id="cLv"></div>
+<div class="count" id="cCnt"></div>
+<div class="list" id="cList"></div>
+</section>
+
+<!-- ===== アイテム ===== -->
+<section id="items" hidden>
+<div class="controls">
+<input type="search" id="iq" placeholder="アイテム名で検索" autocomplete="off">
+<select id="ic"></select>
+<select id="is">
+<option value="">すべての状態</option>
+<option value="todo">未完了</option>
+<option value="zero">未所持（0個）</option>
+<option value="done">目標に到達</option>
+<option value="lim">入手数が限られるもの</option>
+</select>
+</div>
+<div class="count" id="iCnt"></div>
+<div class="list" id="iList"></div>
+<div class="more"><button class="btn" id="iMore" hidden>さらに表示</button></div>
+</section>
+
+<!-- ===== 攻略 ===== -->
+<section id="guide" hidden>
+<div class="guide">
+
+<details class="gd" open><summary>はじめに：目標と版の違い</summary><div class="in">
+<p>このアプリの「カンスト」は次の3つです。</p>
+<div class="tbl"><table>
+<tr><th>目標</th><th>上限</th><th>合計</th></tr>
+<tr><td>ステータス</td><td>Lv100・HP9999・力/体力/魔力/精神/素早さ/運/回避/命中 255</td><td>主要6人×10項目</td></tr>
+<tr><td>カード</td><td>Lv1〜7は各100枚（コヨコヨだけ1枚）、Lv8〜10のレアカードは各1枚</td><td>110種・7,634枚</td></tr>
+<tr><td>アイテム</td><td>各100個（全種類を同時に持てます）</td><td>約200種</td></tr>
+</table></div>
+<p><b>遊ぶ版で難しさが大きく変わります。</b></p>
+<ul>
+<li><b>リマスター版</b>：「3倍速」「エンカウントなし」「バトルアシスト（HP・ATB・特殊技）」のブーストが使えます。稼ぎは3倍速で、移動はエンカウントなしで時間を短くできます。</li>
+<li><b>Steam版（2013年版）</b>：ランチャーの「マジックブースター」「全アイテム入手」などの追加機能があります。使うかどうかは自分ルールで決めてください。</li>
+<li><b>PS版・旧PC版</b>：ポケットステーションや「おでかけチョコボ」でしか取れないアイテムがあります。</li>
+</ul>
+<p class="note">アイテム名やカード名は版や攻略本で表記が違うことがあります。アイテムの行を開くと名前を直せます。</p>
+</div></details>
+
+<details class="gd"><summary>おすすめの進め方（ロードマップ）</summary><div class="in">
+<ol>
+<li><b>Disc 1〜3：レアカードを取りこぼさない。</b>キャラクターが持っているレアカードには期限があります（下の「カード」参照）。勝負の前にセーブし、負けてレアカードを取られたらリセットします。</li>
+<li><b>ケツァクウァトルの「カード変化」を早めに覚える。</b>カードをアイテムに変える要の能力です。ただしレアカードは変化させると基本的に戻らないので、変化は「コンプ用の1枚」を確保してから。</li>
+<li><b>Disc 3 終盤（ラグナロク入手後）にカード勝負で Lv6〜7 を100枚に。</b>ボスカードはカード勝負でしか増やせません。Disc 4 では勝負できなくなります。</li>
+<li><b>精製アビリティを揃えて、アイテムと強化アイテムを量産。</b>「GF能力薬精製」「禁断薬精製」などで、店売りの品から HPアップ・パワーアップ などを作ります。</li>
+<li><b>最後にレベル100と能力値255。</b>敵のレベルは味方のレベルに合わせて上がるので、レベル上げは稼ぎがひととおり終わってからが楽です。</li>
+<li><b>Disc 4 でモンスターから取れるカードとアイテムの仕上げ。</b>「カード」コマンドでのカード化、ぬすむ、ドロップはDisc 4 でもできます。</li>
+</ol>
+</div></details>
+
+<details class="gd"><summary>ステータス：レベル100と能力値255</summary><div class="in">
+<h3>ジャンクション込みで255にする（表示値のカンスト）</h3>
+<ul>
+<li>各能力に高位魔法を100個ずつジャンクションします。アルテマは多くの能力を大きく上げるので最優先。ほかの欄にもトリプル・オーラ・フルケア・メテオ・メルトン・ホーリー・フレアなど上位魔法を。</li>
+<li>キャラアビリティ「力+60%」「HP+80%」などの能力値アップ系を付けます。付けられる数を増やす「アビリティ×4」はロゼッタ石で覚えます。</li>
+<li>魔法を100個集めるには、ドローより「魔法精製」が速いです。カードやアイテムを精製してアルテマなどを作ります。</li>
+</ul>
+<h3>素の能力値を上げる（強化アイテム）</h3>
+<p>強化アイテムは使うと素の能力が上がります（HPアップは最大HP+10、その他は+1）。店売りの品を精製して作るのが基本です。</p>
+<div class="tbl"><table>
+<tr><th>強化アイテム</th><th>上がる能力</th><th>主な作り方</th></tr>
+<tr><td>HPアップ</td><td>最大HP +10</td><td>巨人の指輪 →（GF能力薬精製）ガイアの指輪 →（禁断薬精製）HPアップ</td></tr>
+<tr><td>パワーアップ</td><td>力 +1</td><td>パワーリスト×100 →（GF能力薬精製）ハイパーリスト×10 →（禁断薬精製）パワーアップ×1。素材はエスタで購入</td></tr>
+<tr><td>ガードアップ</td><td>体力 +1</td><td>店売りの防具系素材から精製</td></tr>
+<tr><td>マジックアップ</td><td>魔力 +1</td><td>店売りの冠系素材から精製</td></tr>
+<tr><td>マインドアップ</td><td>精神 +1</td><td>フォースの腕輪 などから精製</td></tr>
+<tr><td>スピードアップ</td><td>素早さ +1</td><td>店売りでは作れません。エイジスの守り（バリアシステム×50から）や、ロケットエンジン（アーヴァインのカード）経由など</td></tr>
+<tr><td>ラックアップ</td><td>運 +1</td><td>店売りでは作れません。呪いの爪・ダークマターから運の書を経由するルートなど</td></tr>
+</table></div>
+<p class="note">精製の個数や素材は資料によって記載が違います。精製メニューで必要数を確かめてから素材を買ってください。1個作るのに数十万〜200万ギル程度かかるものがあり、素の能力値を全部255にするのは非常に長い作業です。</p>
+<h3>レベルアップボーナス</h3>
+<p>「HPボーナス」「力ボーナス」「体力ボーナス」「魔力ボーナス」「精神ボーナス」を付けたままレベルが上がると、1レベルごとに HP+30 / 能力+1 されます。低レベルのまま覚えてからレベルを上げると素の能力を大きく稼げます。レベルは下げられないので、この方法をとるなら序盤から「カード」コマンドや「エンカウントなし」で経験値を抑えて進めます。</p>
+<h3>レベル100</h3>
+<ul>
+<li>Disc 3 でラグナロクを手に入れた後、<b>サボテンダーの島</b>のサボテンダーは経験値が多く、レベル上げの定番です。</li>
+<li>リマスター版は3倍速を併用すると短時間で済みます。</li>
+</ul>
+</div></details>
+
+<details class="gd"><summary>カード：110種コンプと最大枚数</summary><div class="in">
+<div class="callout">Disc 4 ではカード勝負ができません。Lv6〜7 のボスカードを100枚にするのと、Lv8〜10 のレアカード集めは Disc 3 までに終わらせます。</div>
+<ul>
+<li><b>Lv1〜5（モンスターカード）</b>：ケツァクウァトルの「カード」コマンドで、敵をカードにして集めます。Disc 4 でもできます。カードにできないもの（バイセージ・ハンズなど）は勝負で集めます。</li>
+<li><b>Lv6〜7（ボスカード）</b>：カード勝負でしか増えません。ラグナロク入手後に、手持ちの強い相手（ガーデンの生徒、CC団、各地のカードプレイヤー）と勝負を繰り返します。</li>
+<li><b>コヨコヨ（Lv5）</b>：1枚しか持てないレアカードです。コヨコヨに「エリクサー」を5個与えると手に入ります。</li>
+<li><b>Lv8〜10（GF・キャラクターカード）</b>：各1枚だけ。持ち主と勝負して奪います。変化させると基本的に二度と手に入りません。</li>
+</ul>
+<h3>取り逃しやすいレアカード</h3>
+<ul>
+<li><b>シヴァ</b>：白いSeeDの船でゾーンに「となりのカノジョ」を渡すともらえます。</li>
+<li><b>ケツァクウァトル</b>：ドールの駅長が所持。<b>イフリート</b>：ドドンナ学園長が所持。<b>セイレーン</b>：ドールのパブのオーナーが所持。</li>
+<li><b>リノア</b>：カーウェイ大佐が所持。手持ちにイフリートのカードが必要です。</li>
+<li><b>ラグナ</b>：ルナサイドベースのエルオーネが所持。対戦できる期間がとても短いので注意。</li>
+<li><b>ウォード</b>：オダイン博士が所持。<b>キロス</b>：カードクイーンにカードを取られた状態で現れる黒い服の男が所持。</li>
+<li><b>セクレト・ミノタウロス</b>：名も無き王の墓でブラザーズを倒すと手に入ります。</li>
+</ul>
+<h3>勝負のコツ</h3>
+<ul>
+<li>勝負の前に必ずセーブ。負けたらリセットします。</li>
+<li>地方ルールは勝負するたびに広まり、不利なルール（ランダム等）が混ざることがあります。ルールの扱いはカードクイーンのイベントや CC団で調整できます。</li>
+<li>Lv6〜7 を100枚集めるのは、相手が出すカードを奪う作業の繰り返しです。強いカードを持つ相手を選び、取得ルールが「ワン」でも狙いのカードだけを取ります。</li>
+</ul>
+<p class="note">所持者の情報は版や攻略資料で記載が違う場合があります。</p>
+</div></details>
+
+<details class="gd"><summary>アイテム：全種類100個</summary><div class="in">
+<ul>
+<li><b>カード変化</b>：もっとも効率のよい入手方法です。カード一覧の各行に変化後のアイテムを載せています（例：ベヒーモス×10 → バリアシステム、トライエッジ×40 → ジェットエンジン）。</li>
+<li><b>精製</b>：「回復薬精製」「ST薬精製」「弾薬精製」「道具精製」「GF回復薬精製」「GF能力薬精製」「禁断薬精製」で、手持ちのアイテムを別のアイテムに変えます。</li>
+<li><b>ショップ</b>：トンベリの「ショップ呼び出し」でどこからでも買えます。「顔なじみ」で品揃えが増え、「割引」で安くなります。</li>
+<li><b>ぬすむ・ドロップ</b>：呪いの爪とダークマターなど、敵からしか取れない素材は、出やすい戦闘を繰り返します（大海のよどみの戦闘が定番）。</li>
+<li><b>リマスター版</b>：おでかけチョコボの代わりに、リノアの「アンジェロサーチ」で限定アイテムが拾えることがあります。</li>
+</ul>
+<h3>100個集められないもの</h3>
+<p>「魔女のてがみ」「となりのカノジョ」「ソロモンの指輪」「魔法のランプ」「オカルトファンIII・IV」は入手手段が限られ、版によっては1個しか手に入らないとされています。このアプリでは初期の目標を1個にしています。目標は行を開くと変えられます。</p>
+</div></details>
+
+<details class="gd"><summary>ギル稼ぎ</summary><div class="in">
+<ul>
+<li>SeeDランクを高く保つと、定期的に給料が入ります。</li>
+<li>高値で売れるアイテムをカード変化や精製で作って売ります。「割引」「顔なじみ」を覚えると売買の効率が上がります。</li>
+<li>強化アイテムを素から作る場合は大量のギルが必要です。先にギルを貯めてから素材を買い込みます。</li>
+</ul>
+</div></details>
+
+</div>
+</section>
+
+<!-- ===== データ ===== -->
+<section id="data" hidden>
+<div class="grid g2">
+<div class="card form">
+<h2>バックアップ</h2>
+<p class="note" style="margin:0">記録をJSONで書き出し・読み込みできます。別の端末に移すときにも使えます。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="expBtn">書き出してコピー</button><button class="btn" id="impBtn">下の欄から読み込む</button></div>
+<textarea id="io" placeholder="ここにJSONが入ります" aria-label="バックアップのJSON"></textarea>
+</div>
+<div class="card form">
+<h2>リセット</h2>
+<p class="note" style="margin:0">すべての記録を消します。元に戻せません。</p>
+<div><button class="btn" id="resetBtn">記録をすべてリセット</button></div>
+<p class="note" style="margin:0">このツールは非公式のファン製ツールです。株式会社スクウェア・エニックスとは関係ありません。データは各種攻略情報をもとにまとめたもので、版によって違う場合があります。</p>
+</div>
+</div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1800)}
+
+/* ---------- データ ---------- */
+const CHARS=[["squall","スコール"],["zell","ゼル"],["selphie","セルフィ"],["quistis","キスティス"],["rinoa","リノア"],["irvine","アーヴァイン"]];
+const XCHARS=[["laguna","ラグナ"],["kiros","キロス"],["ward","ウォード"],["seifer","サイファー"],["edea","イデア"]];
+const STATS=[["lv","Lv",100],["hp","HP",9999],["str","力",255],["vit","体力",255],["mag","魔力",255],["spr","精神",255],["spd","素早さ",255],["eva","回避",255],["hit","命中",255],["luk","運",255]];
+
+/* カード "名前|カード変化|メモ" レベル順 */
+const CRAW={
+1:"ハウリザード|ネジ×5;フンゴオンゴ|眠り粉;バイトバグ|;レッドマウス|;プリヌラ|;ゲイラ|;ゲスパー|;フォカロルフェイク|;ブラットソウル|ゾンビパウダー;ケダチク|;コカトリス|",
+2:"グラット|魔石;ブエル|魔石;メズマライズ|メズマライズの刃;グヘイスアイ|南極の風;ベルヘルメルヘル|ノコギリの刃;スラストエイビス|風切り羽;ヘッジヴァイパー|毒の牙;クリープス|サンゴのかけら;グレンデル|竜のウロコ;ダブルハガー|魔石;グランデアーロ|とがった爪",
+3:"ライフフォビドン|味方殺しの剣;エサンスーシ|恐竜の骨;トライフェイス|呪いの爪;フォカロル|水の結晶;ゴージュシール|北極の風;オチュー|オチューの触手;SAM08G|;ワイルドフック|とがった爪;サボテンダー|サボテンのトゲ;トンベリ|ほうちょう;アビスウォーム|風車",
+4:"グラナトゥム|5枚→ヒーリングメイル;バイセージ・ハンズ|魔導石（カード化不可）;アルケオダイノス|2枚→恐竜の骨;ボム|ボムのかけら;ブリッツ|ダイナモ石;ウェンディゴ|鉄球;クアール|5枚→命の指輪;ガルキマセラ|魔導石;ドラゴンイゾルデ|4枚→闘気のかけら;アダマンタイマイ|3枚→カメのこうら;メルトドラゴン|3枚→赤い牙",
+5:"鉄巨人|3枚→星々のかけら;ベヒーモス|10枚→バリアシステム;キマイラブレイン|10枚→復活の指輪;コヨコヨ|食欲魔人のナベ（エリクサー5個を与えて入手）;インビンシブル|鉄パイプ;GIM47N|速射弾×10;モルボル|4枚→モルボルの触手;ルブルムドラゴン|10枚→火竜の牙;エルノーイル|10枚→エネルギー結晶体;トンベリキング|ほうちょう;ウェッジ・ビッグス|エクスポーション",
+6:"風神・雷神|エクスポーション;エルヴィオレ|デスストーン×10;X-ATM092|2枚→カメのこうら;グラナルド|Gリターナー;ナムタル・ウトク|10枚→サークレット;シュメルケ|コカトリスの羽;アバドン|暗黒弾×30;ドルメン|破壊弾×30;オイルシッパー|火炎弾×30;シュミ族|5枚→勝負師の魂;コキュートス|ホーリーストーン×10",
+7:"プロパゲーター|Gメガポーション;ジャボテンダー|サボテンのトゲ;トライエッジ|40枚→ジェットエンジン;ガルガンチュア|10枚→ちからだすき;機動兵器8型BIS|シェルストーン×10;アンドロ|Gメガポーション;ティアマト|フレアストーン×10;BGH251F2|プロテスストーン×10;ウルフラマイター|メテオストーン×5;カトブレパス|リネームカード;アルテマウェポン|アルテマストーン",
+8:"デブチョコボ|ラブラブG×100;アンジェロ|エリクサー×100;ギルガメッシュ|聖戦の薬×10;コモーグリ|ペットハウス×100;コチョコボ|;ケツァクウァトル|ダイナモ石×100・ドールの駅長;シヴァ|北極の風×100・ゾーン（となりのカノジョ）;イフリート|エレメントアタック×3・ドドンナ;セイレーン|ステータスアタック×3・ドールのパブのオーナー;セクレト|恐竜の骨×100・名も無き王の墓;ミノタウロス|アダマンタイン×10・名も無き王の墓",
+9:"カーバンクル|光のカーテン×3;ディアボロス|ブラックホール×100;リヴァイアサン|医術の心得×3;オーディン|死者の魂×100;パンデモニウム|風車×100;ケルベロス|ダッシュシューズ×100;アレクサンダー|月のカーテン×3;フェニックス|フェニックスの魂×3;バハムート|ラストエリクサー×100;グラシャラボラス|ステータスガード×3;エデン|モンクの心得×3",
+10:"スコール|スリースターズ×3・ラグナ;サイファー|ダイヤアーマー×3・シド;イデア|ロイヤルクラウン×3・イデア;リノア|魔神の腕輪×3・カーウェイ大佐（イフリートのカードが必要）;ゼル|ハイパーリスト×3・ゼルの母;アーヴァイン|ロケットエンジン×3;キスティス|ソウルオブサマサ×3・トゥリープFC会員;セルフィ|エレメントガード×3・セルフィの友人;ラグナ|英雄の薬×100・エルオーネ（期間限定）;キロス|加速装置×3・黒い服の男;ウォード|ガイアの指輪×3・オダイン博士"};
+const CARDS=[];
+for(const lv in CRAW){CRAW[lv].split(";").forEach((s,i)=>{const [n,m]=s.split("|");CARDS.push({id:"c"+lv+"_"+i,lv:+lv,n,m:m||"",max:(+lv>=8||n==="コヨコヨ")?1:100})})}
+const CARD_TOTAL=CARDS.reduce((a,c)=>a+c.max,0);
+
+/* アイテム 分類: "名前|メモ"（メモ先頭が ! なら入手数限定・初期目標1） */
+const IRAW={
+"回復":"ポーション;ポーション改;ハイポーション;ハイポーション改;エクスポーション;メガポーション;フェニックスの尾;メガフェニックス;エリクサー;ラストエリクサー|バハムートのカード変化で100個;毒消し;金の針;目薬;山彦草;聖水;万能薬;万能薬改",
+"バトル":"英雄の薬試作型;英雄の薬|ラグナのカード変化で100個;聖戦の薬試作型;聖戦の薬|ギルガメッシュのカード変化で10個;シェルストーン;プロテスストーン;オーラストーン;デスストーン;ホーリーストーン;フレアストーン;メテオストーン;アルテマストーン;ギサールの野菜|チョコボの森で購入;フェニックスの羽;ゆうじょうのあかし",
+"宿泊":"テント;ペットハウス|コモーグリのカード変化で100個;コテージ",
+"G.F.回復":"Gポーション;Gハイポーション;Gメガポーション;Gリターナー;ラブラブG|デブチョコボのカード変化で100個",
+"G.F.能力":"リネームカード;忘れ草;HPの書;力の書;体力の書;魔力の書;精神の書;早さの書;運の書;エイジスの守り|バリアシステム×50から精製;エレメントアタック;エレメントガード;ステータスアタック;ステータスガード;ロゼッタ石|アビリティ×4を覚える;魔法の書;GFの書;ドローの書;アイテムの書;勝負師の魂;いやしの指輪;フェニックスの魂;救急箱;ボムの魂;食欲魔人のナベ|コヨコヨのカード変化など;モグのお守り",
+"キャラ能力":"鉄パイプ;星々のかけら;エネルギー結晶体;ソウルオブサマサ;ヒーリングメイル;シルバーメイル;ゴールドアーマー;ダイヤアーマー;復活の指輪;巨人の指輪;ガイアの指輪;ちからだすき;パワーリスト;ハイパーリスト;カメのこうら;オリハルコン;アダマンタイン;ルーンの腕輪;フォースの腕輪;魔神の腕輪;サークレット;ヒプノクラウン;ロイヤルクラウン;ジェットエンジン;ロケットエンジン;月のカーテン;鋼鉄のカーテン;光のカーテン;加速装置;モンクの心得;騎士の心得;医術の心得;ハンドレッドニードル;スリースターズ;リボン;ダッシュシューズ",
+"弾薬":"通常弾;散弾;暗黒弾;火炎弾;破壊弾;速射弾;徹甲弾;波動弾",
+"精製素材":"魔石;魔導石;魔術石;オチューの触手;いやしの水;コカトリスの羽;ゾンビパウダー;軽量化;とがった爪;ネジ;ノコギリの刃;メズマライズの刃;吸血の牙;闘気のかけら;味方殺しの剣;眠り粉;命の指輪;竜のウロコ;魚のヒレ;竜のヒレ;沈黙の粉;毒の粉;死者の魂;ほうちょう;サボテンのトゲ;シャーマンの石;燃料;ボムのかけら;赤い牙;北極の風;南極の風;ダイナモ石;風切り羽;毒の牙;鉄球;月の石;恐竜の骨;風車;竜の牙;火竜の牙;モルボルの触手;ささやき草;レーザーキャノン;バリアシステム;動力装置;ダークマター|大海のよどみなどで盗む;速射砲;呪いの爪|大海のよどみなどで盗む;ブラックホール;水の結晶;ミサイル;謎の液体;クモの糸;サンゴのかけら",
+"強化":"HPアップ|最大HP+10;パワーアップ|力+1;ガードアップ|体力+1;マジックアップ|魔力+1;マインドアップ|精神+1;スピードアップ|素早さ+1;ラックアップ|運+1",
+"雑誌":"月刊武器 創刊号;月刊武器 3月号;月刊武器 4月号;月刊武器 5月号;月刊武器 6月号;月刊武器 7月号;月刊武器 8月号;格闘王 001;格闘王 002;格闘王 003;格闘王 004;格闘王 005;ペット通信 Vol.1;ペット通信 Vol.2;ペット通信 Vol.3;ペット通信 Vol.4;ペット通信 Vol.5;ペット通信 Vol.6;オカルトファン I;オカルトファン II;オカルトファン III|!購入できず、版によっては1個のみ;オカルトファン IV|!購入できず、版によっては1個のみ",
+"限定":"となりのカノジョ|!シヴァのカード入手に使う;魔女のてがみ|!1個のみ;ソロモンの指輪|!グラシャラボラス入手に使う;魔法のランプ|!使うとディアボロス戦"};
+const ICATS=Object.keys(IRAW);
+const ITEMS=[];
+ICATS.forEach((c,ci)=>IRAW[c].split(";").forEach((s,i)=>{let [n,m]=s.split("|");m=m||"";const lim=m.startsWith("!");if(lim)m=m.slice(1);ITEMS.push({id:"i"+ci+"_"+i,c,n,m,lim})}));
+
+/* ---------- 状態 ---------- */
+const LSK="ff8-tracker-v1";
+const blank=()=>({st:{},cards:{},items:{},tgt:{},ren:{},opt:{eh:true,ex:false},ts:0});
+let S=blank();
+try{const x=JSON.parse(localStorage.getItem(LSK)||"null");if(x)S=Object.assign(blank(),x)}catch(e){}
+const clamp=(v,mx)=>Math.max(0,Math.min(mx,Math.round(+v||0)));
+const iname=it=>S.ren[it.id]||it.n;
+const itgt=it=>S.tgt[it.id]!=null?S.tgt[it.id]:(it.lim?1:100);
+const statsOn=()=>STATS.filter(s=>S.opt.eh||(s[0]!=="eva"&&s[0]!=="hit"));
+const charsOn=()=>S.opt.ex?CHARS.concat(XCHARS):CHARS;
+
+/* ---------- 保存（アカウントに同期、なければこの端末） ---------- */
+let docRef=null,saveTimer=null;
+function save(){
+  S.ts=Date.now();
+  try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}
+  clearTimeout(saveTimer);
+  if(docRef)saveTimer=setTimeout(()=>{docRef.set({state:JSON.stringify(S)}).then(()=>$("sync").textContent="保存先：アカウント（同期済み）").catch(()=>$("sync").textContent="保存先：この端末（同期に失敗）")},700);
+}
+const unwrap=s=>{if(!s)return null;if(typeof s.data==="function")return s.data();if(s.data&&typeof s.data==="object")return s.data;return s};
+(async()=>{
+  try{
+    if(!window.claude||!claude.use){$("sync").textContent="保存先：この端末";return}
+    const timer=setTimeout(()=>{if(!docRef)$("sync").textContent="保存先：この端末"},10000);
+    const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+    if(!d||!u){clearTimeout(timer);$("sync").textContent="保存先：この端末";return}
+    const id=await u.id();
+    const ref=d.collection("data/users/"+id).doc("progress");
+    const v=unwrap(await ref.get());clearTimeout(timer);docRef=ref;
+    if(v&&v.state){const r=JSON.parse(v.state);if((r.ts||0)>(S.ts||0)){S=Object.assign(blank(),r);try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}renderAll()}else if((S.ts||0)>(r.ts||0))save()}
+    else if(S.ts)save();
+    $("sync").textContent="保存先：アカウント（同期済み）";
+  }catch(e){$("sync").textContent="保存先：この端末"}
+})();
+
+/* ---------- 集計 ---------- */
+function statSum(){let a=0,b=0,per={};for(const [k,n] of charsOn()){let x=0;const st=S.st[k]||{};for(const [s,,mx] of statsOn()){if((+st[s]||0)>=mx)x++}per[k]=[x,statsOn().length];a+=x;b+=statsOn().length}return {a,b,per}}
+function cardSum(){let n=0,kinds=0,have=0;const lv={};for(const c of CARDS){const v=Math.min(c.max,S.cards[c.id]||0);n+=v;if(v>=c.max)kinds++;if(v>0)have++;const L=lv[c.lv]||(lv[c.lv]=[0,0]);L[0]+=v;L[1]+=c.max}return {n,kinds,have,lv}}
+function itemSum(){let n=0,t=0,kinds=0;const cat={};for(const it of ITEMS){const g=itgt(it),v=Math.min(g,S.items[it.id]||0);n+=v;t+=g;if(v>=g)kinds++;const C=cat[it.c]||(cat[it.c]=[0,0]);C[0]+=v>=g?1:0;C[1]++}return {n,t,kinds,cat}}
+const pct=(a,b)=>b?a/b*100:0;
+function bar(label,a,b,cls){const p=pct(a,b);return `<div><div class="row"><span>${esc(label)}</span><b>${a.toLocaleString()} / ${b.toLocaleString()}</b></div><div class="bar ${cls||""}"><i style="width:${p}%"></i></div></div>`}
+function ring(p){const R=40,C=2*Math.PI*R;return `<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--chip)" stroke-width="9"/>${p>0?`<circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--acc)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}"/>`:""}</svg><b>${Math.floor(p)}%</b></div>`}
+
+/* ---------- 進捗 ---------- */
+function renderProg(){
+  const s=statSum(),c=cardSum(),i=itemSum();
+  const ps=pct(s.a,s.b),pc=pct(c.n,CARD_TOTAL),pi=pct(i.n,i.t);
+  $("totalPct").textContent=((ps+pc+pi)/3).toFixed(1)+"%";
+  $("goals").innerHTML=
+   `<div class="goal">${ring(ps)}<div><div class="k">STATUS</div><div class="t">ステータス</div><div class="n">上限到達 ${s.a} / ${s.b} 項目</div></div></div>`+
+   `<div class="goal">${ring(pc)}<div><div class="k">TRIPLE TRIAD</div><div class="t">カード</div><div class="n">${c.n.toLocaleString()} / ${CARD_TOTAL.toLocaleString()} 枚<br>最大 ${c.kinds}/110種・所持 ${c.have}/110種</div></div></div>`+
+   `<div class="goal">${ring(pi)}<div><div class="k">ITEMS</div><div class="t">アイテム</div><div class="n">${i.n.toLocaleString()} / ${i.t.toLocaleString()} 個<br>目標到達 ${i.kinds}/${ITEMS.length}種</div></div></div>`;
+  $("cardLv").innerHTML=Object.keys(c.lv).map(l=>bar("Lv"+l+(l>=8?"（レア）":""),c.lv[l][0],c.lv[l][1],l>=8?"g":"")).join("");
+  $("itemCat").innerHTML=ICATS.map(k=>bar(k+"（種類）",i.cat[k][0],i.cat[k][1])).join("");
+  $("charSum").innerHTML=charsOn().map(([k,n])=>bar(n,s.per[k][0],s.per[k][1])).join("");
+  const need=CARDS.filter(x=>x.lv>=6&&(S.cards[x.id]||0)<x.max);
+  const rare=need.filter(x=>x.lv>=8),boss=need.filter(x=>x.lv<8);
+  let h="";
+  if(rare.length)h+=`<li><span>未入手のレアカード（Lv8〜10）</span><span class="pill w">${rare.length}種</span></li>`+rare.slice(0,6).map(x=>`<li><span>　${esc(x.n)}<span class="note">　${esc(x.m.split("・").slice(1).join("・"))}</span></span><span class="pill r">Lv${x.lv}</span></li>`).join("")+(rare.length>6?`<li><span class="note">　ほか ${rare.length-6} 種</span></li>`:"");
+  if(boss.length){const left=boss.reduce((a,x)=>a+x.max-(S.cards[x.id]||0),0);h+=`<li><span>100枚に届いていないボスカード（Lv6〜7）</span><span class="pill w">${boss.length}種・残り${left.toLocaleString()}枚</span></li>`}
+  $("todoDisc").innerHTML=h||`<li><span>カード勝負が必要なカードはすべて揃っています。</span><span class="pill ok">完了</span></li>`;
+}
+
+/* ---------- ステータス ---------- */
+function renderStats(){
+  $("optEH").checked=!!S.opt.eh;$("optEx").checked=!!S.opt.ex;
+  $("chars").innerHTML=charsOn().map(([k,n])=>{
+    const st=S.st[k]||{};let x=0;const so=statsOn();
+    const rows=so.map(([s,l,mx])=>{const v=st[s];const m=(+v||0)>=mx;if(m)x++;return `<div class="sr${m?" max":""}"><span class="l">${l}</span><div class="bar"><i style="width:${pct(Math.min(+v||0,mx),mx)}%"></i></div><input type="number" inputmode="numeric" min="0" max="${mx}" id="st_${k}_${s}" data-c="${k}" data-s="${s}" value="${v==null?"":v}" aria-label="${n} ${l}"><button data-mx="${k}|${s}" aria-label="${n}の${l}を上限に">MAX</button></div>`}).join("");
+    return `<div class="card ch${x===so.length?" done":""}"><div class="top"><span class="name">${n}</span><span class="sc">${x} / ${so.length}</span></div><div class="st">${rows}</div><div style="margin-top:8px;display:flex;justify-content:flex-end"><button class="btn sm" data-all="${k}">すべてMAXにする</button></div></div>`}).join("");
+}
+$("chars").addEventListener("change",e=>{const t=e.target.closest("input[data-c]");if(!t)return;const mx=STATS.find(s=>s[0]===t.dataset.s)[2];const st=S.st[t.dataset.c]||(S.st[t.dataset.c]={});if(t.value==="")delete st[t.dataset.s];else st[t.dataset.s]=clamp(t.value,mx);save();renderStats();renderProg()});
+$("chars").addEventListener("click",e=>{const b=e.target.closest("[data-mx],[data-all]");if(!b)return;
+  if(b.dataset.mx){const [k,s]=b.dataset.mx.split("|");(S.st[k]||(S.st[k]={}))[s]=STATS.find(x=>x[0]===s)[2]}
+  else{const k=b.dataset.all;const st=S.st[k]||(S.st[k]={});statsOn().forEach(([s,,mx])=>st[s]=mx);toast("すべて上限にしました")}
+  save();renderStats();renderProg()});
+$("optEH").addEventListener("change",e=>{S.opt.eh=e.target.checked;save();renderAll()});
+$("optEx").addEventListener("change",e=>{S.opt.ex=e.target.checked;save();renderAll()});
+
+/* ---------- カード ---------- */
+let cLv=0;
+$("cLv").innerHTML=`<button data-l="0" aria-pressed="true">全Lv</button>`+[1,2,3,4,5,6,7,8,9,10].map(l=>`<button data-l="${l}" aria-pressed="false">Lv${l}</button>`).join("");
+$("cLv").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cLv=+b.dataset.l;$("cLv").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderCards()});
+function qtyHTML(kind,id,v,mx){return `<div class="qty"><button class="pm" data-d="-1" data-k="${kind}" data-id="${id}" aria-label="1減らす">−</button><input type="number" inputmode="numeric" min="0" max="${mx}" id="q_${id}" data-k="${kind}" data-id="${id}" value="${v}" aria-label="所持数"><button class="pm" data-d="1" data-k="${kind}" data-id="${id}" aria-label="1増やす">+</button><span class="of">/${mx}</span><button class="mx" data-d="max" data-k="${kind}" data-id="${id}">MAX</button></div>`}
+function renderCards(){
+  const q=$("cq").value.trim(),f=$("cs").value;
+  const arr=CARDS.filter(c=>{const v=S.cards[c.id]||0;if(cLv&&c.lv!==cLv)return false;if(q&&!c.n.includes(q)&&!c.m.includes(q))return false;
+    if(f==="todo"&&v>=c.max)return false;if(f==="zero"&&v>0)return false;if(f==="done"&&v<c.max)return false;if(f==="disc"&&c.lv<6)return false;return true});
+  $("cCnt").textContent=arr.length+"種";
+  $("cList").innerHTML=arr.length?arr.map(c=>{const v=S.cards[c.id]||0,r=c.max===1;
+    return `<div class="it${v>=c.max?" done":""}"><div class="hd"><span class="lv${r?" rare":""}"><small>LV</small>${c.lv}</span><div class="nm"><div class="j">${esc(c.n)}${r?' <span class="pill r">レア・1枚</span>':""}${c.lv>=6&&c.lv<=7?' <span class="pill">勝負のみ</span>':""}</div><div class="e">${c.m?"カード変化："+esc(c.m):""}</div></div>${qtyHTML("c",c.id,v,c.max)}</div></div>`}).join(""):`<div class="empty">条件に合うカードがありません</div>`;
+}
+$("cq").addEventListener("input",renderCards);$("cs").addEventListener("change",renderCards);
+
+/* ---------- アイテム ---------- */
+let iShown=80;const iOpen=new Set();
+$("ic").innerHTML=`<option value="">すべての分類</option>`+ICATS.map(c=>`<option>${esc(c)}</option>`).join("");
+function renderItems(){
+  const q=$("iq").value.trim(),fc=$("ic").value,f=$("is").value;
+  const arr=ITEMS.filter(it=>{const v=S.items[it.id]||0,g=itgt(it);if(fc&&it.c!==fc)return false;if(q&&!iname(it).includes(q)&&!it.n.includes(q))return false;
+    if(f==="todo"&&v>=g)return false;if(f==="zero"&&v>0)return false;if(f==="done"&&v<g)return false;if(f==="lim"&&!it.lim)return false;return true});
+  $("iCnt").textContent=arr.length+"種";
+  $("iList").innerHTML=arr.length?arr.slice(0,iShown).map(it=>{const v=S.items[it.id]||0,g=itgt(it),op=iOpen.has(it.id);
+    const body=op?`<div class="body"><label>目標の個数 <input type="number" inputmode="numeric" min="0" max="100" id="tg_${it.id}" data-tg="${it.id}" value="${g}"></label><label>表示名 <input class="wide" id="rn_${it.id}" data-rn="${it.id}" value="${esc(iname(it))}" placeholder="${esc(it.n)}"></label><div class="note">分類：${esc(it.c)}${S.ren[it.id]?"・元の名前："+esc(it.n):""}</div></div>`:"";
+    return `<div class="it${v>=g?" done":""}"><div class="hd"><div class="nm" data-open="${it.id}" role="button" tabindex="0" aria-expanded="${op}"><div class="j">${esc(iname(it))}${it.lim?' <span class="pill r">入手数限定</span>':""}</div><div class="e">${esc(it.c)}${it.m?"・"+esc(it.m):""}</div></div>${qtyHTML("i",it.id,v,g)}</div>${body}</div>`}).join(""):`<div class="empty">条件に合うアイテムがありません</div>`;
+  $("iMore").hidden=arr.length<=iShown;
+}
+let iqT;$("iq").addEventListener("input",()=>{clearTimeout(iqT);iqT=setTimeout(()=>{iShown=80;renderItems()},150)});
+$("ic").addEventListener("change",()=>{iShown=80;renderItems()});$("is").addEventListener("change",()=>{iShown=80;renderItems()});
+$("iMore").addEventListener("click",()=>{iShown+=80;renderItems()});
+function toggleOpen(id){iOpen.has(id)?iOpen.delete(id):iOpen.add(id);renderItems()}
+$("iList").addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(o)toggleOpen(o.dataset.open)});
+$("iList").addEventListener("keydown",e=>{const o=e.target.closest("[data-open]");if(o&&(e.key==="Enter"||e.key===" ")){e.preventDefault();toggleOpen(o.dataset.open)}});
+$("iList").addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.tg){const id=t.dataset.tg,it=ITEMS.find(x=>x.id===id);const g=clamp(t.value,100);if(g===(it.lim?1:100))delete S.tgt[id];else S.tgt[id]=g;save();renderItems();renderProg()}
+  else if(t.dataset.rn!=null){const id=t.dataset.rn,it=ITEMS.find(x=>x.id===id);const v=t.value.trim();if(!v||v===it.n)delete S.ren[id];else S.ren[id]=v;save();renderItems();toast("名前を変更しました")}
+});
+
+/* ---------- 共通の個数操作 ---------- */
+function setQty(k,id,v){const store=k==="c"?S.cards:S.items;const mx=k==="c"?CARDS.find(x=>x.id===id).max:itgt(ITEMS.find(x=>x.id===id));v=clamp(v,k==="c"?mx:100);if(v)store[id]=v;else delete store[id];save();k==="c"?renderCards():renderItems();renderProg()}
+document.addEventListener("click",e=>{const b=e.target.closest(".qty button[data-d]");if(!b)return;const {k,id,d}=b.dataset;const store=k==="c"?S.cards:S.items;
+  const mx=k==="c"?CARDS.find(x=>x.id===id).max:itgt(ITEMS.find(x=>x.id===id));
+  setQty(k,id,d==="max"?mx:(store[id]||0)+(+d))});
+document.addEventListener("change",e=>{const t=e.target.closest(".qty input[data-k]");if(!t)return;setQty(t.dataset.k,t.dataset.id,t.value)});
+
+/* ---------- データ ---------- */
+$("expBtn").addEventListener("click",async()=>{const t=JSON.stringify(S);$("io").value=t;try{await navigator.clipboard.writeText(t);toast("コピーしました")}catch(e){$("io").select();toast("欄の中のテキストを手動でコピーしてください")}});
+$("impBtn").addEventListener("click",()=>{try{const r=JSON.parse($("io").value);if(!r||typeof r!=="object"||!r.cards||!r.items)throw 0;S=Object.assign(blank(),r);save();renderAll();toast("読み込みました")}catch(e){toast("JSONの形式が正しくありません。書き出したテキストをそのまま貼ってください")}});
+let arm=0;$("resetBtn").addEventListener("click",()=>{if(Date.now()-arm>3000){arm=Date.now();$("resetBtn").textContent="もう一度押すとリセット";setTimeout(()=>$("resetBtn").textContent="記録をすべてリセット",3000);return}S=blank();save();renderAll();$("resetBtn").textContent="記録をすべてリセット";toast("リセットしました")});
+
+/* ---------- タブ ---------- */
+const TABS=["prog","stats","cards","items","guide","data"];
+function tab(t){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));TABS.forEach(s=>$(s).hidden=s!==t)}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{tab(b.dataset.t);try{history.replaceState(null,"","#"+b.dataset.t)}catch(e){}}));
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.includes(h))tab(h)});
+function renderAll(){renderProg();renderStats();renderCards();renderItems()}
+const h=location.hash.slice(1);if(TABS.includes(h))tab(h);
+renderAll();
+}
+</script>
+</body>
+</html>
