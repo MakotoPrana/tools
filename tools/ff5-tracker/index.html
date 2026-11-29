@@ -191,7 +191,7 @@ details.cl>summary .mini{margin-left:auto}
 <a class="back" href="../">‹ ツール一覧</a>
 <div class="eyebrow">FINAL FANTASY V · PIXEL REMASTER · COMPLETION LOG</div>
 <h1>FF5 クリスタル踏破記録</h1>
-<div class="sub">全ジョブマスター・全魔法・全ステータス・全アイテム・図鑑の進み具合を記録します（ピクセルリマスター版）。<span id="sync">保存先：確認中…</span></div>
+<div class="sub">全ジョブマスター・全魔法・全ステータス・武器防具を含む全アイテム・図鑑の進み具合を記録します（ピクセルリマスター版）。<span id="sync">保存先：確認中…</span></div>
 </header>
 <nav><div class="wrap" role="tablist">
 <button role="tab" data-t="prog" aria-selected="true">進捗</button>
@@ -217,6 +217,7 @@ details.cl>summary .mini{margin-left:auto}
 <div class="card"><h2>キャラクター別のジョブマスター</h2><div class="stack" id="jobSum"></div></div>
 <div class="card"><h2>魔法の系統別</h2><div class="stack" id="magSum"></div></div>
 <div class="card"><h2>図鑑・そのほかの内訳</h2><div class="stack" id="xSum"></div></div>
+<div class="card"><h2>アイテムの分類別（目標到達の種類数）</h2><div class="stack" id="itemCat"></div></div>
 </div>
 </section>
 
@@ -252,6 +253,7 @@ details.cl>summary .mini{margin-left:auto}
 <section id="items" hidden>
 <div class="controls">
 <input type="search" id="iq" placeholder="アイテム名で検索" autocomplete="off">
+<select id="ig"><option value="">道具・武器・防具すべて</option><option>道具</option><option>武器</option><option>防具</option></select>
 <select id="ic"></select>
 <select id="is">
 <option value="">すべての状態</option>
@@ -260,26 +262,26 @@ details.cl>summary .mini{margin-left:auto}
 <option value="done">目標に到達</option>
 </select>
 </div>
+<div class="opts"><label><input type="checkbox" id="eq99"> 武器・防具も99個を目標にする（オフのときは1個＝入手で達成）</label></div>
 <div class="count" id="iCnt"></div>
 <div class="list" id="iList"></div>
 <div class="card form" style="margin-top:14px">
 <h2>アイテムを追加</h2>
-<p class="note" style="margin:0">一覧にない道具や、集めたい装備を追加できます。</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="addName" placeholder="アイテム名" style="flex:1 1 200px"><select id="addCat" style="flex:1 1 140px"></select><button class="btn pri" id="addBtn">追加</button></div>
+<p class="note" style="margin:0">一覧にない道具や装備を追加できます。ゲームに無い項目や名前の違う項目は、行を開いて「一覧から外す」「表示名」で直せます。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="addName" placeholder="アイテム名" style="flex:1 1 200px"><select id="addCat" style="flex:1 1 140px"><option>道具</option><option>武器</option><option>防具</option></select><button class="btn pri" id="addBtn">追加</button></div>
+<div id="hidBox"></div>
 </div>
 </section>
 
 <section id="extra" hidden>
-<div class="xsec"><h2>モンスター図鑑・装備・ギル・実績</h2></div>
+<div class="xsec"><h2>モンスター図鑑・ギル・実績</h2></div>
 <div class="card" style="margin-bottom:14px"><div class="kv">
 <label for="xBe">図鑑の登録数</label><div style="display:flex;gap:6px;align-items:center"><input type="number" inputmode="numeric" min="0" id="xBe" placeholder="登録数" style="max-width:100px"> / <input type="number" inputmode="numeric" min="0" id="xBeT" placeholder="総数" style="max-width:100px"></div>
-<label for="xWp">武器の種類</label><div style="display:flex;gap:6px;align-items:center"><input type="number" inputmode="numeric" min="0" id="xWp" placeholder="所持" style="max-width:100px"> / <input type="number" inputmode="numeric" min="0" id="xWpT" placeholder="総数" style="max-width:100px"></div>
-<label for="xAr">防具の種類</label><div style="display:flex;gap:6px;align-items:center"><input type="number" inputmode="numeric" min="0" id="xAr" placeholder="所持" style="max-width:100px"> / <input type="number" inputmode="numeric" min="0" id="xArT" placeholder="総数" style="max-width:100px"></div>
 <label for="xGil">所持ギル</label><div><input type="number" inputmode="numeric" min="0" id="xGil" placeholder="0"> <span class="mini" id="xGilP"></span></div>
 <label for="xGilT">ギルの目標</label><input type="number" inputmode="numeric" min="1" id="xGilT">
 <label for="xAch">実績・トロフィー</label><div style="display:flex;gap:6px;align-items:center"><input type="number" inputmode="numeric" min="0" id="xAch" placeholder="取得数" style="max-width:100px"> / <input type="number" inputmode="numeric" min="0" id="xAchT" placeholder="総数" style="max-width:100px"></div>
 </div>
-<p class="note" style="margin:8px 0 10px">総数を空欄か 0 にしている項目は集計に含めません。図鑑の総数は、ゲーム内の図鑑で番号の最大値を確かめて入れてください。</p>
+<p class="note" style="margin:8px 0 10px">総数を空欄か 0 にしている項目は集計に含めません。図鑑の総数は、ゲーム内の図鑑で番号の最大値を確かめて入れてください。武器・防具は「アイテム」タブで1つずつ記録します。</p>
 <div class="tg" id="chList"></div>
 </div>
 </section>
@@ -292,10 +294,10 @@ details.cl>summary .mini{margin-left:auto}
 <tr><td>ジョブ</td><td>4人 × 21ジョブをマスター（すっぴんを除く）</td></tr>
 <tr><td>ステータス</td><td>Lv99・HP9999・MP999・力/素早さ/体力/魔力 99</td></tr>
 <tr><td>魔法</td><td>白・黒・時空 各18、召喚15、青魔法30、歌8、魔法剣18</td></tr>
-<tr><td>アイテム</td><td>道具は各99個。装備は種類の数で記録</td></tr>
+<tr><td>アイテム</td><td>道具・武器・防具 約210種。道具は各99個、装備は入手（設定で99個にも）</td></tr>
 <tr><td>図鑑・そのほか</td><td>モンスター図鑑、ギル、実績、オメガと神竜</td></tr>
 </table></div>
-<p class="note">ピクセルリマスター版を前提にしています。アイテム名・魔法名は表記ゆれがあり、アイテムの行を開くと名前を直せます。</p>
+<p class="note">ピクセルリマスター版を前提にしています。ピクセルリマスター版で手に入らない装備（アルテマウェポン、アポカリプス、ロイヤルクラウン、ローブオブロード、フォースシールドなど GBA 版の追加品）は一覧に入れていません。アイテム名・魔法名は表記ゆれがあり、アイテムの行を開くと名前を直したり一覧から外したりできます。</p>
 </div></details>
 <details class="gd"><summary>ジョブマスターと ABP</summary><div class="in">
 <ul>
@@ -321,6 +323,8 @@ details.cl>summary .mini{margin-left:auto}
 <details class="gd"><summary>アイテム・装備</summary><div class="in">
 <ul>
 <li>道具は各99個まで持てます。店で買えるものは、ブーストでギルの倍率を上げてから買い込みます。</li>
+<li>武器・防具は初期設定では「1個入手」で達成です。アイテムタブで「武器・防具も99個を目標にする」をオンにすると99個が目標になります。宝箱や1回限りの入手しかない装備は99個にできないので、行を開いて目標を1に戻してください。</li>
+<li>源氏の盾・兜・鎧・小手はギルガメッシュから盗みます。正宗・ウィザードロッドなどは封印城クーザーにあります。</li>
 <li>ギルガメッシュとの戦闘で盗めるもの（源氏装備など）は、その戦闘を逃すと取れません。</li>
 <li>バル城の地下では、ブレイブブレイドとチキンナイフのどちらか一方しか手に入りません。</li>
 </ul>
@@ -374,12 +378,36 @@ const MAGIC=[
 ["a","青魔法","ゴブリンパンチ;しのせんこく;アクアブレス;レベル5デス;レベル4グラビガ;レベル2オールド;レベル3フレア;かえるのうた;こびとのうた;フラッシュ;タイムスリップ;つきのふえ;デスクロー;エアロ;エアロラ;エアロガ;ガードオファ;じばく;きゅうけつ;マジックハンマー;マイティガード;はりせんぼん;ゆうごう;マインドブラスト;ミサイル;ホワイトウインド;しのルーレット;くろのしょうげき;ダークスパーク;ゾンビブレス"],
 ["u","歌","ちからのうた;すばやさのうた;たいりょくのうた;まりょくのうた;えいゆうのうた;レクイエム;あいのうた;ゆうわくのうた"]];
 const MG=[];MAGIC.forEach(([k,t,raw])=>raw.split(";").forEach((n,i)=>MG.push({id:k+i,k,t,n})));
-const IRAW={
-"回復":"ポーション;ハイポーション;エーテル;ターボエーテル;エリクサー;フェニックスの尾;毒消し;目薬;乙女のキッス;金の針;うちでの小槌;聖水;万能薬;テント;コテージ",
-"戦闘・投げる":"手裏剣;風魔手裏剣;けむりだま;ボムのかけら;南極の風;ゼウスの怒り",
-"ドリンク":"パワードリンク;スピードドリンク;ジャイアントドリンク",
-"調合素材":"ドラゴンの牙;カメのこうら;ダークマター"};
-const ICATS=Object.keys(IRAW).concat("装備・その他");
+/* アイテム: [大分類, 分類, "名前;名前|メモ"]  メモ先頭 ! は入手数限定 */
+const IDEF=[
+["道具","回復","ポーション;ハイポーション;エーテル;エリクサー;フェニックスの尾;毒消し;目薬;乙女のキッス;金の針;うちでの小槌;聖水;万能薬;テント;コテージ"],
+["道具","投げる・戦闘","手裏剣;風魔手裏剣;かとんのまきもの;すいとんのまきもの;らいじんのまきもの;南極の風;ゼウスの怒り;ボムのかけら"],
+["道具","ドリンク","パワードリンク;スピードドリンク;ジャイアントドリンク;バッカスの酒"],
+["道具","調合素材","ドラゴンの牙|盗む・敵から;カメのこうら|盗む・敵から;ダークマター|盗む・敵から;ラミアのうろこ|盗む・敵から"],
+["武器","短剣","ダガー;ミスリルナイフ;メイジマッシャー;マインゴーシュ;オリハルコン;エアナイフ;盗賊のナイフ;ダンシングダガー;マンイーター;アサシンダガー;チキンナイフ|!バル城地下でブレイブブレイドとどちらか一方"],
+["武器","忍者刀","小太刀;佐助の刀"],
+["武器","剣","ブロードソード;ロングソード;ミスリルソード;さんごの剣;古代の剣;眠りの剣;ルーンブレイド;グレートソード;エクスカリパー;エンハンスソード"],
+["武器","騎士剣","フレイムタン;アイスブランド;ブラッドソード;ディフェンダー;エクスカリバー;ラグナロク|次元の狭間;ブレイブブレイド|!バル城地下でチキンナイフとどちらか一方"],
+["武器","槍","スピア;ミスリルスピア;トライデント;ウィンドスピア;パルチザン;サンダースピア;ツインランサー;ホーリーランス;飛竜の槍"],
+["武器","斧・ハンマー","バトルアクス;ミスリルハンマー;オーガキラー;ウォーハンマー;デスシックル;ポイズンアクス;ガイアハンマー;ルーンアクス;トールハンマー;巨人の斧;フレイル;モーニングスター"],
+["武器","刀","阿修羅;風切りの刃;備前長船;虎徹;菊一文字;村雨;正宗|封印城クーザー"],
+["武器","ロッド","ロッド;炎のロッド;氷のロッド;雷のロッド;ポイズンロッド;リリスのロッド;ウィザードロッド|封印城クーザー;ふしぎなロッド"],
+["武器","杖","杖;癒しの杖;力の杖;光の杖;賢者の杖;さばきのつえ"],
+["武器","弓矢","銀の弓矢;炎の弓矢;氷の弓矢;雷の弓矢;暗闇の弓矢;キラーボウ;与一の弓;アルテミスの弓"],
+["武器","竪琴","銀の竪琴;夢の竪琴;ラミアの竪琴;アポロンの竪琴"],
+["武器","鞭","鞭;チェーンウィップ;電撃鞭;炎の鞭;竜のひげ;ビーストキラー"],
+["武器","鐘","ダイアのベル;大地のベル;ルーンのベル"],
+["武器","手投げ","ブーメラン;ムーンリング;ライジングサン"],
+["防具","盾","かわのたて;ブロンズシールド;アイアンシールド;ミスリルシールド;ゴールドシールド;イージスのたて;ダイアのたて;フレイムシールド;アイスシールド;クリスタルのたて;げんじのたて|ギルガメッシュから盗む"],
+["防具","兜","ブロンズヘルム;アイアンヘルム;ミスリルヘルム;ゴールドヘルム;ダイアの兜;クリスタルヘルム;源氏の兜|ギルガメッシュから盗む"],
+["防具","帽子","皮の帽子;羽根付き帽子;とんがり帽子;グリーンベレー;ねじり鉢巻;タイガーマスク;黒頭巾;金の髪飾り;サークレット;ラミアのティアラ;いばらの冠;ヒュプノクラウン;リボン"],
+["防具","鎧","ブロンズアーマー;アイアンアーマー;ミスリルメイル;ゴールドアーマー;ダイアアーマー;クリスタルメイル;源氏の鎧|ギルガメッシュから盗む"],
+["防具","軽装鎧","皮の服;銅の胸当て;拳法着;銀の胸当て;忍の衣;力だすき;ダイアの胸当て;ミラージュベスト;黒装束;ボーンメイル"],
+["防具","ローブ・服","木綿のローブ;シルクのローブ;光のローブ;くろのローブ;しろのローブ;詩人の服;大地の衣;天使の白衣;レインボードレス"],
+["防具","アクセサリ","ミスリルの小手;盗賊の小手;巨人の小手;源氏の小手|ギルガメッシュから盗む;銀の腕輪;ダイアの腕輪;珊瑚の指輪;炎の指輪;天使の指輪;呪いの指輪;守りの指輪;皮の靴;赤い靴;エルメスの靴;エルフのマント;銀のめがね;カイザーナックル"]];
+const GROUPS=["道具","武器","防具"];
+const ICATS=IDEF.map(d=>d[1]).concat("追加した項目");
+const BASE_ITEMS=[];IDEF.forEach(([g,c,raw])=>raw.split(";").forEach(x=>{let [n,m]=x.split("|");m=m||"";const lim=m.startsWith("!");if(lim)m=m.slice(1);BASE_ITEMS.push({id:"n:"+c+":"+n,g,c,n,m,lim,eq:g!=="道具"})}));
 const TODOS=[
 [1,"召喚","シヴァ","ウォルス城で戦って勝つと入手。","第1世界のみ","m:s3"],
 [1,"歌","あいのうた","イストリーの村で、羊に蹴られた先にいる吟遊詩人と話す。","第1世界のみ","m:u6"],
@@ -410,12 +438,18 @@ const TIPS=[
 
 /* ---------- 状態 ---------- */
 const LSK="ff5-tracker-v1";
-const blank=()=>({jobs:{},st:{},mg:{},items:{},tgt:{},ren:{},custom:[],td:{},tp:{},x:{},opt:{},ts:0});
+const blank=()=>({jobs:{},st:{},mg:{},items:{},tgt:{},ren:{},custom:[],hid:{},td:{},tp:{},x:{},opt:{},ts:0});
 let S=blank();
 try{const x=JSON.parse(localStorage.getItem(LSK)||"null");if(x)S=Object.assign(blank(),x)}catch(e){}
-const ITEMS=()=>{const a=[];Object.keys(IRAW).forEach((c,ci)=>IRAW[c].split(";").forEach((n,i)=>a.push({id:"i"+ci+"_"+i,c,n})));return a.concat(S.custom||[])};
+/* 旧版（道具27種・番号のID）の記録を引き継ぐ */
+function migrate(){const OLD=[["回復","ポーション;ハイポーション;エーテル;ターボエーテル;エリクサー;フェニックスの尾;毒消し;目薬;乙女のキッス;金の針;うちでの小槌;聖水;万能薬;テント;コテージ"],["投げる・戦闘","手裏剣;風魔手裏剣;けむりだま;ボムのかけら;南極の風;ゼウスの怒り"],["ドリンク","パワードリンク;スピードドリンク;ジャイアントドリンク"],["調合素材","ドラゴンの牙;カメのこうら;ダークマター"]];
+  let moved=false;OLD.forEach(([c,raw],ci)=>raw.split(";").forEach((n,i)=>{const o="i"+ci+"_"+i,nw="n:"+c+":"+n;for(const k of ["items","tgt","ren"]){if(S[k]&&S[k][o]!=null){if(BASE_ITEMS.some(b=>b.id===nw))S[k][nw]=S[k][o];delete S[k][o];moved=true}}}));
+  (S.custom||[]).forEach(c=>{if(!ICATS.includes(c.c))c.c="追加した項目"});return moved}
+migrate();
+const ITEMS=()=>BASE_ITEMS.filter(b=>!S.hid[b.id]).concat((S.custom||[]).map(c=>Object.assign({g:c.g||"道具",m:"",eq:(c.g||"道具")!=="道具"},c)));
 const iname=it=>S.ren[it.id]||it.n;
-const itgt=it=>S.tgt[it.id]!=null?S.tgt[it.id]:99;
+const itgt=it=>S.tgt[it.id]!=null?S.tgt[it.id]:(it.eq&&!S.opt.eq99?1:99);
+const iDef=it=>it.eq&&!S.opt.eq99?1:99;
 
 let docRef=null,saveTimer=null;
 function save(){S.ts=Date.now();try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}
@@ -437,10 +471,10 @@ const unwrap=s=>{if(!s)return null;if(typeof s.data==="function")return s.data()
 const jobSum=()=>{let a=0;const per={};CHARS.forEach(([k])=>{const n=JOBS.filter((_,i)=>(S.jobs[k]||{})[i]).length;per[k]=n;a+=n});return {a,b:CHARS.length*JOBS.length,per}};
 const statSum=()=>{let a=0;CHARS.forEach(([k])=>{const st=S.st[k]||{};STATS.forEach(([s,,mx])=>{if((+st[s]||0)>=mx)a++})});return {a,b:CHARS.length*STATS.length}};
 const magSum=()=>{const g={};MAGIC.forEach(([k,t])=>g[k]=[t,0,0]);MG.forEach(m=>{g[m.k][2]++;if(S.mg[m.id])g[m.k][1]++});const a=MG.filter(m=>S.mg[m.id]).length;return {a,b:MG.length,g}};
-const itemSum=()=>{let n=0,t=0,k=0;ITEMS().forEach(it=>{const g=itgt(it),v=Math.min(g,S.items[it.id]||0);n+=v;t+=g;if(v>=g)k++});return {n,t,k,len:ITEMS().length}};
+const itemSum=()=>{let n=0,t=0,k=0;const grp={};ITEMS().forEach(it=>{const g=itgt(it),v=Math.min(g,S.items[it.id]||0);n+=v;t+=g;if(v>=g)k++;const G=grp[it.c]||(grp[it.c]=[0,0]);if(v>=g)G[0]++;G[1]++});return {n,t,k,len:ITEMS().length,grp}};
 function xSum(){const x=S.x||{};const parts=[];
   const pair=(l,a,b)=>{if(+b>0)parts.push([l,Math.min(+a||0,+b),+b])};
-  pair("モンスター図鑑",x.be,x.beT);pair("武器の種類",x.wp,x.wpT);pair("防具の種類",x.ar,x.arT);pair("実績・トロフィー",x.ach,x.achT);
+  pair("モンスター図鑑",x.be,x.beT);pair("実績・トロフィー",x.ach,x.achT);
   const gT=+x.gilT||9999999;parts.push(["ギル（万）",Math.floor(Math.min(+x.gil||0,gT)/1e4),Math.floor(gT/1e4)]);
   parts.push(["オメガ撃破",x.omega?1:0,1]);parts.push(["神竜撃破",x.shinryu?1:0,1]);
   const p=parts.reduce((a,q)=>a+q[1]/q[2],0)/parts.length*100;return {parts,p}}
@@ -457,6 +491,7 @@ function renderProg(){
   $("jobSum").innerHTML=CHARS.map(([k,n])=>bar(n,j.per[k],JOBS.length)).join("");
   $("magSum").innerHTML=MAGIC.map(([k])=>bar(m.g[k][0],m.g[k][1],m.g[k][2])).join("");
   $("xSum").innerHTML=x.parts.map(([l,a,b])=>bar(l,a,b)).join("");
+  $("itemCat").innerHTML=ICATS.filter(c=>i.grp[c]).map(c=>bar(c,i.grp[c][0],i.grp[c][1])).join("");
   const left=TODOS.map((t,i)=>[t,i]).filter(([t,i])=>!tdDone(t,i));
   $("todoNext").innerHTML=left.length?left.slice(0,8).map(([t])=>`<li><span>${esc(t[2])}<span class="note">　${esc(t[4])}</span></span><span class="pill w">第${t[0]}世界</span></li>`).join("")+(left.length>8?`<li><span class="note">ほか ${left.length-8} 件（時限TODO タブ）</span></li>`:""):`<li><span>取り逃しやすい項目はすべて済みました。</span><span class="pill ok">完了</span></li>`;
 }
@@ -509,30 +544,36 @@ $("magList").addEventListener("click",e=>{const b=e.target.closest("button");if(
 
 /* ---------- アイテム ---------- */
 const iOpen=new Set();
-$("ic").innerHTML=`<option value="">すべての分類</option>`+ICATS.map(c=>`<option>${esc(c)}</option>`).join("");
-$("addCat").innerHTML=ICATS.map(c=>`<option${c==="装備・その他"?" selected":""}>${esc(c)}</option>`).join("");
+
+
 function renderItems(){
-  const q=$("iq").value.trim(),fc=$("ic").value,f=$("is").value;
-  const arr=ITEMS().filter(it=>{const v=S.items[it.id]||0,g=itgt(it);if(fc&&it.c!==fc)return false;if(q&&!iname(it).includes(q))return false;if(f==="todo"&&v>=g)return false;if(f==="zero"&&v>0)return false;if(f==="done"&&v<g)return false;return true});
-  $("iCnt").textContent=arr.length+"種";
+  $("eq99").checked=!!S.opt.eq99;
+  const q=$("iq").value.trim(),fg=$("ig").value,fc=$("ic").value,f=$("is").value;
+  $("ic").innerHTML=`<option value="">すべての分類</option>`+ICATS.filter(c=>!fg||IDEF.some(d=>d[1]===c&&d[0]===fg)||c==="追加した項目").map(c=>`<option${c===fc?" selected":""}>${esc(c)}</option>`).join("");
+  const arr=ITEMS().filter(it=>{const v=S.items[it.id]||0,g=itgt(it);if(fg&&it.g!==fg)return false;if(fc&&it.c!==fc)return false;if(q&&!iname(it).includes(q))return false;if(f==="todo"&&v>=g)return false;if(f==="zero"&&v>0)return false;if(f==="done"&&v<g)return false;return true});
+  $("iCnt").textContent=arr.length+"種";renderHid();
   $("iList").innerHTML=arr.length?arr.map(it=>{const v=S.items[it.id]||0,g=itgt(it),op=iOpen.has(it.id),cu=String(it.id).startsWith("u");
-    const body=op?`<div class="body"><label>目標の個数 <input type="number" inputmode="numeric" min="0" max="99" id="tg_${it.id}" data-tg="${it.id}" value="${g}"></label><label>表示名 <input class="wide" id="rn_${it.id}" data-rn="${it.id}" value="${esc(iname(it))}"></label>${cu?`<div><button class="btn sm" data-del="${it.id}">この項目を削除</button></div>`:""}</div>`:"";
-    return `<div class="it${v>=g?" done":""}"><div class="hd"><div class="nm" data-open="${it.id}" role="button" tabindex="0" aria-expanded="${op}"><div class="j">${esc(iname(it))}</div><div class="e">${esc(it.c)}</div></div><div class="qty"><button class="pm" data-d="-1" data-id="${it.id}" aria-label="1減らす">−</button><input type="number" inputmode="numeric" min="0" max="${g}" id="q_${it.id}" data-q="${it.id}" value="${v}" aria-label="所持数"><button class="pm" data-d="1" data-id="${it.id}" aria-label="1増やす">+</button><span class="of">/${g}</span><button class="mx" data-d="max" data-id="${it.id}">MAX</button></div></div>${body}</div>`}).join(""):`<div class="empty">条件に合うアイテムがありません</div>`}
+    const body=op?`<div class="body"><label>目標の個数 <input type="number" inputmode="numeric" min="0" max="99" id="tg_${it.id}" data-tg="${it.id}" value="${g}"></label><label>表示名 <input class="wide" id="rn_${it.id}" data-rn="${it.id}" value="${esc(iname(it))}"></label><div>${cu?`<button class="btn sm" data-del="${it.id}">この項目を削除</button>`:`<button class="btn sm" data-hide="${it.id}">一覧から外す</button>`}</div></div>`:"";
+    return `<div class="it${v>=g?" done":""}"><div class="hd"><div class="nm" data-open="${it.id}" role="button" tabindex="0" aria-expanded="${op}"><div class="j">${esc(iname(it))}${it.lim?' <span class="pill r">入手数限定</span>':""}</div><div class="e">${esc(it.g)}・${esc(it.c)}${it.m?"・"+esc(it.m):""}</div></div><div class="qty"><button class="pm" data-d="-1" data-id="${it.id}" aria-label="1減らす">−</button><input type="number" inputmode="numeric" min="0" max="${g}" id="q_${it.id}" data-q="${it.id}" value="${v}" aria-label="所持数"><button class="pm" data-d="1" data-id="${it.id}" aria-label="1増やす">+</button><span class="of">/${g}</span><button class="mx" data-d="max" data-id="${it.id}">MAX</button></div></div>${body}</div>`}).join(""):`<div class="empty">条件に合うアイテムがありません</div>`}
 const findIt=id=>ITEMS().find(x=>x.id===id);
 function setQty(id,v){const it=findIt(id);v=clamp(v,99);if(v)S.items[id]=v;else delete S.items[id];save();renderItems();renderProg()}
 $("iList").addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(o){iOpen.has(o.dataset.open)?iOpen.delete(o.dataset.open):iOpen.add(o.dataset.open);renderItems();return}
   const b=e.target.closest("button[data-d]");if(b){const id=b.dataset.id,it=findIt(id);setQty(id,b.dataset.d==="max"?itgt(it):(S.items[id]||0)+(+b.dataset.d));return}
+  const hb=e.target.closest("[data-hide]");if(hb){S.hid[hb.dataset.hide]=1;save();renderItems();renderProg();toast("一覧から外しました（下の欄から戻せます）");return}
   const d=e.target.closest("[data-del]");if(d){const id=d.dataset.del;S.custom=S.custom.filter(x=>x.id!==id);delete S.items[id];delete S.tgt[id];delete S.ren[id];save();renderItems();renderProg();toast("削除しました")}});
 $("iList").addEventListener("keydown",e=>{const o=e.target.closest("[data-open]");if(o&&(e.key==="Enter"||e.key===" ")){e.preventDefault();iOpen.has(o.dataset.open)?iOpen.delete(o.dataset.open):iOpen.add(o.dataset.open);renderItems()}});
 $("iList").addEventListener("change",e=>{const t=e.target;
   if(t.dataset.q)setQty(t.dataset.q,t.value);
-  else if(t.dataset.tg){const g=clamp(t.value,99);if(g===99)delete S.tgt[t.dataset.tg];else S.tgt[t.dataset.tg]=g;save();renderItems();renderProg()}
+  else if(t.dataset.tg){const g=clamp(t.value,99),it=findIt(t.dataset.tg);if(g===iDef(it))delete S.tgt[t.dataset.tg];else S.tgt[t.dataset.tg]=g;save();renderItems();renderProg()}
   else if(t.dataset.rn){const it=findIt(t.dataset.rn),v=t.value.trim();if(!v||v===it.n)delete S.ren[it.id];else S.ren[it.id]=v;save();renderItems();toast("名前を変更しました")}});
-$("iq").addEventListener("input",renderItems);$("ic").addEventListener("change",renderItems);$("is").addEventListener("change",renderItems);
-$("addBtn").addEventListener("click",()=>{const n=$("addName").value.trim();if(!n){toast("アイテム名を入れてください");return}S.custom.push({id:"u"+Date.now().toString(36),c:$("addCat").value,n});$("addName").value="";save();renderItems();renderProg();toast("追加しました：「"+n+"」")});
+$("iq").addEventListener("input",renderItems);$("ic").addEventListener("change",renderItems);$("is").addEventListener("change",renderItems);$("ig").addEventListener("change",()=>{$("ic").value="";renderItems()});
+$("eq99").addEventListener("change",e=>{S.opt.eq99=e.target.checked;save();renderItems();renderProg()});
+function renderHid(){const ids=Object.keys(S.hid||{});$("hidBox").innerHTML=ids.length?`<p class="note" style="margin:6px 0">一覧から外した項目：${ids.map(id=>{const b=BASE_ITEMS.find(x=>x.id===id);return b?`<button class="btn sm" data-unhide="${esc(id)}" style="margin:2px">${esc(b.n)} を戻す</button>`:""}).join("")}</p>`:""}
+$("hidBox").addEventListener("click",e=>{const b=e.target.closest("[data-unhide]");if(!b)return;delete S.hid[b.dataset.unhide];save();renderItems();renderProg()});
+$("addBtn").addEventListener("click",()=>{const n=$("addName").value.trim();if(!n){toast("アイテム名を入れてください");return}S.custom.push({id:"u"+Date.now().toString(36),g:$("addCat").value,c:"追加した項目",n});$("addName").value="";save();renderItems();renderProg();toast("追加しました：「"+n+"」")});
 
 /* ---------- 図鑑・そのほか ---------- */
-const XF=[["xBe","be"],["xBeT","beT"],["xWp","wp"],["xWpT","wpT"],["xAr","ar"],["xArT","arT"],["xGil","gil"],["xAch","ach"],["xAchT","achT"]];
+const XF=[["xBe","be"],["xBeT","beT"],["xGil","gil"],["xAch","ach"],["xAchT","achT"]];
 function renderExtra(){const x=S.x||{};XF.forEach(([id,k])=>$(id).value=x[k]==null?"":x[k]);$("xGilT").value=x.gilT||9999999;
   const gT=+x.gilT||9999999;$("xGilP").textContent=(Math.min(+x.gil||0,gT)/gT*100).toFixed(1)+"%";
   $("chList").innerHTML=`<button class="big" data-ch="omega" aria-pressed="${!!x.omega}">オメガ撃破</button><button class="big" data-ch="shinryu" aria-pressed="${!!x.shinryu}">神竜撃破</button>`}
@@ -542,7 +583,7 @@ $("chList").addEventListener("click",e=>{const b=e.target.closest("[data-ch]");i
 
 /* ---------- データ ---------- */
 $("expBtn").addEventListener("click",async()=>{const t=JSON.stringify(S);$("io").value=t;try{await navigator.clipboard.writeText(t);toast("コピーしました")}catch(e){$("io").select();toast("欄の中のテキストを手動でコピーしてください")}});
-$("impBtn").addEventListener("click",()=>{try{const r=JSON.parse($("io").value);if(!r||typeof r!=="object"||!r.jobs||!r.items)throw 0;S=Object.assign(blank(),r);save();renderAll();toast("読み込みました")}catch(e){toast("JSONの形式が正しくありません。書き出したテキストをそのまま貼ってください")}});
+$("impBtn").addEventListener("click",()=>{try{const r=JSON.parse($("io").value);if(!r||typeof r!=="object"||!r.jobs||!r.items)throw 0;S=Object.assign(blank(),r);migrate();save();renderAll();toast("読み込みました")}catch(e){toast("JSONの形式が正しくありません。書き出したテキストをそのまま貼ってください")}});
 let arm=0;$("resetBtn").addEventListener("click",()=>{if(Date.now()-arm>3000){arm=Date.now();$("resetBtn").textContent="もう一度押すとリセット";setTimeout(()=>$("resetBtn").textContent="記録をすべてリセット",3000);return}S=blank();save();renderAll();$("resetBtn").textContent="記録をすべてリセット";toast("リセットしました")});
 
 /* ---------- タブ ---------- */
