@@ -279,7 +279,8 @@ details.cl>summary .mini{margin-left:auto}
 <option value="done">目標に到達</option>
 </select>
 </div>
-<div class="opts"><label><input type="checkbox" id="eq99"> 武器・防具も99個を目標にする（オフのときは1個＝入手で達成）</label></div>
+<div class="opts"><label><input type="checkbox" id="eq1"> 武器・防具は1個入手で達成にする（オフ：入手できる上限まで）</label></div>
+<p class="note" style="margin:-4px 0 10px">目標は「入手できる上限」が初期値です。店・盗む・ドロップで手に入るものは99、宝箱やイベントでしか手に入らないものはその数（例：ラグナロク 1）。「上限（推定）」は入手方法の文章から数えた値なので、違っていたら行を開いて目標を直してください。</p>
 <div class="count" id="iCnt"></div>
 <div class="list" id="iList"></div>
 <div class="card form" style="margin-top:14px">
@@ -468,7 +469,7 @@ const ISRC={
 "ロッド":"トゥールの村・カーウェンの町の店","炎のロッド":"カルナックの町の店","氷のロッド":"カルナックの町かカーウェンの町（資料により異なる）","雷のロッド":"カルナックの町の店。イエロードラゴンから盗む","リリスのロッド":"次元の狭間の宝箱。ファルファレッロから盗む","ウィザードロッド":"封印城クーザー",
 "杖":"トゥールの村・カーウェンの町の店","癒しの杖":"タイクーン城。スリーピーから盗む","光の杖":"メタモルファから盗む","賢者の杖":"封印城クーザー",
 "銀の弓矢":"ジャコールの町","与一の弓":"封印城クーザー","アルテミスの弓":"イストリーの滝",
-"銀の竪琴":"クレセントの町の店","夢の竪琴":"ルゴルの村・バル城・ケルブの村の店","ラミアの竪琴":"バル城（武具屋の裏のスイッチ）",
+"銀の竪琴":"クレセントの町の店","アポロンの竪琴":"封印城クーザー","夢の竪琴":"ルゴルの村・バル城・ケルブの村の店","ラミアの竪琴":"バル城（武具屋の裏のスイッチ）",
 "鞭":"カルナックの町の店。マギサが落とす","チェーンウィップ":"ルゴルの村の店","電撃鞭":"ジャコールの洞窟の宝箱。フレアーから盗む","ファイアビュート":"封印城クーザー","竜のひげ":"スティングレイが落とす","ビーストキラー":"孤島の神殿",
 "ギヤマンのベル":"カルナックの町・タイクーン城","大地のベル":"封印城クーザー","ティンカーベル":"次元城のツインタニアがまれに落とす",
 "かわのたて":"トゥールの村の店","ブロンズシールド":"カーウェンの町の店","アイアンシールド":"ウォルスの町の店","ミスリルシールド":"カルナックの町の店","ゴールドシールド":"サーゲイト城・ルゴルの村などの店","ダイアのたて":"ムーアの村の店","フレイムシールド":"ムーアの大森林","アイスシールド":"エクスデス城の宝箱","クリスタルのたて":"ドワーフ王国","げんじのたて":"ギルガメッシュから盗む",
@@ -503,8 +504,19 @@ function migrate(){const OLD=[["回復","ポーション;ハイポーション;�
 migrate();
 const ITEMS=()=>BASE_ITEMS.filter(b=>!S.hid[b.id]).concat((S.custom||[]).map(c=>Object.assign({g:c.g||"道具",m:"",eq:(c.g||"道具")!=="道具"},c)));
 const iname=it=>S.ren[it.id]||it.n;
-const itgt=it=>S.tgt[it.id]!=null?S.tgt[it.id]:(it.eq&&!S.opt.eq99?1:99);
-const iDef=it=>it.eq&&!S.opt.eq99?1:99;
+/* 入手できる上限 */
+const KUZA=["エクスカリバー","正宗","アサシンダガー","佐助の刀","ホーリーランス","ルーンアクス","ウィザードロッド","賢者の杖","与一の弓","大地のベル","ファイアビュート","アポロンの竪琴"];
+const LIMIT={"ラグナロク":1,"げんじのたて":1,"源氏の兜":1,"源氏の鎧":1,"源氏の小手":1,"エクスカリパー":1,"巨人の小手":1,"ティンカーベル":1,"巨人の斧":2,"盗賊の小手":3};KUZA.forEach(n=>LIMIT[n]=1);
+const PAIR={"ブレイブブレイド":"チキンナイフ","チキンナイフ":"ブレイブブレイド"};
+function limitOf(it){
+  if(PAIR[it.n]){const o=BASE_ITEMS.find(b=>b.n===PAIR[it.n]);return o&&(S.items[o.id]||0)>0?{n:0,k:"二択"}:{n:1,k:"二択"}}
+  if(LIMIT[it.n]!=null)return {n:LIMIT[it.n],k:"上限"};
+  if(it.n==="リボン")return {n:4,k:"上限（推定）"};
+  const t=ISRC[it.n];if(!it.eq||!t)return {n:99,k:""};
+  if(/店|盗む|落とす|ドロップ|町|村|ドワーフ王国/.test(t))return {n:99,k:""};
+  const n=t.replace(/（.*?）/g,"").split(/[・。、]/).filter(x=>x.trim()).length;return {n:Math.max(1,Math.min(99,n)),k:"上限（推定）"}}
+const iDef=it=>it.eq&&S.opt.eq1?Math.min(1,limitOf(it).n):limitOf(it).n;
+const itgt=it=>S.tgt[it.id]!=null?S.tgt[it.id]:iDef(it);
 
 let docRef=null,saveTimer=null;
 function save(){S.ts=Date.now();try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}
@@ -668,14 +680,14 @@ const iOpen=new Set();
 
 
 function renderItems(){
-  $("eq99").checked=!!S.opt.eq99;
+  $("eq1").checked=!!S.opt.eq1;
   const q=$("iq").value.trim(),fg=$("ig").value,fc=$("ic").value,f=$("is").value;
   $("ic").innerHTML=`<option value="">すべての分類</option>`+ICATS.filter(c=>!fg||IDEF.some(d=>d[1]===c&&d[0]===fg)||c==="追加した項目").map(c=>`<option${c===fc?" selected":""}>${esc(c)}</option>`).join("");
   const arr=ITEMS().filter(it=>{const v=S.items[it.id]||0,g=itgt(it);if(fg&&it.g!==fg)return false;if(fc&&it.c!==fc)return false;if(q&&!iname(it).includes(q))return false;if(f==="todo"&&v>=g)return false;if(f==="zero"&&v>0)return false;if(f==="done"&&v<g)return false;return true});
   $("iCnt").textContent=arr.length+"種";renderHid();
   $("iList").innerHTML=arr.length?arr.map(it=>{const v=S.items[it.id]||0,g=itgt(it),op=iOpen.has(it.id),cu=String(it.id).startsWith("u");
     const body=op?`<div class="body"><label>目標の個数 <input type="number" inputmode="numeric" min="0" max="99" id="tg_${it.id}" data-tg="${it.id}" value="${g}"></label><label>表示名 <input class="wide" id="rn_${it.id}" data-rn="${it.id}" value="${esc(iname(it))}"></label><label>入手先メモ <input class="wide" id="mm_${it.id}" data-mm="${it.id}" value="${esc((S.memo||{})[it.id]||"")}" placeholder="例：〇〇から盗む"></label><div>${cu?`<button class="btn sm" data-del="${it.id}">この項目を削除</button>`:`<button class="btn sm" data-hide="${it.id}">一覧から外す</button>`}</div></div>`:"";
-    return `<div class="it${v>=g?" done":""}"><div class="hd"><div class="nm" data-open="${it.id}" role="button" tabindex="0" aria-expanded="${op}"><div class="j">${esc(iname(it))}${it.lim?' <span class="pill r">入手数限定</span>':""}</div><div class="e">${esc(it.g)}・${esc(it.c)}${it.m?"・"+esc(it.m):""}<br><span class="src">入手：${esc(ISRC[it.n]||(S.memo||{})[it.id]||"未確認（行を開いてメモできます）")}${ISRC[it.n]&&(S.memo||{})[it.id]?"／メモ："+esc(S.memo[it.id]):""}</span></div></div><div class="qty"><button class="pm" data-d="-1" data-id="${it.id}" aria-label="1減らす">−</button><input type="number" inputmode="numeric" min="0" max="${g}" id="q_${it.id}" data-q="${it.id}" value="${v}" aria-label="所持数"><button class="pm" data-d="1" data-id="${it.id}" aria-label="1増やす">+</button><span class="of">/${g}</span><button class="mx" data-d="max" data-id="${it.id}">MAX</button></div></div>${body}</div>`}).join(""):`<div class="empty">条件に合うアイテムがありません</div>`}
+    return `<div class="it${v>=g?" done":""}"><div class="hd"><div class="nm" data-open="${it.id}" role="button" tabindex="0" aria-expanded="${op}"><div class="j">${esc(iname(it))}${it.lim?' <span class="pill r">入手数限定</span>':""}${(()=>{const L=limitOf(it);return L.k?` <span class="pill r">${L.k} ${L.n}</span>`:""})()}</div><div class="e">${esc(it.g)}・${esc(it.c)}${it.m?"・"+esc(it.m):""}<br><span class="src">入手：${esc(ISRC[it.n]||(S.memo||{})[it.id]||"未確認（行を開いてメモできます）")}${ISRC[it.n]&&(S.memo||{})[it.id]?"／メモ："+esc(S.memo[it.id]):""}</span></div></div><div class="qty"><button class="pm" data-d="-1" data-id="${it.id}" aria-label="1減らす">−</button><input type="number" inputmode="numeric" min="0" max="${g}" id="q_${it.id}" data-q="${it.id}" value="${v}" aria-label="所持数"><button class="pm" data-d="1" data-id="${it.id}" aria-label="1増やす">+</button><span class="of">/${g}</span><button class="mx" data-d="max" data-id="${it.id}">MAX</button></div></div>${body}</div>`}).join(""):`<div class="empty">条件に合うアイテムがありません</div>`}
 const findIt=id=>ITEMS().find(x=>x.id===id);
 function setQty(id,v){const it=findIt(id);v=clamp(v,99);if(v)S.items[id]=v;else delete S.items[id];save();renderItems();renderProg()}
 $("iList").addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(o){iOpen.has(o.dataset.open)?iOpen.delete(o.dataset.open):iOpen.add(o.dataset.open);renderItems();return}
@@ -689,7 +701,7 @@ $("iList").addEventListener("change",e=>{const t=e.target;
   else if(t.dataset.tg){const g=clamp(t.value,99),it=findIt(t.dataset.tg);if(g===iDef(it))delete S.tgt[t.dataset.tg];else S.tgt[t.dataset.tg]=g;save();renderItems();renderProg()}
   else if(t.dataset.rn){const it=findIt(t.dataset.rn),v=t.value.trim();if(!v||v===it.n)delete S.ren[it.id];else S.ren[it.id]=v;save();renderItems();toast("名前を変更しました")}});
 $("iq").addEventListener("input",renderItems);$("ic").addEventListener("change",renderItems);$("is").addEventListener("change",renderItems);$("ig").addEventListener("change",()=>{$("ic").value="";renderItems()});
-$("eq99").addEventListener("change",e=>{S.opt.eq99=e.target.checked;save();renderItems();renderProg()});
+$("eq1").addEventListener("change",e=>{S.opt.eq1=e.target.checked;save();renderItems();renderProg();renderStory()});
 function renderHid(){const ids=Object.keys(S.hid||{});$("hidBox").innerHTML=ids.length?`<p class="note" style="margin:6px 0">一覧から外した項目：${ids.map(id=>{const b=BASE_ITEMS.find(x=>x.id===id);return b?`<button class="btn sm" data-unhide="${esc(id)}" style="margin:2px">${esc(b.n)} を戻す</button>`:""}).join("")}</p>`:""}
 $("hidBox").addEventListener("click",e=>{const b=e.target.closest("[data-unhide]");if(!b)return;delete S.hid[b.dataset.unhide];save();renderItems();renderProg()});
 $("addBtn").addEventListener("click",()=>{const n=$("addName").value.trim();if(!n){toast("アイテム名を入れてください");return}S.custom.push({id:"u"+Date.now().toString(36),g:$("addCat").value,c:"追加した項目",n});$("addName").value="";save();renderItems();renderProg();toast("追加しました：「"+n+"」")});
