@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FF5 クリスタル踏破記録</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="FF5ピクセルリマスターの全ジョブマスター・全魔法・全ステータス・全アイテム・図鑑のやり込みを記録するトラッカーと攻略ガイド。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Chakra+Petch:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: クリスタルを巡る旅の記録帳。静かで、残りがひと目でわかる
+   IDEA: 4つのクリスタルの光。進捗はクリスタルが満ちていくように
+   LAYOUT: 上部タブ（進捗/時限TODO/稼ぎどころ/ジョブ/ステータス/魔法/アイテム/そのほか/攻略/データ） */
+:root{
+--bg:#e8f0ef;--panel:#f7fbfa;--line:#c9dad7;--ink:#14302e;--mute:#557370;
+--acc:#0d7a70;--acc2:#2aa597;--gold:#9a6b12;--ok:#2f7a4f;--warn:#b5482d;--chip:#dbe8e6;
+--fd:"Cinzel","Times New Roman",serif;--fj:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;--fn:"Chakra Petch","Zen Kaku Gothic New",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--bg:#0c1a1a;--panel:#132625;--line:#24403e;--ink:#def0ed;--mute:#8fb0ab;
+--acc:#5fd6c6;--acc2:#a3ece2;--gold:#e6be62;--ok:#7bd89f;--warn:#ff8a6b;--chip:#1b3332;color-scheme:dark}}
+:root[data-theme="dark"]{
+--bg:#0c1a1a;--panel:#132625;--line:#24403e;--ink:#def0ed;--mute:#8fb0ab;
+--acc:#5fd6c6;--acc2:#a3ece2;--gold:#e6be62;--ok:#7bd89f;--warn:#ff8a6b;--chip:#1b3332;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--fj);overflow-x:clip}
+.wrap{max-width:1080px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.wrap{padding-block:18px 6px}
+.back{color:var(--mute);text-decoration:none;font-size:13px}
+.eyebrow{font:700 12px var(--fd);letter-spacing:.22em;color:var(--gold);margin-top:6px}
+h1{margin:2px 0 0;font:700 clamp(24px,5.6vw,36px)/1.15 var(--fj);text-wrap:balance}
+h2{margin:0 0 10px;font:700 19px/1.3 var(--fj);text-wrap:balance}
+h3{margin:0 0 6px;font:700 16px/1.35 var(--fj)}
+.sub{color:var(--mute);font-size:13px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;padding-block:8px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:1 0 auto;min-height:42px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--mute);font:700 14px var(--fj);cursor:pointer}
+nav button[aria-selected="true"]{background:var(--chip);color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+main.wrap{padding-block:16px 90px}
+section[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.goal{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
+.ring{position:relative;width:96px;aspect-ratio:1;max-width:100%}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;font:700 22px var(--fn);color:var(--acc)}
+.goal .k{font:700 11px var(--fd);letter-spacing:.18em;color:var(--mute)}
+.goal .t{font-weight:700;font-size:17px}
+.goal .n{font:500 14px var(--fn);color:var(--mute);font-variant-numeric:tabular-nums}
+.total{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:14px}
+.total .big{font:700 clamp(34px,9vw,52px)/1 var(--fn);color:var(--acc)}
+.bar{height:7px;border-radius:4px;background:var(--chip);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:4px;transition:width .4s}
+.bar.g i{background:linear-gradient(90deg,var(--gold),var(--acc2))}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.row b{font:500 14px var(--fn);white-space:nowrap;font-variant-numeric:tabular-nums}
+.stack{display:grid;gap:9px}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.todo li{display:flex;gap:8px;align-items:baseline;font-size:14px}
+.todo li span:first-child{flex:1}
+.pill{display:inline-block;font:700 11px var(--fj);padding:1px 8px;border-radius:999px;background:var(--chip);color:var(--mute);white-space:nowrap}
+.pill.w{color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn);background:transparent}
+.pill.ok{color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok);background:transparent}
+.pill.r{color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:transparent}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.controls input[type=search]{flex:1 1 220px}
+.controls select{flex:1 1 140px}
+input,select,textarea{font:16px var(--fj);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:42px}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{min-height:42px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:700 14px var(--fj);cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:700 13px var(--fn);cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+.count{font-size:13px;color:var(--mute);margin:2px 2px 8px}
+.list{display:grid;gap:6px}
+.it{background:var(--panel);border:1px solid var(--line);border-radius:11px}
+.it.done{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.it .hd{display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:54px}
+.lv{flex:none;width:38px;height:38px;border-radius:8px;display:grid;place-content:center;font:700 13px var(--fn);background:var(--chip);color:var(--mute);text-align:center;line-height:1}
+.lv small{display:block;font-size:9px;letter-spacing:.08em}
+.lv.rare{background:transparent;box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold)}
+.nm{flex:1;cursor:pointer}
+.nm .j{font-weight:700;line-height:1.3}
+.nm .e{font-size:12.5px;color:var(--mute);line-height:1.35}
+.qty{flex:none;display:flex;align-items:center;gap:4px}
+.qty input{width:64px;text-align:right;font:500 16px var(--fn);min-height:38px;padding:4px 6px}
+.qty .of{font:500 13px var(--fn);color:var(--mute);width:38px}
+.qty button{min-width:34px;min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:700 14px var(--fn);cursor:pointer;padding:0 6px}
+.qty button.mx{color:var(--acc)}
+.it.done .qty .of{color:var(--ok);font-weight:700}
+.body{border-top:1px solid var(--line);padding:10px 12px;display:grid;gap:8px;font-size:14px}
+.body label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.body label input{width:110px}
+.body label input.wide{flex:1 1 180px;width:auto}
+.more{display:flex;justify-content:center;margin-top:10px}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ch .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.ch .top .name{font-weight:700;font-size:18px}
+.ch .top .sc{font:700 14px var(--fn);color:var(--mute)}
+.ch.done .top .sc{color:var(--ok)}
+.st{display:grid;grid-template-columns:1fr;gap:5px}
+.sr{display:grid;grid-template-columns:4.6em 1fr 74px 40px;gap:8px;align-items:center}
+.sr .l{font-size:14px;color:var(--mute)}
+.sr .bar{margin:0}
+.sr input{width:74px;text-align:right;font:500 15px var(--fn);min-height:36px;padding:3px 6px}
+.sr button{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--acc);font:700 11px var(--fn);cursor:pointer;padding:0}
+.sr.max .l{color:var(--ok);font-weight:700}
+.sr.max input{color:var(--ok)}
+.opts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:12px;font-size:14px}
+.opts label{display:flex;gap:6px;align-items:center}
+.opts input{min-height:auto;width:18px;height:18px}
+.guide{display:grid;gap:10px;max-width:820px}
+details.gd{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+details.gd>summary{cursor:pointer;padding:13px 16px;font-weight:700;font-size:16px;list-style:none;display:flex;gap:10px;align-items:baseline}
+details.gd>summary::-webkit-details-marker{display:none}
+details.gd>summary::before{content:"▸";color:var(--acc);transition:transform .15s}
+details.gd[open]>summary::before{transform:rotate(90deg)}
+details.gd .in{padding:0 16px 14px;font-size:15px}
+details.gd .in p{margin:0 0 10px}
+details.gd .in ul,details.gd .in ol{margin:0 0 10px;padding-left:1.3em}
+details.gd .in li{margin-bottom:4px}
+.tbl{overflow-x:auto;margin:0 0 10px}
+.tbl table{border-collapse:collapse;font-size:14px;min-width:460px;width:100%}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tbl th{color:var(--mute);font-weight:700;font-size:13px}
+.note{font-size:13px;color:var(--mute)}
+.callout{border-left:3px solid var(--warn);padding:6px 12px;background:var(--chip);border-radius:0 8px 8px 0;font-size:14px;margin:0 0 10px}
+kbd,.mono{font-family:var(--fn)}
+.form{display:grid;gap:10px}
+textarea{width:100%;min-height:120px;font:13px var(--fn)}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:14px}
+.xsec{margin:4px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.xsec h2{margin:0}
+.xsec b{font:700 14px var(--fn);color:var(--mute)}
+.gf .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.gf .top .name{flex:1;font-weight:700;font-size:16px}
+.gf .top input{width:70px;text-align:right;font:500 15px var(--fn);min-height:36px;padding:3px 6px}
+.tg{display:flex;flex-wrap:wrap;gap:5px}
+.tg button{min-height:32px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:700 12.5px var(--fj);cursor:pointer}
+.tg button[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.tg button:disabled{opacity:.4;cursor:default}
+.tg button.big{min-height:40px;padding:0 13px;font-size:14px}
+.gf.done{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:14px}
+.kv input,.kv select{width:100%;max-width:220px;font:500 16px var(--fn)}
+.mini{font:500 12px var(--fn);color:var(--mute)}
+.disc{margin:18px 0 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.disc:first-of-type{margin-top:0}
+.disc h2{margin:0;font-family:var(--fd);letter-spacing:.08em}
+.disc .mini{font-size:13px}
+.td{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer}
+.td .chk{flex:none;width:26px;height:26px;margin-top:2px;border-radius:7px;border:2px solid var(--line);display:grid;place-content:center;color:transparent;font-size:15px;background:transparent}
+.it.done .td .chk{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.it.done .td .j{text-decoration:line-through;text-decoration-color:var(--mute)}
+.td .j{font-weight:700;line-height:1.35}
+.td .e{font-size:13px;color:var(--mute);line-height:1.45;margin-top:2px}
+.td .dl{font-size:12.5px;color:var(--warn);margin-top:3px}
+.it.done .td .dl{color:var(--mute)}
+.td .why{font-size:12.5px;color:var(--acc);margin-top:3px}
+.it.done .td .why{color:var(--mute)}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.fchips button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:700 13px var(--fj);cursor:pointer}
+.fchips button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+details.cl{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+details.cl>summary{cursor:pointer;padding:12px 14px;font-weight:700;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;list-style:none}
+details.cl>summary::-webkit-details-marker{display:none}
+details.cl>summary::before{content:"▸";color:var(--acc);transition:transform .15s}
+details.cl[open]>summary::before{transform:rotate(90deg)}
+details.cl>summary .mini{margin-left:auto}
+.cr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 14px;border-top:1px solid var(--line);font-size:14px}
+.cr .n{font-weight:700}
+.cr .h{grid-column:1/-1;font-size:12.5px;color:var(--mute);line-height:1.45}
+.cr .c{font:500 13px var(--fn);color:var(--mute);white-space:nowrap}
+.cr.ok .c{color:var(--ok);font-weight:700}
+.cr.ok .n{color:var(--mute)}
+.e .src{color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.show{opacity:1}
+@media (max-width:520px){.qty .pm{display:none}.goal{grid-template-columns:80px 1fr}.ring{width:80px}}
+</style>
+</head>
+<body>
+<header class="wrap">
+<a class="back" href="../">‹ ツール一覧</a>
+<div class="eyebrow">FINAL FANTASY V · PIXEL REMASTER · COMPLETION LOG</div>
+<h1>FF5 クリスタル踏破記録</h1>
+<div class="sub">全ジョブマスター・全魔法・全ステータス・全アイテム・図鑑の進み具合を記録します（ピクセルリマスター版）。<span id="sync">保存先：確認中…</span></div>
+</header>
+<nav><div class="wrap" role="tablist">
+<button role="tab" data-t="prog" aria-selected="true">進捗</button>
+<button role="tab" data-t="todo" aria-selected="false">時限TODO</button>
+<button role="tab" data-t="farm" aria-selected="false">稼ぎどころ</button>
+<button role="tab" data-t="jobs" aria-selected="false">ジョブ</button>
+<button role="tab" data-t="stats" aria-selected="false">ステータス</button>
+<button role="tab" data-t="magic" aria-selected="false">魔法</button>
+<button role="tab" data-t="items" aria-selected="false">アイテム</button>
+<button role="tab" data-t="extra" aria-selected="false">図鑑・そのほか</button>
+<button role="tab" data-t="guide" aria-selected="false">攻略ガイド</button>
+<button role="tab" data-t="data" aria-selected="false">データ</button>
+</div></nav>
+
+<main class="wrap">
+<section id="prog">
+<div class="card" style="margin-bottom:14px">
+<div class="total"><span class="big" id="totalPct">0%</span><span class="sub">5つの目標の平均達成率</span></div>
+<div class="grid g3" id="goals"></div>
+</div>
+<div class="grid g2">
+<div class="card"><h2>取り逃し防止</h2><ul class="todo" id="todoNext"></ul></div>
+<div class="card"><h2>キャラクター別のジョブマスター</h2><div class="stack" id="jobSum"></div></div>
+<div class="card"><h2>魔法の系統別</h2><div class="stack" id="magSum"></div></div>
+<div class="card"><h2>図鑑・そのほかの内訳</h2><div class="stack" id="xSum"></div></div>
+</div>
+</section>
+
+<section id="todo" hidden>
+<p class="note" style="margin:0 0 6px">ストーリーの順に並べた「その時期を逃すと取れなくなる」ものです。赤字が期限です。召喚と歌の項目は、チェックすると「魔法」タブにも反映されます。</p>
+<div class="callout">青魔法はすべて第3世界でもラーニングできるので、取り逃しはありません。ピクセルリマスター版の図鑑は全セーブデータで共有されるので、世界が変わる前のセーブを残しておけば後から埋められます。</div>
+<div class="opts"><label><input type="checkbox" id="tdHide"> 済んだ項目を隠す</label></div>
+<div id="tdList"></div>
+</section>
+
+<section id="farm" hidden>
+<p class="note" style="margin:0 0 6px">「ここでやっておくと後が楽」になる稼ぎと準備を、ストーリー順に並べました。青字は「なぜ今やるのか」です。</p>
+<div class="callout">ピクセルリマスター版は「ブースト」で、獲得する経験値・ABP・ギルの倍率とエンカウントの有無を変えられます。ジョブマスターとレベル99はブーストの使い方で必要な時間が大きく変わります。</div>
+<div class="opts"><label><input type="checkbox" id="fpHide"> 済んだ項目を隠す</label></div>
+<div id="fpList"></div>
+</section>
+
+<section id="jobs" hidden>
+<p class="note" style="margin:0 0 12px">マスターしたジョブを押して記録します。すっぴんとものまね師は、マスターしたジョブのアビリティを引き継ぎます。ガラフの記録はクルルに引き継がれるので、同じ枠で記録します。</p>
+<div class="xgrid" id="jobList"></div>
+</section>
+
+<section id="stats" hidden>
+<p class="note" style="margin:0 0 12px">ステータス画面の数値を入力します。目標は Lv99・HP9999・MP999・力/素早さ/体力/魔力 99。「MAX」で上限値を入れます。</p>
+<div class="chars" id="chars"></div>
+</section>
+
+<section id="magic" hidden>
+<p class="note" style="margin:0 0 12px">覚えた魔法・召喚・青魔法・歌を押して記録します（パーティー共通）。</p>
+<div id="magList"></div>
+</section>
+
+<section id="items" hidden>
+<div class="controls">
+<input type="search" id="iq" placeholder="アイテム名で検索" autocomplete="off">
+<select id="ic"></select>
+<select id="is">
+<option value="">すべての状態</option>
+<option value="todo">未完了</option>
+<option value="zero">未所持（0個）</option>
+<option value="done">目標に到達</option>
+</select>
+</div>
+<div class="count" id="iCnt"></div>
+<div class="list" id="iList"></div>
+<div class="card form" style="margin-top:14px">
+<h2>アイテムを追加</h2>
+<p class="note" style="margin:0">一覧にない道具や、集めたい装備を追加できます。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="addName" placeholder="アイテム名" style="flex:1 1 200px"><select id="addCat" style="flex:1 1 140px"></select><button class="btn pri" id="addBtn">追加</button></div>
+</div>
+</section>
+
+<section id="extra" hidden>
+<div class="xsec"><h2>モンスター図鑑・装備・ギル・実績</h2></div>
+<div class="card" style="margin-bottom:14px"><div class="kv">
+<label for="xBe">図鑑の登録数</label><div style="display:flex;gap:6px;align-items:center"><input type="number" inputmode="numeric" min="0" id="xBe" placeholder="登録数" style="max-width:100px"> / <input type="number" inputmode="numeric" min="0" id="xBeT" placeholder="総数" style="max-width:100px"></div>
+<label for="xWp">武器の種類</label><div style="display:flex;gap:6px;align-items:center"><input type="number" inputmode="numeric" min="0" id="xWp" placeholder="所持" style="max-width:100px"> / <input type="number" inputmode="numeric" min="0" id="xWpT" placeholder="総数" style="max-width:100px"></div>
+<label for="xAr">防具の種類</label><div style="display:flex;gap:6px;align-items:center"><input type="number" inputmode="numeric" min="0" id="xAr" placeholder="所持" style="max-width:100px"> / <input type="number" inputmode="numeric" min="0" id="xArT" placeholder="総数" style="max-width:100px"></div>
+<label for="xGil">所持ギル</label><div><input type="number" inputmode="numeric" min="0" id="xGil" placeholder="0"> <span class="mini" id="xGilP"></span></div>
+<label for="xGilT">ギルの目標</label><input type="number" inputmode="numeric" min="1" id="xGilT">
+<label for="xAch">実績・トロフィー</label><div style="display:flex;gap:6px;align-items:center"><input type="number" inputmode="numeric" min="0" id="xAch" placeholder="取得数" style="max-width:100px"> / <input type="number" inputmode="numeric" min="0" id="xAchT" placeholder="総数" style="max-width:100px"></div>
+</div>
+<p class="note" style="margin:8px 0 10px">総数を空欄か 0 にしている項目は集計に含めません。図鑑の総数は、ゲーム内の図鑑で番号の最大値を確かめて入れてください。</p>
+<div class="tg" id="chList"></div>
+</div>
+</section>
+
+<section id="guide" hidden>
+<div class="guide">
+<details class="gd" open><summary>はじめに：目標</summary><div class="in">
+<div class="tbl"><table>
+<tr><th>目標</th><th>上限</th></tr>
+<tr><td>ジョブ</td><td>4人 × 21ジョブをマスター（すっぴんを除く）</td></tr>
+<tr><td>ステータス</td><td>Lv99・HP9999・MP999・力/素早さ/体力/魔力 99</td></tr>
+<tr><td>魔法</td><td>白・黒・時空 各18、召喚15、青魔法30、歌8、魔法剣18</td></tr>
+<tr><td>アイテム</td><td>道具は各99個。装備は種類の数で記録</td></tr>
+<tr><td>図鑑・そのほか</td><td>モンスター図鑑、ギル、実績、オメガと神竜</td></tr>
+</table></div>
+<p class="note">ピクセルリマスター版を前提にしています。アイテム名・魔法名は表記ゆれがあり、アイテムの行を開くと名前を直せます。</p>
+</div></details>
+<details class="gd"><summary>ジョブマスターと ABP</summary><div class="in">
+<ul>
+<li>ブーストで ABP の倍率を上げると、ジョブマスターにかかる時間が大きく減ります。</li>
+<li>すっぴんとものまね師は、マスターしたジョブの能力値の補正とアビリティを引き継ぎます。最後にすっぴん・ものまね師を使うなら、先に全ジョブをマスターしておくと強くなります。</li>
+<li>ものまね師は第3世界で手に入ります。</li>
+</ul>
+</div></details>
+<details class="gd"><summary>レベル99とステータス</summary><div class="in">
+<ul>
+<li>ブーストで経験値の倍率を上げて、強い敵が出る場所で稼ぎます。</li>
+<li>力・素早さ・体力・魔力はジョブの補正で変わります。表示値が99になるジョブの組み合わせで記録してください。</li>
+</ul>
+</div></details>
+<details class="gd"><summary>魔法・召喚・青魔法・歌</summary><div class="in">
+<ul>
+<li>白・黒・時空・魔法剣の魔法は、各地の魔法屋で買って覚えます。</li>
+<li>召喚は戦って勝つものと買うものがあります。シヴァ（第1世界）、カトブレパス・カーバンクル（第2世界）は、次の世界に進むと取れません。</li>
+<li>青魔法は、敵が使った技を青魔道士か「ラーニング」を付けたキャラクターが受けると覚えます。「あやつる」で使わせる必要があるものもあります。すべて第3世界でも覚えられます。</li>
+<li>歌は各地の吟遊詩人やピアノで覚えます。あいのうた・ゆうわくのうたは第1世界のみ、まりょくのうたは第3世界の限られた時期のみです。</li>
+</ul>
+</div></details>
+<details class="gd"><summary>アイテム・装備</summary><div class="in">
+<ul>
+<li>道具は各99個まで持てます。店で買えるものは、ブーストでギルの倍率を上げてから買い込みます。</li>
+<li>ギルガメッシュとの戦闘で盗めるもの（源氏装備など）は、その戦闘を逃すと取れません。</li>
+<li>バル城の地下では、ブレイブブレイドとチキンナイフのどちらか一方しか手に入りません。</li>
+</ul>
+</div></details>
+<details class="gd"><summary>モンスター図鑑</summary><div class="in">
+<ul>
+<li>図鑑は全セーブデータで共有されます。世界が変わる前や、再訪できなくなるダンジョンの前でセーブを分けておけば、後から埋められます。</li>
+<li>ロンカ遺跡・地下大河・バリアの塔など、その時期しか出ない敵がいる場所があります。</li>
+</ul>
+</div></details>
+</div>
+</section>
+
+<section id="data" hidden>
+<div class="grid g2">
+<div class="card form">
+<h2>バックアップ</h2>
+<p class="note" style="margin:0">記録をJSONで書き出し・読み込みできます。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="expBtn">書き出してコピー</button><button class="btn" id="impBtn">下の欄から読み込む</button></div>
+<textarea id="io" placeholder="ここにJSONが入ります" aria-label="バックアップのJSON"></textarea>
+</div>
+<div class="card form">
+<h2>リセット</h2>
+<p class="note" style="margin:0">すべての記録を消します。元に戻せません。</p>
+<div><button class="btn" id="resetBtn">記録をすべてリセット</button></div>
+<p class="note" style="margin:0">このツールは非公式のファン製ツールです。株式会社スクウェア・エニックスとは関係ありません。データは各種攻略情報をもとにまとめたもので、版によって違う場合があります。</p>
+</div>
+</div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1800)}
+const pct=(a,b)=>b?a/b*100:0;
+const clamp=(v,mx)=>Math.max(0,Math.min(mx,Math.round(+v||0)));
+
+/* ---------- データ ---------- */
+const CHARS=[["bartz","バッツ"],["lenna","レナ"],["faris","ファリス"],["krile","ガラフ／クルル"]];
+const JOBS=["ナイト","モンク","シーフ","白魔道士","黒魔道士","青魔道士","赤魔道士","時魔道士","召喚士","狩人","魔法剣士","吟遊詩人","風水士","忍者","侍","竜騎士","薬師","踊り子","狂戦士","魔獣使い","ものまね師"];
+const STATS=[["lv","Lv",99],["hp","HP",9999],["mp","MP",999],["str","力",99],["agi","素早さ",99],["vit","体力",99],["mag","魔力",99]];
+const MAGIC=[
+["w","白魔法","ケアル;ライブラ;ポイゾナ;サイレス;プロテス;ミニマム;ケアルラ;レイズ;コンフュ;ブリンク;シェル;エスナ;ケアルガ;リフレク;バーサク;アレイズ;ホーリー;ディスペル"],
+["b","黒魔法","ファイア;ブリザド;サンダー;ポイズン;スリプル;トード;ファイラ;ブリザラ;サンダラ;ドレイン;ブレイク;バイオ;ファイガ;ブリザガ;サンダガ;フレア;デス;アスピル"],
+["t","時空魔法","スピード;スロウ;リジェネ;ミュート;ヘイスト;レビテト;グラビデ;ストップ;テレポ;コメット;スロウガ;リターン;グラビガ;ヘイスガ;オールド;メテオ;クイック;デジョン"],
+["s","召喚","チョコボ;シルフ;レモラ;シヴァ;ラムウ;イフリート;タイタン;ゴーレム;カトブレパス;カーバンクル;シルドラ;オーディン;フェニックス;リヴァイアサン;バハムート"],
+["k","魔法剣","ファイア;ブリザド;サンダー;ポイズン;サイレス;スリプル;ファイラ;ブリザラ;サンダラ;ドレイン;ブレイク;バイオ;ファイガ;ブリザガ;サンダガ;ホーリー;フレア;アスピル"],
+["a","青魔法","ゴブリンパンチ;しのせんこく;アクアブレス;レベル5デス;レベル4グラビガ;レベル2オールド;レベル3フレア;かえるのうた;こびとのうた;フラッシュ;タイムスリップ;つきのふえ;デスクロー;エアロ;エアロラ;エアロガ;ガードオファ;じばく;きゅうけつ;マジックハンマー;マイティガード;はりせんぼん;ゆうごう;マインドブラスト;ミサイル;ホワイトウインド;しのルーレット;くろのしょうげき;ダークスパーク;ゾンビブレス"],
+["u","歌","ちからのうた;すばやさのうた;たいりょくのうた;まりょくのうた;えいゆうのうた;レクイエム;あいのうた;ゆうわくのうた"]];
+const MG=[];MAGIC.forEach(([k,t,raw])=>raw.split(";").forEach((n,i)=>MG.push({id:k+i,k,t,n})));
+const IRAW={
+"回復":"ポーション;ハイポーション;エーテル;ターボエーテル;エリクサー;フェニックスの尾;毒消し;目薬;乙女のキッス;金の針;うちでの小槌;聖水;万能薬;テント;コテージ",
+"戦闘・投げる":"手裏剣;風魔手裏剣;けむりだま;ボムのかけら;南極の風;ゼウスの怒り",
+"ドリンク":"パワードリンク;スピードドリンク;ジャイアントドリンク",
+"調合素材":"ドラゴンの牙;カメのこうら;ダークマター"};
+const ICATS=Object.keys(IRAW).concat("装備・その他");
+const TODOS=[
+[1,"召喚","シヴァ","ウォルス城で戦って勝つと入手。","第1世界のみ","m:s3"],
+[1,"歌","あいのうた","イストリーの村で、羊に蹴られた先にいる吟遊詩人と話す。","第1世界のみ","m:u6"],
+[1,"歌","ゆうわくのうた","第1世界の吟遊詩人・ピアノで覚える。","第1世界のみ","m:u7"],
+[1,"図鑑","第1世界のダンジョンの敵","ロンカ遺跡など、その時期しか出ない敵を図鑑に登録しておく。第2世界に行く前にセーブを分けておくと後から埋められます。","第2世界に行くまで",""],
+[1,"宝箱","再訪できない場所の宝箱","再訪できなくなる場所の宝箱は、その場で回収します。","各ダンジョンを出るまで",""],
+[2,"召喚","カトブレパス","サーゲイト城の北の森でエンカウントして勝つ。","第2世界のみ","m:s8"],
+[2,"召喚","カーバンクル","エクスデス城で戦って勝つと入手。","第2世界のみ","m:s9"],
+[2,"装備","ブレイブブレイド か チキンナイフ","バル城の地下で、どちらか一方だけを選んで手に入れます。","選んだ時点で確定",""],
+[2,"盗む","ギルガメッシュから盗めるもの","ギルガメッシュとの戦闘で盗めるもの（源氏装備など）は、その戦闘を逃すと取れません。戦闘のたびに「ぬすむ」。","各戦闘の中だけ",""],
+[2,"図鑑","第2世界のダンジョンの敵","地下大河・バリアの塔など、その時期しか出ない敵を登録しておく。","第3世界に行くまで",""],
+[3,"歌","まりょくのうた","第3世界の限られた時期にだけ覚えられます。","第3世界の一時期","m:u3"],
+[3,"召喚","シルドラ","ファリス加入後に海賊のアジトへ。","第3世界","m:s10"],
+[3,"召喚","オーディン","ジャコール北の洞窟からバル城地下に入り、戦って勝つ。","第3世界","m:s11"],
+[3,"ジョブ","ものまね師","第3世界で手に入る隠しジョブ。","第3世界",""],
+[3,"図鑑","次元の狭間の敵とオメガ・神竜","最後のダンジョンの敵も登録。オメガと神竜は倒して登録します。","クリアまで",""]];
+const TIPS=[
+[1,"ブースト","ブーストの方針を決める","経験値・ABP・ギルの倍率とエンカウントの有無を決めます。","後から変えられますが、序盤から ABP を多めにしておくとジョブが早く育ちます。"],
+[1,"魔法","魔法屋で買える魔法は、町に着いたら買う","白・黒・時空・魔法剣の魔法は買えば覚えます（パーティー共通）。","後で買い直しに戻る手間が減ります。"],
+[1,"青魔法","青魔法を第1世界でできるだけラーニング","30種のうち多くを第1世界で覚えられます。ゴブリンパンチは風の神殿のブラックゴブリンから。","早く覚えると戦闘が楽になります。取り逃しても第3世界で覚えられます。"],
+[1,"図鑑","ダンジョンごとにセーブを分ける","世界が変わる前と、再訪できなくなるダンジョンの前でセーブを残します。","図鑑は全セーブで共有されるので、後から古いセーブで登録できます。"],
+[2,"ジョブ","ABP を稼いで主力ジョブをマスター","第2世界で増えるジョブを含めて育てます。","マスターしたアビリティは、すっぴん・ものまね師に引き継がれます。"],
+[2,"ギル","ギルを貯めて第3世界の買い物に備える","第3世界では高い魔法や装備が並びます。","まとめ買いの資金になります。"],
+[3,"ジョブ","全ジョブのマスターを仕上げる","ブーストの ABP 倍率を上げて、敵が多い場所で稼ぎます。","第3世界は敵が強く、1回の戦闘の ABP も多めです。"],
+[3,"レベル","レベル99とステータスの仕上げ","経験値の倍率を上げて稼ぎます。","オメガ・神竜の前に仕上げておくと楽です。"],
+[3,"アイテム","道具を99個に揃える","店で買えるものは買い込み、敵からしか取れないものは盗む・落とすで集めます。","ブーストでギルを増やしてから買うと早いです。"],
+[3,"チャレンジ","オメガ・神竜に挑む","次元の狭間の隠しボスです。","最後に図鑑も埋まります。"]];
+
+/* ---------- 状態 ---------- */
+const LSK="ff5-tracker-v1";
+const blank=()=>({jobs:{},st:{},mg:{},items:{},tgt:{},ren:{},custom:[],td:{},tp:{},x:{},opt:{},ts:0});
+let S=blank();
+try{const x=JSON.parse(localStorage.getItem(LSK)||"null");if(x)S=Object.assign(blank(),x)}catch(e){}
+const ITEMS=()=>{const a=[];Object.keys(IRAW).forEach((c,ci)=>IRAW[c].split(";").forEach((n,i)=>a.push({id:"i"+ci+"_"+i,c,n})));return a.concat(S.custom||[])};
+const iname=it=>S.ren[it.id]||it.n;
+const itgt=it=>S.tgt[it.id]!=null?S.tgt[it.id]:99;
+
+let docRef=null,saveTimer=null;
+function save(){S.ts=Date.now();try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}
+  clearTimeout(saveTimer);if(docRef)saveTimer=setTimeout(()=>{docRef.set({state:JSON.stringify(S)}).then(()=>$("sync").textContent="保存先：アカウント（同期済み）").catch(()=>$("sync").textContent="保存先：この端末（同期に失敗）")},700)}
+const unwrap=s=>{if(!s)return null;if(typeof s.data==="function")return s.data();if(s.data&&typeof s.data==="object")return s.data;return s};
+(async()=>{try{
+  if(!window.claude||!claude.use){$("sync").textContent="保存先：この端末";return}
+  const timer=setTimeout(()=>{if(!docRef)$("sync").textContent="保存先：この端末"},10000);
+  const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+  if(!d||!u){clearTimeout(timer);$("sync").textContent="保存先：この端末";return}
+  const id=await u.id();const ref=d.collection("data/users/"+id).doc("progress");
+  const v=unwrap(await ref.get());clearTimeout(timer);docRef=ref;
+  if(v&&v.state){const r=JSON.parse(v.state);if((r.ts||0)>(S.ts||0)){S=Object.assign(blank(),r);try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}renderAll()}else if((S.ts||0)>(r.ts||0))save()}
+  else if(S.ts)save();
+  $("sync").textContent="保存先：アカウント（同期済み）";
+}catch(e){$("sync").textContent="保存先：この端末"}})();
+
+/* ---------- 集計 ---------- */
+const jobSum=()=>{let a=0;const per={};CHARS.forEach(([k])=>{const n=JOBS.filter((_,i)=>(S.jobs[k]||{})[i]).length;per[k]=n;a+=n});return {a,b:CHARS.length*JOBS.length,per}};
+const statSum=()=>{let a=0;CHARS.forEach(([k])=>{const st=S.st[k]||{};STATS.forEach(([s,,mx])=>{if((+st[s]||0)>=mx)a++})});return {a,b:CHARS.length*STATS.length}};
+const magSum=()=>{const g={};MAGIC.forEach(([k,t])=>g[k]=[t,0,0]);MG.forEach(m=>{g[m.k][2]++;if(S.mg[m.id])g[m.k][1]++});const a=MG.filter(m=>S.mg[m.id]).length;return {a,b:MG.length,g}};
+const itemSum=()=>{let n=0,t=0,k=0;ITEMS().forEach(it=>{const g=itgt(it),v=Math.min(g,S.items[it.id]||0);n+=v;t+=g;if(v>=g)k++});return {n,t,k,len:ITEMS().length}};
+function xSum(){const x=S.x||{};const parts=[];
+  const pair=(l,a,b)=>{if(+b>0)parts.push([l,Math.min(+a||0,+b),+b])};
+  pair("モンスター図鑑",x.be,x.beT);pair("武器の種類",x.wp,x.wpT);pair("防具の種類",x.ar,x.arT);pair("実績・トロフィー",x.ach,x.achT);
+  const gT=+x.gilT||9999999;parts.push(["ギル（万）",Math.floor(Math.min(+x.gil||0,gT)/1e4),Math.floor(gT/1e4)]);
+  parts.push(["オメガ撃破",x.omega?1:0,1]);parts.push(["神竜撃破",x.shinryu?1:0,1]);
+  const p=parts.reduce((a,q)=>a+q[1]/q[2],0)/parts.length*100;return {parts,p}}
+function bar(label,a,b){return `<div><div class="row"><span>${esc(label)}</span><b>${a.toLocaleString()} / ${b.toLocaleString()}</b></div><div class="bar"><i style="width:${pct(a,b)}%"></i></div></div>`}
+function ring(p){const R=40,C=2*Math.PI*R;return `<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--chip)" stroke-width="9"/>${p>0?`<circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--acc)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}"/>`:""}</svg><b>${Math.floor(p)}%</b></div>`}
+
+/* ---------- 進捗 ---------- */
+function renderProg(){
+  const j=jobSum(),s=statSum(),m=magSum(),i=itemSum(),x=xSum();
+  const P=[pct(j.a,j.b),pct(s.a,s.b),pct(m.a,m.b),pct(i.n,i.t),x.p];
+  $("totalPct").textContent=(P.reduce((a,b)=>a+b,0)/5).toFixed(1)+"%";
+  const g=(p,k,t,n)=>`<div class="goal">${ring(p)}<div><div class="k">${k}</div><div class="t">${t}</div><div class="n">${n}</div></div></div>`;
+  $("goals").innerHTML=g(P[0],"JOBS","ジョブマスター",`${j.a} / ${j.b}`)+g(P[1],"STATUS","ステータス",`上限到達 ${s.a} / ${s.b}`)+g(P[2],"MAGIC","魔法・技",`${m.a} / ${m.b}`)+g(P[3],"ITEMS","アイテム",`${i.n.toLocaleString()} / ${i.t.toLocaleString()} 個<br>目標到達 ${i.k}/${i.len}種`)+g(P[4],"EXTRA","図鑑・そのほか","図鑑・装備・ギル・実績・隠しボス");
+  $("jobSum").innerHTML=CHARS.map(([k,n])=>bar(n,j.per[k],JOBS.length)).join("");
+  $("magSum").innerHTML=MAGIC.map(([k])=>bar(m.g[k][0],m.g[k][1],m.g[k][2])).join("");
+  $("xSum").innerHTML=x.parts.map(([l,a,b])=>bar(l,a,b)).join("");
+  const left=TODOS.map((t,i)=>[t,i]).filter(([t,i])=>!tdDone(t,i));
+  $("todoNext").innerHTML=left.length?left.slice(0,8).map(([t])=>`<li><span>${esc(t[2])}<span class="note">　${esc(t[4])}</span></span><span class="pill w">第${t[0]}世界</span></li>`).join("")+(left.length>8?`<li><span class="note">ほか ${left.length-8} 件（時限TODO タブ）</span></li>`:""):`<li><span>取り逃しやすい項目はすべて済みました。</span><span class="pill ok">完了</span></li>`;
+}
+
+/* ---------- 時限TODO・稼ぎどころ ---------- */
+const tdDone=(t,i)=>{const l=t[5];if(l&&l.startsWith("m:"))return !!S.mg[l.slice(2)];return !!S.td[i]};
+function listHTML(rows,doneFn,attr,third){let h="";[1,2,3].forEach(w=>{const r=rows.filter(([t])=>t[0]===w);if(!r.length)return;const dn=r.filter(([t,i])=>doneFn(t,i)).length;
+  h+=`<div class="disc"><h2>第${w}世界</h2><span class="mini">${dn} / ${r.length}</span></div><div class="list">`;
+  const hide=attr==="td"?S.opt.tdHide:S.opt.fpHide;
+  h+=r.filter(([t,i])=>!(hide&&doneFn(t,i))).map(([t,i])=>{const ok=doneFn(t,i);return `<div class="it${ok?" done":""}"><div class="td" data-${attr}="${i}" role="checkbox" tabindex="0" aria-checked="${ok}"><span class="chk">✓</span><div><div class="j">${esc(t[2])} <span class="pill">${esc(t[1])}</span></div><div class="e">${esc(t[3])}</div>${third(t)}</div></div></div>`}).join("")||`<div class="empty">この世界はすべて済みました</div>`;
+  h+=`</div>`});return h}
+function renderTodo(){$("tdHide").checked=!!S.opt.tdHide;$("tdList").innerHTML=listHTML(TODOS.map((t,i)=>[t,i]),tdDone,"td",t=>`<div class="dl">期限：${esc(t[4])}</div>`)}
+function renderFarm(){$("fpHide").checked=!!S.opt.fpHide;$("fpList").innerHTML=listHTML(TIPS.map((t,i)=>[t,i]),(t,i)=>!!S.tp[i],"fp",t=>`<div class="why">なぜ今：${esc(t[4])}</div>`)}
+function tdToggle(i){const t=TODOS[i],l=t[5];if(l&&l.startsWith("m:")){const k=l.slice(2);S.mg[k]?delete S.mg[k]:S.mg[k]=1}else{S.td[i]?delete S.td[i]:S.td[i]=1}save();renderAll()}
+function fpToggle(i){S.tp[i]?delete S.tp[i]:S.tp[i]=1;save();renderFarm()}
+for(const [id,attr,fn] of [["tdList","td",tdToggle],["fpList","fp",fpToggle]]){
+  $(id).addEventListener("click",e=>{const r=e.target.closest(`[data-${attr}]`);if(r)fn(+r.dataset[attr])});
+  $(id).addEventListener("keydown",e=>{const r=e.target.closest(`[data-${attr}]`);if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();fn(+r.dataset[attr])}})}
+$("tdHide").addEventListener("change",e=>{S.opt.tdHide=e.target.checked;save();renderTodo()});
+$("fpHide").addEventListener("change",e=>{S.opt.fpHide=e.target.checked;save();renderFarm()});
+
+/* ---------- ジョブ ---------- */
+function renderJobs(){
+  $("jobList").innerHTML=CHARS.map(([k,n])=>{const jb=S.jobs[k]||{};const c=JOBS.filter((_,i)=>jb[i]).length;
+    return `<div class="card gf${c===JOBS.length?" done":""}"><div class="top"><span class="name">${n}</span><span class="mini">${c} / ${JOBS.length}</span><button class="btn sm" data-jall="${k}">すべてマスター</button></div><div class="tg">${JOBS.map((j,i)=>`<button data-job="${k}|${i}" aria-pressed="${!!jb[i]}">${j}</button>`).join("")}</div></div>`}).join("")}
+$("jobList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.job){const [k,i]=b.dataset.job.split("|");const jb=S.jobs[k]||(S.jobs[k]={});jb[i]?delete jb[i]:jb[i]=1}
+  else if(b.dataset.jall){const jb=S.jobs[b.dataset.jall]={};JOBS.forEach((_,i)=>jb[i]=1);toast("すべてマスターにしました")}else return;
+  save();renderJobs();renderProg()});
+
+/* ---------- ステータス ---------- */
+function renderStats(){
+  $("chars").innerHTML=CHARS.map(([k,n])=>{const st=S.st[k]||{};let x=0;
+    const rows=STATS.map(([s,l,mx])=>{const v=st[s];const m=(+v||0)>=mx;if(m)x++;return `<div class="sr${m?" max":""}"><span class="l">${l}</span><div class="bar"><i style="width:${pct(Math.min(+v||0,mx),mx)}%"></i></div><input type="number" inputmode="numeric" min="0" max="${mx}" id="st_${k}_${s}" data-c="${k}" data-s="${s}" value="${v==null?"":v}" aria-label="${n} ${l}"><button data-mx="${k}|${s}" aria-label="${n}の${l}を上限に">MAX</button></div>`}).join("");
+    return `<div class="card ch${x===STATS.length?" done":""}"><div class="top"><span class="name">${n}</span><span class="sc">${x} / ${STATS.length}</span></div><div class="st">${rows}</div><div style="margin-top:8px;display:flex;justify-content:flex-end"><button class="btn sm" data-all="${k}">すべてMAXにする</button></div></div>`}).join("")}
+$("chars").addEventListener("change",e=>{const t=e.target.closest("input[data-c]");if(!t)return;const mx=STATS.find(s=>s[0]===t.dataset.s)[2];const st=S.st[t.dataset.c]||(S.st[t.dataset.c]={});if(t.value==="")delete st[t.dataset.s];else st[t.dataset.s]=clamp(t.value,mx);save();renderStats();renderProg()});
+$("chars").addEventListener("click",e=>{const b=e.target.closest("[data-mx],[data-all]");if(!b)return;
+  if(b.dataset.mx){const [k,s]=b.dataset.mx.split("|");(S.st[k]||(S.st[k]={}))[s]=STATS.find(x=>x[0]===s)[2]}
+  else{const st=S.st[b.dataset.all]||(S.st[b.dataset.all]={});STATS.forEach(([s,,mx])=>st[s]=mx);toast("すべて上限にしました")}
+  save();renderStats();renderProg()});
+
+/* ---------- 魔法 ---------- */
+function renderMagic(){
+  $("magList").innerHTML=MAGIC.map(([k,t])=>{const ms=MG.filter(m=>m.k===k);const c=ms.filter(m=>S.mg[m.id]).length;
+    return `<div class="card" style="margin-bottom:12px"><div class="xsec"><h2>${t}</h2><b>${c} / ${ms.length}</b></div><div class="tg">${ms.map(m=>`<button data-mg="${m.id}" aria-pressed="${!!S.mg[m.id]}">${esc(m.n)}</button>`).join("")}</div><div style="margin-top:8px;display:flex;justify-content:flex-end"><button class="btn sm" data-mgall="${k}">すべて覚えた</button></div></div>`}).join("")+`<p class="note">青魔法などの名前は攻略資料により表記が違うことがあります。</p>`}
+$("magList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.mg){const k=b.dataset.mg;S.mg[k]?delete S.mg[k]:S.mg[k]=1}
+  else if(b.dataset.mgall){MG.filter(m=>m.k===b.dataset.mgall).forEach(m=>S.mg[m.id]=1)}else return;
+  save();renderMagic();renderTodo();renderProg()});
+
+/* ---------- アイテム ---------- */
+const iOpen=new Set();
+$("ic").innerHTML=`<option value="">すべての分類</option>`+ICATS.map(c=>`<option>${esc(c)}</option>`).join("");
+$("addCat").innerHTML=ICATS.map(c=>`<option${c==="装備・その他"?" selected":""}>${esc(c)}</option>`).join("");
+function renderItems(){
+  const q=$("iq").value.trim(),fc=$("ic").value,f=$("is").value;
+  const arr=ITEMS().filter(it=>{const v=S.items[it.id]||0,g=itgt(it);if(fc&&it.c!==fc)return false;if(q&&!iname(it).includes(q))return false;if(f==="todo"&&v>=g)return false;if(f==="zero"&&v>0)return false;if(f==="done"&&v<g)return false;return true});
+  $("iCnt").textContent=arr.length+"種";
+  $("iList").innerHTML=arr.length?arr.map(it=>{const v=S.items[it.id]||0,g=itgt(it),op=iOpen.has(it.id),cu=String(it.id).startsWith("u");
+    const body=op?`<div class="body"><label>目標の個数 <input type="number" inputmode="numeric" min="0" max="99" id="tg_${it.id}" data-tg="${it.id}" value="${g}"></label><label>表示名 <input class="wide" id="rn_${it.id}" data-rn="${it.id}" value="${esc(iname(it))}"></label>${cu?`<div><button class="btn sm" data-del="${it.id}">この項目を削除</button></div>`:""}</div>`:"";
+    return `<div class="it${v>=g?" done":""}"><div class="hd"><div class="nm" data-open="${it.id}" role="button" tabindex="0" aria-expanded="${op}"><div class="j">${esc(iname(it))}</div><div class="e">${esc(it.c)}</div></div><div class="qty"><button class="pm" data-d="-1" data-id="${it.id}" aria-label="1減らす">−</button><input type="number" inputmode="numeric" min="0" max="${g}" id="q_${it.id}" data-q="${it.id}" value="${v}" aria-label="所持数"><button class="pm" data-d="1" data-id="${it.id}" aria-label="1増やす">+</button><span class="of">/${g}</span><button class="mx" data-d="max" data-id="${it.id}">MAX</button></div></div>${body}</div>`}).join(""):`<div class="empty">条件に合うアイテムがありません</div>`}
+const findIt=id=>ITEMS().find(x=>x.id===id);
+function setQty(id,v){const it=findIt(id);v=clamp(v,99);if(v)S.items[id]=v;else delete S.items[id];save();renderItems();renderProg()}
+$("iList").addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(o){iOpen.has(o.dataset.open)?iOpen.delete(o.dataset.open):iOpen.add(o.dataset.open);renderItems();return}
+  const b=e.target.closest("button[data-d]");if(b){const id=b.dataset.id,it=findIt(id);setQty(id,b.dataset.d==="max"?itgt(it):(S.items[id]||0)+(+b.dataset.d));return}
+  const d=e.target.closest("[data-del]");if(d){const id=d.dataset.del;S.custom=S.custom.filter(x=>x.id!==id);delete S.items[id];delete S.tgt[id];delete S.ren[id];save();renderItems();renderProg();toast("削除しました")}});
+$("iList").addEventListener("keydown",e=>{const o=e.target.closest("[data-open]");if(o&&(e.key==="Enter"||e.key===" ")){e.preventDefault();iOpen.has(o.dataset.open)?iOpen.delete(o.dataset.open):iOpen.add(o.dataset.open);renderItems()}});
+$("iList").addEventListener("change",e=>{const t=e.target;
+  if(t.dataset.q)setQty(t.dataset.q,t.value);
+  else if(t.dataset.tg){const g=clamp(t.value,99);if(g===99)delete S.tgt[t.dataset.tg];else S.tgt[t.dataset.tg]=g;save();renderItems();renderProg()}
+  else if(t.dataset.rn){const it=findIt(t.dataset.rn),v=t.value.trim();if(!v||v===it.n)delete S.ren[it.id];else S.ren[it.id]=v;save();renderItems();toast("名前を変更しました")}});
+$("iq").addEventListener("input",renderItems);$("ic").addEventListener("change",renderItems);$("is").addEventListener("change",renderItems);
+$("addBtn").addEventListener("click",()=>{const n=$("addName").value.trim();if(!n){toast("アイテム名を入れてください");return}S.custom.push({id:"u"+Date.now().toString(36),c:$("addCat").value,n});$("addName").value="";save();renderItems();renderProg();toast("追加しました：「"+n+"」")});
+
+/* ---------- 図鑑・そのほか ---------- */
+const XF=[["xBe","be"],["xBeT","beT"],["xWp","wp"],["xWpT","wpT"],["xAr","ar"],["xArT","arT"],["xGil","gil"],["xAch","ach"],["xAchT","achT"]];
+function renderExtra(){const x=S.x||{};XF.forEach(([id,k])=>$(id).value=x[k]==null?"":x[k]);$("xGilT").value=x.gilT||9999999;
+  const gT=+x.gilT||9999999;$("xGilP").textContent=(Math.min(+x.gil||0,gT)/gT*100).toFixed(1)+"%";
+  $("chList").innerHTML=`<button class="big" data-ch="omega" aria-pressed="${!!x.omega}">オメガ撃破</button><button class="big" data-ch="shinryu" aria-pressed="${!!x.shinryu}">神竜撃破</button>`}
+$("extra").addEventListener("change",e=>{const t=e.target,x=S.x||(S.x={});const f=XF.find(q=>q[0]===t.id);
+  if(f){x[f[1]]=t.value===""?null:clamp(t.value,99999999)}else if(t.id==="xGilT"){const v=clamp(t.value,99999999);x.gilT=v>0?v:9999999}else return;save();renderExtra();renderProg()});
+$("chList").addEventListener("click",e=>{const b=e.target.closest("[data-ch]");if(!b)return;const x=S.x||(S.x={});x[b.dataset.ch]=!x[b.dataset.ch];save();renderExtra();renderProg()});
+
+/* ---------- データ ---------- */
+$("expBtn").addEventListener("click",async()=>{const t=JSON.stringify(S);$("io").value=t;try{await navigator.clipboard.writeText(t);toast("コピーしました")}catch(e){$("io").select();toast("欄の中のテキストを手動でコピーしてください")}});
+$("impBtn").addEventListener("click",()=>{try{const r=JSON.parse($("io").value);if(!r||typeof r!=="object"||!r.jobs||!r.items)throw 0;S=Object.assign(blank(),r);save();renderAll();toast("読み込みました")}catch(e){toast("JSONの形式が正しくありません。書き出したテキストをそのまま貼ってください")}});
+let arm=0;$("resetBtn").addEventListener("click",()=>{if(Date.now()-arm>3000){arm=Date.now();$("resetBtn").textContent="もう一度押すとリセット";setTimeout(()=>$("resetBtn").textContent="記録をすべてリセット",3000);return}S=blank();save();renderAll();$("resetBtn").textContent="記録をすべてリセット";toast("リセットしました")});
+
+/* ---------- タブ ---------- */
+const TABS=["prog","todo","farm","jobs","stats","magic","items","extra","guide","data"];
+function tab(t){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));TABS.forEach(s=>$(s).hidden=s!==t);if(t==="prog")renderProg()}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{tab(b.dataset.t);try{history.replaceState(null,"","#"+b.dataset.t)}catch(e){}}));
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.includes(h))tab(h)});
+function renderAll(){renderProg();renderTodo();renderFarm();renderJobs();renderStats();renderMagic();renderItems();renderExtra()}
+const h=location.hash.slice(1);if(TABS.includes(h))tab(h);
+renderAll();
+}
+</script>
+</body>
+</html>
