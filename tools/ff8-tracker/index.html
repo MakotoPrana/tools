@@ -41,7 +41,7 @@ main.wrap{padding-block:16px 90px}
 section[hidden]{display:none}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
 .grid{display:grid;gap:14px}
-.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .goal{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
 .ring{position:relative;width:96px;aspect-ratio:1;max-width:100%}
@@ -135,6 +135,22 @@ details.gd .in li{margin-bottom:4px}
 kbd,.mono{font-family:var(--fn)}
 .form{display:grid;gap:10px}
 textarea{width:100%;min-height:120px;font:13px var(--fn)}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:14px}
+.xsec{margin:4px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.xsec h2{margin:0}
+.xsec b{font:700 14px var(--fn);color:var(--mute)}
+.gf .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.gf .top .name{flex:1;font-weight:700;font-size:16px}
+.gf .top input{width:70px;text-align:right;font:500 15px var(--fn);min-height:36px;padding:3px 6px}
+.tg{display:flex;flex-wrap:wrap;gap:5px}
+.tg button{min-height:32px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:700 12.5px var(--fj);cursor:pointer}
+.tg button[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.tg button:disabled{opacity:.4;cursor:default}
+.tg button.big{min-height:40px;padding:0 13px;font-size:14px}
+.gf.done{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:14px}
+.kv input,.kv select{width:100%;max-width:220px;font:500 16px var(--fn)}
+.mini{font:500 12px var(--fn);color:var(--mute)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .toast.show{opacity:1}
 @media (max-width:520px){.qty .pm{display:none}.goal{grid-template-columns:80px 1fr}.ring{width:80px}}
@@ -152,6 +168,7 @@ textarea{width:100%;min-height:120px;font:13px var(--fn)}
 <button role="tab" data-t="stats" aria-selected="false">ステータス</button>
 <button role="tab" data-t="cards" aria-selected="false">カード</button>
 <button role="tab" data-t="items" aria-selected="false">アイテム</button>
+<button role="tab" data-t="extra" aria-selected="false">そのほか</button>
 <button role="tab" data-t="guide" aria-selected="false">攻略ガイド</button>
 <button role="tab" data-t="data" aria-selected="false">データ</button>
 </div></nav>
@@ -160,7 +177,7 @@ textarea{width:100%;min-height:120px;font:13px var(--fn)}
 <!-- ===== 進捗 ===== -->
 <section id="prog">
 <div class="card" style="margin-bottom:14px">
-<div class="total"><span class="big" id="totalPct">0%</span><span class="sub">3つの目標の平均達成率</span></div>
+<div class="total"><span class="big" id="totalPct">0%</span><span class="sub">4つの目標の平均達成率</span></div>
 <div class="grid g3" id="goals"></div>
 </div>
 <div class="grid g2">
@@ -168,6 +185,7 @@ textarea{width:100%;min-height:120px;font:13px var(--fn)}
 <div class="card"><h2>カードのレベル別</h2><div class="stack" id="cardLv"></div></div>
 <div class="card"><h2>アイテムの分類別</h2><div class="stack" id="itemCat"></div></div>
 <div class="card"><h2>キャラクター別</h2><div class="stack" id="charSum"></div></div>
+<div class="card"><h2>そのほかの内訳</h2><div class="stack" id="xSum"></div></div>
 </div>
 </section>
 
@@ -216,17 +234,47 @@ textarea{width:100%;min-height:120px;font:13px var(--fn)}
 <div class="more"><button class="btn" id="iMore" hidden>さらに表示</button></div>
 </section>
 
+<!-- ===== そのほか ===== -->
+<section id="extra" hidden>
+<div class="xsec"><h2>G.F.（Lv100・全アビリティ・相性1000）</h2><b id="gfHead"></b></div>
+<p class="note" style="margin:0 0 10px">Lv を入力し、全アビリティを覚えたら「アビ完了」を押します。相性が1000になったキャラクターの名前を押して記録します。</p>
+<div class="xgrid" id="gfList"></div>
+
+<div class="xsec"><h2>魔法（32枠すべて100個）</h2><b id="magHead"></b></div>
+<p class="note" style="margin:0 0 10px">100個になっている魔法の枠の数を入力します（1人32枠）。</p>
+<div class="card" style="margin-bottom:14px"><div class="kv" id="magList"></div></div>
+
+<div class="xsec"><h2>特殊技</h2><b id="spHead"></b></div>
+<div class="xgrid" id="spList"></div>
+
+<div class="xsec"><h2>最強武器</h2><b id="wpHead"></b></div>
+<div class="card" style="margin-bottom:14px"><div class="tg" id="wpList"></div></div>
+
+<div class="xsec"><h2>ギル・SeeDランク・実績・チャレンジ</h2><b id="miscHead"></b></div>
+<div class="card" style="margin-bottom:14px"><div class="kv">
+<label for="xGil">所持ギル</label><div><input type="number" inputmode="numeric" min="0" id="xGil" placeholder="0"> <span class="mini" id="xGilP"></span></div>
+<label for="xGilT">ギルの目標</label><input type="number" inputmode="numeric" min="1" id="xGilT">
+<label for="xSeed">SeeDランク</label><select id="xSeed"></select>
+<label for="xAch">実績・トロフィー</label><div style="display:flex;gap:6px;align-items:center"><input type="number" inputmode="numeric" min="0" id="xAch" placeholder="取得数" style="max-width:100px"> / <input type="number" inputmode="numeric" min="0" id="xAchT" placeholder="総数" style="max-width:100px"></div>
+</div>
+<p class="note" style="margin:8px 0 10px">実績・トロフィーの総数は遊んでいる版の数を入れてください。0 か空欄のときは集計に含めません。</p>
+<div class="tg" id="chList"></div>
+<p class="note" style="margin:8px 0 0">チョコボワールドがない版（リマスター版など）は「ボコ対象外」を押すと集計から外れます。</p>
+</div>
+</section>
+
 <!-- ===== 攻略 ===== -->
 <section id="guide" hidden>
 <div class="guide">
 
 <details class="gd" open><summary>はじめに：目標と版の違い</summary><div class="in">
-<p>このアプリの「カンスト」は次の3つです。</p>
+<p>このアプリで記録する「カンスト」は次のとおりです。</p>
 <div class="tbl"><table>
 <tr><th>目標</th><th>上限</th><th>合計</th></tr>
 <tr><td>ステータス</td><td>Lv100・HP9999・力/体力/魔力/精神/素早さ/運/回避/命中 255</td><td>主要6人×10項目</td></tr>
 <tr><td>カード</td><td>Lv1〜7は各100枚（コヨコヨだけ1枚）、Lv8〜10のレアカードは各1枚</td><td>110種・7,634枚</td></tr>
 <tr><td>アイテム</td><td>各100個（全種類を同時に持てます）</td><td>約200種</td></tr>
+<tr><td>そのほか</td><td>G.F. Lv100・全アビリティ・相性1000、魔法32枠×100、特殊技、最強武器、ギル、SeeDランクA、実績、オメガウェポン、ボコLv100</td><td>「そのほか」タブ</td></tr>
 </table></div>
 <p><b>遊ぶ版で難しさが大きく変わります。</b></p>
 <ul>
@@ -315,6 +363,39 @@ textarea{width:100%;min-height:120px;font:13px var(--fn)}
 <p>「魔女のてがみ」「となりのカノジョ」「ソロモンの指輪」「魔法のランプ」「オカルトファンIII・IV」は入手手段が限られ、版によっては1個しか手に入らないとされています。このアプリでは初期の目標を1個にしています。目標は行を開くと変えられます。</p>
 </div></details>
 
+<details class="gd"><summary>そのほかのカンスト要素</summary><div class="in">
+<h3>G.F.</h3>
+<ul>
+<li>全16体を集めます。ボスから「ドロー」で手に入る G.F. はその戦闘を逃すと取れません。セイレーン（エルヴィオレ）、カーバンクル（シュメルケ）、リヴァイアサン（ノーグ）、パンデモニウム（風神）、ケルベロス、アレクサンダー（イデア）、エデンなどはボス戦の前に必ずドローを。</li>
+<li>オーディンはセントラ遺跡で制限時間内に倒すと仲間になります。ディアボロスは魔法のランプ、グラシャラボラスはソロモンの指輪と素材で手に入ります。</li>
+<li>Lv100 は戦闘の経験値、全アビリティは AP で覚えます。覚えるアビリティの枠は22個までなので、不要なものは「忘れ草」で消してから覚えさせます。</li>
+<li>相性は召喚や、その G.F. と相性の良い属性の魔法を使うと上がります。「ラブラブG」はデブチョコボのカード変化で100個手に入ります。</li>
+</ul>
+<h3>魔法</h3>
+<ul>
+<li>1人32枠×100個。ドローより、カード・アイテムからの魔法精製（ケツァクウァトルの「T魔法精製」、シヴァの「I魔法精製」など）が速いです。</li>
+<li>全種類を同時に持つことはできません。ジャンクションで使う魔法から100個にしていきます。</li>
+</ul>
+<h3>特殊技</h3>
+<ul>
+<li><b>青魔法</b>：メーザーアイ以外の15種は青魔法アイテムで覚えます。最強のショックウェーブパルサーはダークマターで覚えます。</li>
+<li><b>デュエル</b>：格闘王 001〜005 で技名が表示されます（読まなくてもコマンドを入れれば使えます）。</li>
+<li><b>コンバイン</b>：ペット通信 Vol.1〜6 を持っていると、戦闘を重ねるうちにアンジェロの技を覚えます。</li>
+</ul>
+<h3>最強武器</h3>
+<p>月刊武器 創刊号に載っている武器です。ライオンハートの素材は竜の牙×4・波動弾×12・アダマンタイン×1です。</p>
+<h3>ギル・SeeDランク</h3>
+<ul>
+<li>SeeDランクは1〜30とA（エース）の31段階です。A の給料は1回3万ギル。戦わずに歩き回るとランクが下がります。</li>
+<li>所持ギルの上限は 99,999,999 ギルとされていますが、版ごとに確かめてください。目標は書き換えられます。</li>
+</ul>
+<h3>チャレンジ</h3>
+<ul>
+<li><b>オメガウェポン</b>：アルティミシア城に出現する隠しボスです。</li>
+<li><b>チョコボワールド</b>：PS版はポケットステーション、旧PC版は付属ソフトで遊べます。リマスター版にはありません。</li>
+</ul>
+</div></details>
+
 <details class="gd"><summary>ギル稼ぎ</summary><div class="in">
 <ul>
 <li>SeeDランクを高く保つと、定期的に給料が入ります。</li>
@@ -392,7 +473,15 @@ ICATS.forEach((c,ci)=>IRAW[c].split(";").forEach((s,i)=>{let [n,m]=s.split("|");
 
 /* ---------- 状態 ---------- */
 const LSK="ff8-tracker-v1";
-const blank=()=>({st:{},cards:{},items:{},tgt:{},ren:{},opt:{eh:true,ex:false},ts:0});
+const blank=()=>({st:{},cards:{},items:{},tgt:{},ren:{},opt:{eh:true,ex:false},x:{},ts:0});
+const GFS=["ケツァクウァトル","シヴァ","イフリート","セイレーン","ブラザーズ","ディアボロス","カーバンクル","リヴァイアサン","パンデモニウム","ケルベロス","アレクサンダー","グラシャラボラス","バハムート","サボテンダー","トンベリ","エデン"];
+const SPS=[
+ ["キスティス：青魔法","q","メーザーアイ;超振動;電撃;レベル？デス;デジョネーター;アクアブレス;マイクロミサイル;溶解液;ガトリング砲;ファイヤーブレス;くさい息;ホワイトウインド;ホーミングレーザー;マイティガード;レイ・ボム;ショックウェーブパルサー"],
+ ["ゼル：デュエル（格闘王）","z","ドルフィンブロウ（001）;メテオストライク（002）;メテオバレット（003）;ディファレントビート（004）;俺式ファイナルヘヴン（005）"],
+ ["リノア：コンバイン（ペット通信）","r","アンジェロストライク（Vol.1）;アンジェロリカバー（Vol.2）;インビジブルムーン（Vol.3）;アンジェロリバース（Vol.4）;アンジェロサーチ（Vol.5）;ウィッシュスター（Vol.6）"]];
+const WPS=[["squall","ライオンハート"],["zell","エアガイツ"],["selphie","ゆめかまぼろしか"],["quistis","セイブ・ザ・クイーン"],["rinoa","シューティングスター"],["irvine","エクゼター"]];
+const SEEDS=Array.from({length:30},(_,i)=>String(i+1)).concat("A");
+const GIL_DEF=99999999;
 let S=blank();
 try{const x=JSON.parse(localStorage.getItem(LSK)||"null");if(x)S=Object.assign(blank(),x)}catch(e){}
 const clamp=(v,mx)=>Math.max(0,Math.min(mx,Math.round(+v||0)));
@@ -433,15 +522,77 @@ const pct=(a,b)=>b?a/b*100:0;
 function bar(label,a,b,cls){const p=pct(a,b);return `<div><div class="row"><span>${esc(label)}</span><b>${a.toLocaleString()} / ${b.toLocaleString()}</b></div><div class="bar ${cls||""}"><i style="width:${p}%"></i></div></div>`}
 function ring(p){const R=40,C=2*Math.PI*R;return `<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--chip)" stroke-width="9"/>${p>0?`<circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--acc)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}"/>`:""}</svg><b>${Math.floor(p)}%</b></div>`}
 
+/* ---------- そのほか ---------- */
+const X=()=>S.x||(S.x={});
+function xSum(){
+  const x=X(),gf=x.gf||{},cs=CHARS.map(c=>c[0]);
+  let lv=0,ab=0,co=0;GFS.forEach((n,i)=>{const g=gf[i]||{};if((+g.lv||0)>=100)lv++;if(g.ab)ab++;cs.forEach(c=>{if((g.co||{})[c])co++})});
+  const mag=cs.reduce((a,c)=>a+Math.min(32,+(x.mag||{})[c]||0),0);
+  const spT=SPS.reduce((a,s)=>a+s[2].split(";").length,0),sp=Object.keys(x.sp||{}).length;
+  const wp=WPS.filter(w=>(x.wp||{})[w[0]]).length;
+  const gilT=+x.gilT||GIL_DEF,gil=Math.min(+x.gil||0,gilT);
+  const seed=SEEDS.indexOf(x.seed||"")+1;
+  const parts=[["G.F. Lv100",lv,16],["G.F. 全アビリティ",ab,16],["G.F. 相性1000",co,96],["魔法の枠（100個）",mag,192],["特殊技",sp,spT],["最強武器",wp,6],["SeeDランク",seed,31],["オメガウェポン撃破",x.omega?1:0,1]];
+  if(!x.bokoOff)parts.push(["チョコボワールド ボコLv100",x.boko?1:0,1]);
+  if(+x.achT>0)parts.push(["実績・トロフィー",Math.min(+x.ach||0,+x.achT),+x.achT]);
+  const fr=parts.map(p=>p[1]/p[2]);fr.push(gil/gilT);
+  parts.splice(6,0,["ギル（万）",Math.floor(gil/1e4),Math.floor(gilT/1e4)]);
+  return {parts,p:fr.reduce((a,b)=>a+b,0)/fr.length*100};
+}
+function renderExtra(){
+  const x=X(),gf=x.gf||{};
+  let lv=0,ab=0,co=0;
+  $("gfList").innerHTML=GFS.map((n,i)=>{const g=gf[i]||{},c=g.co||{};const d=(+g.lv||0)>=100&&g.ab&&CHARS.every(ch=>c[ch[0]]);if((+g.lv||0)>=100)lv++;if(g.ab)ab++;CHARS.forEach(ch=>{if(c[ch[0]])co++});
+    return `<div class="card gf${d?" done":""}"><div class="top"><span class="name">${n}</span><label class="mini" for="gfl_${i}">Lv</label><input type="number" inputmode="numeric" min="1" max="100" id="gfl_${i}" data-gfl="${i}" value="${g.lv==null?"":g.lv}"><button class="btn sm" data-gfmx="${i}">100</button></div><div class="tg"><button data-gfab="${i}" aria-pressed="${!!g.ab}">アビ完了</button>${CHARS.map(([k,cn])=>`<button data-gfco="${i}|${k}" aria-pressed="${!!c[k]}">${cn}</button>`).join("")}</div></div>`}).join("");
+  $("gfHead").textContent=`Lv100 ${lv}/16・アビ ${ab}/16・相性 ${co}/96`;
+  const mg=x.mag||{};let mt=0;
+  $("magList").innerHTML=CHARS.map(([k,n])=>{const v=mg[k];mt+=Math.min(32,+v||0);return `<label for="mg_${k}">${n}</label><div style="display:flex;gap:6px;align-items:center"><input type="number" inputmode="numeric" min="0" max="32" id="mg_${k}" data-mg="${k}" value="${v==null?"":v}" style="max-width:90px"><span class="mini">/ 32</span><button class="btn sm" data-mgmx="${k}">32</button></div>`}).join("");
+  $("magHead").textContent=`${mt} / 192 枠`;
+  const sp=x.sp||{};let sc=0,st=0;
+  $("spList").innerHTML=SPS.map(([t,k,raw])=>{const ar=raw.split(";");st+=ar.length;const h=ar.filter((_,i)=>sp[k+i]).length;sc+=h;return `<div class="card"><h3>${t} <span class="mini">${h}/${ar.length}</span></h3><div class="tg">${ar.map((n,i)=>`<button data-sp="${k+i}" aria-pressed="${!!sp[k+i]}">${n}</button>`).join("")}</div></div>`}).join("");
+  $("spHead").textContent=`${sc} / ${st}`;
+  const wp=x.wp||{};
+  $("wpList").innerHTML=WPS.map(([k,n])=>`<button class="big" data-wp="${k}" aria-pressed="${!!wp[k]}">${CHARS.find(c=>c[0]===k)[1]}：${n}</button>`).join("");
+  $("wpHead").textContent=`${WPS.filter(w=>wp[w[0]]).length} / 6`;
+  $("xGil").value=x.gil==null?"":x.gil;$("xGilT").value=x.gilT||GIL_DEF;
+  const gT=+x.gilT||GIL_DEF;$("xGilP").textContent=(Math.min(+x.gil||0,gT)/gT*100).toFixed(1)+"%";
+  $("xSeed").innerHTML=`<option value="">未記録</option>`+SEEDS.map(r=>`<option${x.seed===r?" selected":""}>${r}</option>`).join("");
+  $("xAch").value=x.ach==null?"":x.ach;$("xAchT").value=x.achT==null?"":x.achT;
+  $("chList").innerHTML=`<button class="big" data-ch="omega" aria-pressed="${!!x.omega}">オメガウェポン撃破</button><button class="big" data-ch="boko" aria-pressed="${!!x.boko}"${x.bokoOff?" disabled":""}>ボコ Lv100（チョコボワールド）</button><button class="big" data-ch="bokoOff" aria-pressed="${!!x.bokoOff}">ボコ対象外</button>`;
+  $("miscHead").textContent=`SeeD ${x.seed||"—"}`;
+}
+function xUpd(){save();renderExtra();renderProg()}
+$("extra").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const x=X(),d=b.dataset;
+  const g=i=>{x.gf=x.gf||{};return x.gf[i]||(x.gf[i]={})};
+  if(d.gfmx!=null)g(d.gfmx).lv=100;
+  else if(d.gfab!=null){const o=g(d.gfab);o.ab=!o.ab}
+  else if(d.gfco){const [i,k]=d.gfco.split("|");const o=g(i);o.co=o.co||{};o.co[k]?delete o.co[k]:o.co[k]=1}
+  else if(d.mgmx){x.mag=x.mag||{};x.mag[d.mgmx]=32}
+  else if(d.sp){x.sp=x.sp||{};x.sp[d.sp]?delete x.sp[d.sp]:x.sp[d.sp]=1}
+  else if(d.wp){x.wp=x.wp||{};x.wp[d.wp]?delete x.wp[d.wp]:x.wp[d.wp]=1}
+  else if(d.ch){x[d.ch]=!x[d.ch]}
+  else return;xUpd()});
+$("extra").addEventListener("change",e=>{const t=e.target,x=X(),d=t.dataset;
+  if(d.gfl!=null){x.gf=x.gf||{};const o=x.gf[d.gfl]||(x.gf[d.gfl]={});if(t.value==="")delete o.lv;else o.lv=Math.max(1,clamp(t.value,100))}
+  else if(d.mg){x.mag=x.mag||{};if(t.value==="")delete x.mag[d.mg];else x.mag[d.mg]=clamp(t.value,32)}
+  else if(t.id==="xGil"){x.gil=t.value===""?null:clamp(t.value,999999999)}
+  else if(t.id==="xGilT"){const v=clamp(t.value,999999999);x.gilT=v>0?v:GIL_DEF}
+  else if(t.id==="xSeed"){x.seed=t.value}
+  else if(t.id==="xAch"){x.ach=t.value===""?null:clamp(t.value,9999)}
+  else if(t.id==="xAchT"){x.achT=t.value===""?null:clamp(t.value,9999)}
+  else return;xUpd()});
+
 /* ---------- 進捗 ---------- */
 function renderProg(){
-  const s=statSum(),c=cardSum(),i=itemSum();
-  const ps=pct(s.a,s.b),pc=pct(c.n,CARD_TOTAL),pi=pct(i.n,i.t);
-  $("totalPct").textContent=((ps+pc+pi)/3).toFixed(1)+"%";
+  const s=statSum(),c=cardSum(),i=itemSum(),x=xSum();
+  const ps=pct(s.a,s.b),pc=pct(c.n,CARD_TOTAL),pi=pct(i.n,i.t),px=x.p;
+  $("totalPct").textContent=((ps+pc+pi+px)/4).toFixed(1)+"%";
   $("goals").innerHTML=
    `<div class="goal">${ring(ps)}<div><div class="k">STATUS</div><div class="t">ステータス</div><div class="n">上限到達 ${s.a} / ${s.b} 項目</div></div></div>`+
    `<div class="goal">${ring(pc)}<div><div class="k">TRIPLE TRIAD</div><div class="t">カード</div><div class="n">${c.n.toLocaleString()} / ${CARD_TOTAL.toLocaleString()} 枚<br>最大 ${c.kinds}/110種・所持 ${c.have}/110種</div></div></div>`+
-   `<div class="goal">${ring(pi)}<div><div class="k">ITEMS</div><div class="t">アイテム</div><div class="n">${i.n.toLocaleString()} / ${i.t.toLocaleString()} 個<br>目標到達 ${i.kinds}/${ITEMS.length}種</div></div></div>`;
+   `<div class="goal">${ring(pi)}<div><div class="k">ITEMS</div><div class="t">アイテム</div><div class="n">${i.n.toLocaleString()} / ${i.t.toLocaleString()} 個<br>目標到達 ${i.kinds}/${ITEMS.length}種</div></div></div>`+
+   `<div class="goal">${ring(px)}<div><div class="k">EXTRA</div><div class="t">そのほか</div><div class="n">G.F.・魔法・特殊技・武器<br>ギル・SeeD・実績・チャレンジ</div></div></div>`;
+  $("xSum").innerHTML=x.parts.map(([l,a,b])=>bar(l,a,b)).join("");
   $("cardLv").innerHTML=Object.keys(c.lv).map(l=>bar("Lv"+l+(l>=8?"（レア）":""),c.lv[l][0],c.lv[l][1],l>=8?"g":"")).join("");
   $("itemCat").innerHTML=ICATS.map(k=>bar(k+"（種類）",i.cat[k][0],i.cat[k][1])).join("");
   $("charSum").innerHTML=charsOn().map(([k,n])=>bar(n,s.per[k][0],s.per[k][1])).join("");
@@ -522,11 +673,11 @@ $("impBtn").addEventListener("click",()=>{try{const r=JSON.parse($("io").value);
 let arm=0;$("resetBtn").addEventListener("click",()=>{if(Date.now()-arm>3000){arm=Date.now();$("resetBtn").textContent="もう一度押すとリセット";setTimeout(()=>$("resetBtn").textContent="記録をすべてリセット",3000);return}S=blank();save();renderAll();$("resetBtn").textContent="記録をすべてリセット";toast("リセットしました")});
 
 /* ---------- タブ ---------- */
-const TABS=["prog","stats","cards","items","guide","data"];
+const TABS=["prog","stats","cards","items","extra","guide","data"];
 function tab(t){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));TABS.forEach(s=>$(s).hidden=s!==t)}
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{tab(b.dataset.t);try{history.replaceState(null,"","#"+b.dataset.t)}catch(e){}}));
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.includes(h))tab(h)});
-function renderAll(){renderProg();renderStats();renderCards();renderItems()}
+function renderAll(){renderProg();renderStats();renderCards();renderItems();renderExtra()}
 const h=location.hash.slice(1);if(TABS.includes(h))tab(h);
 renderAll();
 }
