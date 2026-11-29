@@ -264,8 +264,10 @@ details.cl>summary .mini{margin-left:auto}
 <div class="opts">
 <label><input type="checkbox" id="optEH"> 回避・命中も目標に含める</label>
 <label><input type="checkbox" id="optEx"> ラグナ・キロス・ウォード・サイファー・イデアも記録する</label>
+<label><input type="checkbox" id="optBare"> 強化アイテムで素の能力値をカンストさせる（入力した値を素の値として必要数を計算）</label>
 </div>
 <p class="note" style="margin:0 0 12px">ステータス画面の数値を入力します。目標は Lv100・HP9999・その他255。「MAX」で上限値を入れます。</p>
+<div class="card" style="margin-bottom:12px"><h2>カンストに必要な強化アイテム</h2><div id="needStat"></div></div>
 <div class="chars" id="chars"></div>
 </section>
 
@@ -299,6 +301,7 @@ details.cl>summary .mini{margin-left:auto}
 <option value="lim">入手数が限られるもの</option>
 </select>
 </div>
+<details class="cl" style="margin-bottom:10px"><summary>精製の必要数（精製でしか作れないもの・強化アイテム）</summary><div id="refPlan"></div></details>
 <div class="count" id="iCnt"></div>
 <div class="list" id="iList"></div>
 <div class="more"><button class="btn" id="iMore" hidden>さらに表示</button></div>
@@ -532,7 +535,7 @@ const IRAW={
 "宿泊":"テント;ペットハウス|コモーグリのカード変化で100個;コテージ",
 "G.F.回復":"Gポーション;Gハイポーション;Gメガポーション;Gリターナー;ラブラブG|デブチョコボのカード変化で100個",
 "G.F.能力":"リネームカード;忘れ草;HPの書;力の書;体力の書;魔力の書;精神の書;早さの書;運の書;エイジスの守り|バリアシステム×50から精製;エレメントアタック;エレメントガード;ステータスアタック;ステータスガード;ロゼッタ石|アビリティ×4を覚える;魔法の書;GFの書;ドローの書;アイテムの書;勝負師の魂;いやしの指輪;フェニックスの魂;救急セット;ボムの魂;食欲魔人のナベ|コヨコヨのカード変化など;モグのお守り",
-"キャラ能力":"鉄パイプ;星々のかけら;エネルギー結晶体;ソウルオブサマサ;ヒーリングメイル;シルバーメイル;ゴールドアーマー;ダイヤアーマー;復活の指輪;巨人の指輪;ガイアの指輪;ちからだすき;パワーリスト;ハイパーリスト;カメのこうら;オリハルコン;アダマンタイン;ルーンの腕輪;フォースの腕輪;魔神の腕輪;サークレット;ヒプノクラウン;ロイヤルクラウン;ジェットエンジン;ロケットエンジン;月のカーテン;鉄のカーテン;光のカーテン;加速装置;モンクの心得;ナイトの心得;医術の心得;ハンドレッドニードル;スリースターズ;リボン;ダッシュシューズ",
+"キャラ能力":"鉄パイプ;星々のかけら;エネルギー結晶体;ソウルオブサマサ;ヒーリングメイル;シルバーメイル;ゴールドアーマー;ダイヤアーマー;復活の指輪;巨人の指輪;ガイアの指輪;ちからだすき;パワーリスト;ハイパーリスト;カメのこうら;オリハルコン;アダマンタイン;ルーンの腕輪;フォースの腕輪;魔神の腕輪;サークレット;ヒプノクラウン;ロイヤルクラウン;ジェットエンジン;ロケットエンジン;月のカーテン;鉄のカーテン;光のカーテン;加速装置;モンクの心得;ナイトの心得;医術の心得;100本針;スリースターズ;リボン;ダッシュシューズ",
 "弾薬":"通常弾;散弾;暗黒弾;火炎弾;破壊弾;速射弾;徹甲弾;波動弾",
 "精製素材":"魔石;魔導石;魔石のかけら;オチューの触手;いやしの水;コカトリスの羽;ゾンビパウダー;とがった爪;ネジ;ノコギリの刃;メズマライズの刃;吸血の牙;闘気のかけら;味方殺しの剣;眠り粉;命の指輪;竜のウロコ;サカナのヒレ;竜の皮;沈黙の粉;毒の粉;死者の魂;ほうちょう;サボテンのトゲ;賢者の石;燃料;ボムのかけら;赤い牙;北極の風;南極の風;ダイナモ石;風切り羽;毒の牙;鉄球;月の石;恐竜の骨;風車;竜の牙;火竜の牙;モルボルの触手;風のささやき;レーザーキャノン;バリアシステム;高出力発生装置;ダークマター|大海のよどみなどで盗む;牙式連発銃;呪いの爪|大海のよどみなどで盗む;ブラックホール;水の結晶;ミサイル;謎の液体;クモの糸;サンゴのかけら",
 "強化":"HPアップ|最大HP+10;パワーアップ|力+1;ガードアップ|体力+1;マジックアップ|魔力+1;マインドアップ|精神+1;スピードアップ|素早さ+1;ラックアップ|運+1",
@@ -694,6 +697,7 @@ function migrate(){if((S.mv||0)>=2)return;const ci=ICATS.indexOf("精製素材")
   for(const k of ["items","tgt","ren","memo"]){const o=S[k];if(!o)continue;const n={};for(const id in o){const m=id.match(/^i(\d+)_(\d+)$/);if(m&&+m[1]===ci){const j=+m[2];if(j===cut)continue;n[j>cut?`i${ci}_${j-1}`:id]=o[id]}else n[id]=o[id]}S[k]=n}
   S.mv=2}
 migrate();
+if(S.opt.bare===undefined)S.opt.bare=true;
 const clamp=(v,mx)=>Math.max(0,Math.min(mx,Math.round(+v||0)));
 const iname=it=>S.ren[it.id]||it.n;
 const itgt=it=>S.tgt[it.id]!=null?S.tgt[it.id]:(it.lim?1:100);
@@ -793,6 +797,53 @@ $("stList").addEventListener("toggle",e=>{const d=e.target.closest("details[data
 $("stHide").addEventListener("change",e=>{S.opt.stHide=e.target.checked;save();renderStory()});
 $("stMiss").addEventListener("change",e=>{S.opt.stMiss=e.target.checked;save();renderStory()});
 $("stOpen").addEventListener("change",e=>{S.opt.stAll=e.target.checked;save();renderStory()});
+
+/* ---------- 精製レシピと必要数 ---------- */
+/* [できるもの, 素材, 素材の数（1個あたり）, アビリティ, 注記] */
+const RECIPES=[
+["HPアップ","ガイアの指輪",1,"禁断薬精製"],["ガイアの指輪","巨人の指輪",10,"GF能力薬精製"],
+["パワーアップ","ハイパーリスト",10,"禁断薬精製"],["ハイパーリスト","パワーリスト",10,"GF能力薬精製"],
+["ガードアップ","アダマンタイン",5,"禁断薬精製"],["アダマンタイン","オリハルコン",10,"GF能力薬精製"],["オリハルコン","体力の書",10,"GF能力薬精製"],
+["マジックアップ","ロイヤルクラウン",10,"禁断薬精製"],["ロイヤルクラウン","ヒプノクラウン",10,"GF能力薬精製"],
+["マインドアップ","魔神の腕輪",10,"禁断薬精製","資料により魔神の腕輪×100とも"],["魔神の腕輪","フォースの腕輪",10,"GF能力薬精製"],
+["スピードアップ","100本針",1,"禁断薬精製","ジェットエンジン×50・ロケットエンジン×5からも作れる"],["100本針","サボテンのトゲ",100,"精製"],
+["ラックアップ","運の書",1,"禁断薬精製","比率は要確認"],["運の書","ダークマター",1,"GF能力薬精製"],
+["ポーション改","ポーション",3,"薬レベルアップ"],["ハイポーション改","ハイポーション",3,"薬レベルアップ"],["万能薬改","万能薬",10,"薬レベルアップ"],
+["英雄の薬試作型","賢者の石",10,"禁断薬精製","G.F. の Lv100 が条件"],["聖戦の薬試作型","英雄の薬",10,"精製"],
+["フェニックスの羽","メガフェニックス",3,"精製"],["いやしの指輪","風のささやき",100,"GF能力薬精製"],["救急セット","竜の牙",100,"GF能力薬精製"],
+["ボムの魂","ボムのかけら",100,"GF能力薬精製"],["ゴールドアーマー","シルバーメイル",5,"GF能力薬精製"],["鉄のカーテン","アダマンタイン",20,"GF能力薬精製"],
+["月のカーテン","モルボルの触手",100,"GF能力薬精製","魔神の腕輪×20からも作れる"],["エイジスの守り","バリアシステム",50,"GF能力薬精製"],
+["エレメントアタック","ソウルオブサマサ",20,"GF能力薬精製"],["ナイトの心得","聖戦の薬",5,"精製"],["加速装置","ダッシュシューズ",100,"GF能力薬精製"]];
+const STAT_ITEM={hp:["HPアップ",10],str:["パワーアップ",1],vit:["ガードアップ",1],mag:["マジックアップ",1],spr:["マインドアップ",1],spd:["スピードアップ",1],luk:["ラックアップ",1]};
+const itemByName=n=>ITEMS.find(x=>x.n===n);
+function statNeed(){const out={},miss=[];Object.values(STAT_ITEM).forEach(([n])=>out[n]=0);
+  if(!S.opt.bare)return {out,miss};
+  charsOn().forEach(([k,cn])=>{const st=S.st[k]||{};for(const sk in STAT_ITEM){const mx=STATS.find(x=>x[0]===sk)[2];const v=st[sk];if(v==null||v===""){miss.push(cn);continue}const [n,per]=STAT_ITEM[sk];out[n]+=Math.ceil(Math.max(0,mx-(+v))/per)}});
+  return {out,miss:[...new Set(miss)]}}
+function refinePlan(){
+  const prods=[...new Set(RECIPES.map(r=>r[0]))];
+  const parentsOf=n=>RECIPES.filter(r=>r[1]===n).map(r=>r[0]);
+  const depth={};const dep=n=>{if(depth[n]!=null)return depth[n];const ps=parentsOf(n);return depth[n]=ps.length?Math.max(...ps.map(dep))+1:0};
+  const order=prods.slice().sort((a,b)=>dep(a)-dep(b));
+  const use={};const addUse=(m,p,q)=>{(use[m]=use[m]||{})[p]=((use[m]||{})[p]||0)+q};
+  const sn=statNeed().out;const plan={};
+  const have=n=>{const it=itemByName(n);return it?(S.items[it.id]||0):0};
+  const tgt=n=>{const it=itemByName(n);return it?itgt(it):0};
+  order.forEach(p=>{const r=RECIPES.find(x=>x[0]===p);const parentUse=Object.values(use[p]||{}).reduce((a,b)=>a+b,0);
+    const statUse=sn[p]||0;const demand=tgt(p)+statUse+parentUse;const deficit=Math.max(0,demand-have(p));
+    plan[p]={r,statUse,parentUse,demand,deficit};addUse(r[1],p,deficit*r[2])});
+  return {plan,use,sn}}
+function refNote(it){const P=window.__plan;if(!P)return "";const u=P.use[it.n];const pl=P.plan[it.n];let h="";
+  if(pl){h+=`精製：${pl.r[1]}×${pl.r[2]}→1（${pl.r[3]}${pl.r[4]?"・"+pl.r[4]:""}）`;if(pl.statUse)h+=`。ステータス用に${pl.statUse.toLocaleString()}個`;if(pl.deficit)h+=`。あと${pl.deficit.toLocaleString()}個作る`}
+  if(u){const tot=Object.values(u).reduce((a,b)=>a+b,0);if(tot){h+=(h?"<br>":"")+`素材として${tot.toLocaleString()}個必要（${Object.entries(u).filter(([,q])=>q).map(([p,q])=>esc(p)+"用 "+q.toLocaleString()).join("、")}）`;if(!P.plan[it.n]){const need=itgt(it)+tot,hv=S.items[it.id]||0;h+=`。目標と合わせて${need.toLocaleString()}個・不足${Math.max(0,need-hv).toLocaleString()}個`}}}
+  return h?`<br><span class="src" style="color:var(--gold)">${h}</span>`:""}
+function renderRefine(){window.__plan=refinePlan();const P=window.__plan;
+  const sn=statNeed();
+  const rows=Object.entries(P.plan).map(([p,v])=>`<div class="cr${v.deficit?"":" ok"}"><span class="n">${esc(p)}</span><span class="c">${v.deficit?"あと"+v.deficit.toLocaleString()+"個":"足りています"}</span><span class="h">${esc(v.r[1])}×${v.r[2]}→1（${esc(v.r[3])}${v.r[4]?"・"+esc(v.r[4]):""}）${v.statUse?"・ステータス用 "+v.statUse.toLocaleString()+"個":""}${v.parentUse?"・上位の精製用 "+v.parentUse.toLocaleString()+"個":""}／必要な素材 ${esc(v.r[1])} ${(v.deficit*v.r[2]).toLocaleString()}個</span></div>`).join("");
+  const bases=Object.keys(P.use).filter(m=>!P.plan[m]).map(m=>{const tot=Object.values(P.use[m]).reduce((a,b)=>a+b,0);const it=itemByName(m);const hv=it?(S.items[it.id]||0):0;const need=(it?itgt(it):0)+tot;return `<div class="cr${need<=hv?" ok":""}"><span class="n">${esc(m)}（素材）</span><span class="c">${tot.toLocaleString()}個</span><span class="h">目標と合わせて ${need.toLocaleString()}個・所持 ${hv.toLocaleString()}・不足 ${Math.max(0,need-hv).toLocaleString()}</span></div>`}).join("");
+  $("refPlan").innerHTML=`<div class="cr"><span class="h">各アイテムの目標数（初期値100）を満たし、さらにステータスカンスト用の強化アイテム${S.opt.bare?"":"（オフ）"}を作るのに必要な数です。素材アイテムの行にも同じ数を注記しています。</span></div>`+rows+`<div class="cr"><span class="n">素材の合計</span><span class="h"></span></div>`+bases;
+  const st=Object.entries(sn.out).map(([n,q])=>`<div class="row"><span>${n}</span><b>${q.toLocaleString()}個</b></div>`).join("");
+  $("needStat").innerHTML=S.opt.bare?`<div class="stack">${st}</div><p class="note" style="margin:8px 0 0">入力した値から上限まで上げるのに使う個数です（HPアップは1個で+10）。所持の目標100個とは別に必要です。${sn.miss.length?"値が未入力のキャラクター・項目は計算に入っていません（"+esc(sn.miss.join("、"))+"）。":""}素材への換算は「アイテム」タブの「精製の必要数」にあります。</p>`:`<p class="note" style="margin:0">ジャンクションでカンストさせる場合は強化アイテムは不要です。素の能力値を強化アイテムで上げるなら、上のチェックをオンにしてください。</p>`}
 /* ---------- 稼ぎどころ [Disc, 分類, 見出し, やること, なぜ今] ---------- */
 const TIPS=[
 [1,"方針","レベルの上げ方を決める","通常どおり上げるか、低レベルのまま進めるかを決めます。低レベルで進めるなら、敵は「カード」コマンドでカードにして倒し（経験値が入りません）、ディアボロスの「エンカウント半減」「エンカウントなし」も使います。","レベルは下げられません。レベルアップのたびに能力が伸びる「○○ボーナス」系アビリティを付ける前に上げてしまうと、その分の素の能力は取り戻せません。"],
@@ -962,7 +1013,7 @@ function renderProg(){
 }
 
 /* ---------- ステータス ---------- */
-function renderStats(){
+function renderStats(){renderRefine();$("optBare").checked=!!S.opt.bare;
   $("optEH").checked=!!S.opt.eh;$("optEx").checked=!!S.opt.ex;
   $("chars").innerHTML=charsOn().map(([k,n])=>{
     const st=S.st[k]||{};let x=0;const so=statsOn();
@@ -976,6 +1027,7 @@ $("chars").addEventListener("click",e=>{const b=e.target.closest("[data-mx],[dat
   save();renderStats();renderProg()});
 $("optEH").addEventListener("change",e=>{S.opt.eh=e.target.checked;save();renderAll()});
 $("optEx").addEventListener("change",e=>{S.opt.ex=e.target.checked;save();renderAll()});
+$("optBare").addEventListener("change",e=>{S.opt.bare=e.target.checked;save();renderAll()});
 
 /* ---------- カード ---------- */
 let cLv=0;
@@ -995,14 +1047,14 @@ $("cq").addEventListener("input",renderCards);$("cs").addEventListener("change",
 /* ---------- アイテム ---------- */
 let iShown=80;const iOpen=new Set();
 $("ic").innerHTML=`<option value="">すべての分類</option>`+ICATS.map(c=>`<option>${esc(c)}</option>`).join("");
-function renderItems(){
+function renderItems(){renderRefine();
   const q=$("iq").value.trim(),fc=$("ic").value,f=$("is").value;
   const arr=ITEMS.filter(it=>{const v=S.items[it.id]||0,g=itgt(it);if(fc&&it.c!==fc)return false;if(q&&!iname(it).includes(q)&&!it.n.includes(q))return false;
     if(f==="todo"&&v>=g)return false;if(f==="zero"&&v>0)return false;if(f==="done"&&v<g)return false;if(f==="lim"&&!it.lim)return false;return true});
   $("iCnt").textContent=arr.length+"種";
   $("iList").innerHTML=arr.length?arr.slice(0,iShown).map(it=>{const v=S.items[it.id]||0,g=itgt(it),op=iOpen.has(it.id);
     const body=op?`<div class="body"><label>目標の個数 <input type="number" inputmode="numeric" min="0" max="100" id="tg_${it.id}" data-tg="${it.id}" value="${g}"></label><label>表示名 <input class="wide" id="rn_${it.id}" data-rn="${it.id}" value="${esc(iname(it))}" placeholder="${esc(it.n)}"></label><label>入手先メモ <input class="wide" id="mm_${it.id}" data-mm="${it.id}" value="${esc((S.memo||{})[it.id]||"")}" placeholder="例：〇〇から盗む"></label><div class="note">分類：${esc(it.c)}${S.ren[it.id]?"・元の名前："+esc(it.n):""}</div></div>`:"";
-    return `<div class="it${v>=g?" done":""}"><div class="hd"><div class="nm" data-open="${it.id}" role="button" tabindex="0" aria-expanded="${op}"><div class="j">${esc(iname(it))}${it.lim?' <span class="pill r">入手数限定</span>':""}</div><div class="e">${esc(it.c)}${it.m?"・"+esc(it.m):""}<br><span class="src">${itemDisc(it)?"集め場所（Disc "+itemDisc(it)+"〜）：":"集め場所："}${esc(itemHow(it))}</span></div></div>${qtyHTML("i",it.id,v,g)}</div>${body}</div>`}).join(""):`<div class="empty">条件に合うアイテムがありません</div>`;
+    return `<div class="it${v>=g?" done":""}"><div class="hd"><div class="nm" data-open="${it.id}" role="button" tabindex="0" aria-expanded="${op}"><div class="j">${esc(iname(it))}${it.lim?' <span class="pill r">入手数限定</span>':""}</div><div class="e">${esc(it.c)}${it.m?"・"+esc(it.m):""}<br><span class="src">${itemDisc(it)?"集め場所（Disc "+itemDisc(it)+"〜）：":"集め場所："}${esc(itemHow(it))}</span>${refNote(it)}</div></div>${qtyHTML("i",it.id,v,g)}</div>${body}</div>`}).join(""):`<div class="empty">条件に合うアイテムがありません</div>`;
   $("iMore").hidden=arr.length<=iShown;
 }
 let iqT;$("iq").addEventListener("input",()=>{clearTimeout(iqT);iqT=setTimeout(()=>{iShown=80;renderItems()},150)});
@@ -1035,7 +1087,7 @@ const TABS=["prog","todo","farm","story","stats","cards","items","extra","guide"
 function tab(t){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));TABS.forEach(s=>$(s).hidden=s!==t);if(t==="farm")renderFarm();if(t==="prog")renderProg()}
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{tab(b.dataset.t);try{history.replaceState(null,"","#"+b.dataset.t)}catch(e){}}));
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.includes(h))tab(h)});
-function renderAll(){renderProg();renderTodo();renderFarm();renderStory();renderStats();renderCards();renderItems();renderExtra()}
+function renderAll(){renderRefine();renderProg();renderTodo();renderFarm();renderStory();renderStats();renderCards();renderItems();renderExtra()}
 const h=location.hash.slice(1);if(TABS.includes(h))tab(h);
 renderAll();
 }
