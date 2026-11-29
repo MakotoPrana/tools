@@ -247,8 +247,8 @@ details.cl>summary .mini{margin-left:auto}
 
 <!-- ===== ストーリー別 ===== -->
 <section id="story" hidden>
-<p class="note" style="margin:0 0 6px">ストーリーで訪れる場所の順に、そこで手に入る収集物をまとめたチェックリストです。チェックすると所持数（アイテムは1、魔法・召喚・歌は習得）に反映されます。入手先の文章から場所を自動で振り分けているので、ずれている項目もあります。場所が書かれていない「敵から盗む・落とす」などは一番最後にまとめています。</p>
-<div class="opts"><label><input type="checkbox" id="stHide"> 入手済みを隠す</label><label><input type="checkbox" id="stOpen"> すべて開く</label></div>
+<p class="note" style="margin:0 0 6px">ストーリーで訪れる場所の順に、そこで手に入る収集物をまとめたチェックリストです。赤い「取り逃し注意」は、その時期を逃すと手に入らなくなるもの（時限TODO と同じ期限）です。チェックすると所持数（アイテムは1、魔法・召喚・歌は習得）に反映されます。入手先の文章から場所を自動で振り分けているので、ずれている項目もあります。場所が書かれていない「敵から盗む・落とす」などは一番最後にまとめています。</p>
+<div class="opts"><label><input type="checkbox" id="stMiss"> 取り逃し注意だけ表示</label><label><input type="checkbox" id="stHide"> 入手済みを隠す</label><label><input type="checkbox" id="stOpen"> すべて開く</label></div>
 <div id="stList"></div>
 </section>
 
@@ -586,10 +586,11 @@ const STORY=[
 [3,"次元の狭間・次元城",/次元/]].map(([part,t,re,pri],i)=>({id:"s"+i,part,t,re,pri:!!pri}));
 const PART_NAME=p=>p===9?"場所を問わないもの":"第"+p+"世界";
 const STORY_ORDER=()=>{const o=STORY.slice();o.push({id:"rest9",part:9,t:"敵から盗む・落とす、未確認など"});return o};
-function storyEntries(){const out=[];
-  ITEMS().forEach(it=>{const how=ISRC[it.n]||(S.memo||{})[it.id]||"入手先は未確認";out.push({key:"i:"+it.id,name:iname(it),type:it.c,how,where:how,part:9,
+const ITEM_MISS={"チキンナイフ":"バル城地下でブレイブブレイドとどちらか一方","ブレイブブレイド":"バル城地下でチキンナイフとどちらか一方","げんじのたて":"ギルガメッシュとの戦闘中に盗む","源氏の兜":"ギルガメッシュとの戦闘中に盗む","源氏の鎧":"ギルガメッシュとの戦闘中に盗む","源氏の小手":"ギルガメッシュとの戦闘中に盗む","エクスカリパー":"ギルガメッシュとの戦闘で落とす"};
+function storyEntries(){const out=[];const MM={};TODOS.forEach(t=>{if(t[5]&&!["第3世界","クリアまで"].includes(t[4]))MM[t[5]]=t[4]});
+  ITEMS().forEach(it=>{const memo=(S.memo||{})[it.id]||"";const how=(ISRC[it.n]||"")+(ISRC[it.n]&&memo?"／メモ：":"")+memo||"入手先は未確認";out.push({key:"i:"+it.id,name:iname(it),type:it.c,how,where:(ISRC[it.n]||"")+" "+memo,part:9,miss:ITEM_MISS[it.n]||"",
     done:()=>(S.items[it.id]||0)>0,q:()=>(S.items[it.id]||0)+"/"+itgt(it),toggle:()=>{if((S.items[it.id]||0)>0)delete S.items[it.id];else S.items[it.id]=1}})});
-  MG.forEach(m=>{const how=MSRC[m.id]||MDEF[m.k]||"";out.push({key:"m:"+m.id,name:m.n,type:m.t,how:how||"場所は未確認",where:MSRC[m.id]||"",part:9,
+  MG.forEach(m=>{const how=MSRC[m.id]||MDEF[m.k]||"";out.push({key:"m:"+m.id,name:m.n,type:m.t,how:how||"場所は未確認",where:MSRC[m.id]||"",part:9,miss:MM["m:"+m.id]||"",
     done:()=>!!S.mg[m.id],q:()=>S.mg[m.id]?"習得":"",toggle:()=>{S.mg[m.id]?delete S.mg[m.id]:S.mg[m.id]=1}})});
   return out}
 
@@ -597,15 +598,15 @@ function storyEntries(){const out=[];
 const stOpenSet=new Set();
 function placeOf(text){const t=String(text);for(const sc of STORY.filter(x=>x.pri))if(sc.re.test(t))return sc.id;for(const sc of STORY)if(!sc.pri&&sc.re.test(t))return sc.id;return null}
 function renderStory(){
-  const hide=!!(S.opt||{}).stHide,all=!!(S.opt||{}).stAll;$("stHide").checked=hide;$("stOpen").checked=all;
+  const hide=!!(S.opt||{}).stHide,all=!!(S.opt||{}).stAll,onlyMiss=!!(S.opt||{}).stMiss;$("stHide").checked=hide;$("stOpen").checked=all;$("stMiss").checked=onlyMiss;
   const buckets={};STORY.forEach(sc=>buckets[sc.id]=[]);
-  storyEntries().forEach(e=>{const id=placeOf(e.where)||("rest"+e.part);(buckets[id]||(buckets[id]=[])).push(e)});
+  storyEntries().filter(e=>!onlyMiss||e.miss).forEach(e=>{const id=placeOf(e.where)||("rest"+e.part);(buckets[id]||(buckets[id]=[])).push(e)});
   let h="",lastPart=null;
   STORY_ORDER().forEach(sc=>{const list=buckets[sc.id]||[];if(!list.length)return;
     if(sc.part!==lastPart){h+=`<div class="disc"><h2>${esc(PART_NAME(sc.part))}</h2></div>`;lastPart=sc.part}
-    const dn=list.filter(e=>e.done()).length;const open=all||stOpenSet.has(sc.id);
-    const rows=list.filter(e=>!(hide&&e.done())).map(e=>`<div class="ck${e.done()?" on":""}" data-st="${esc(e.key)}" role="checkbox" tabindex="0" aria-checked="${e.done()}"><span class="chk">✓</span><div><div class="j">${esc(e.name)} <span class="pill">${esc(e.type)}</span></div><div class="h">${esc(e.how)}</div></div><span class="q">${esc(e.q())}</span></div>`).join("")||`<div class="ck"><span class="h">すべて入手済みです</span></div>`;
-    h+=`<details class="cl" data-sc="${sc.id}"${open?" open":""}><summary><span>${esc(sc.t)}</span><span class="mini">${dn} / ${list.length}</span></summary>${rows}</details>`});
+    const dn=list.filter(e=>e.done()).length;const open=all||stOpenSet.has(sc.id);const mc=list.filter(e=>e.miss&&!e.done()).length;
+    const rows=list.filter(e=>!(hide&&e.done())).map(e=>`<div class="ck${e.done()?" on":""}" data-st="${esc(e.key)}" role="checkbox" tabindex="0" aria-checked="${e.done()}"><span class="chk">✓</span><div><div class="j">${esc(e.name)} <span class="pill">${esc(e.type)}</span>${e.miss?` <span class="pill w">取り逃し注意</span>`:""}</div><div class="h">${esc(e.how)}</div>${e.miss?`<div class="dl">期限：${esc(e.miss)}</div>`:""}</div><span class="q">${esc(e.q())}</span></div>`).join("")||`<div class="ck"><span class="h">すべて入手済みです</span></div>`;
+    h+=`<details class="cl" data-sc="${sc.id}"${open?" open":""}><summary><span>${esc(sc.t)}</span>${mc?` <span class="pill w">取り逃し注意 ${mc}</span>`:""}<span class="mini">${dn} / ${list.length}</span></summary>${rows}</details>`});
   $("stList").innerHTML=h;
 }
 const stIndex=()=>{const m={};storyEntries().forEach(e=>m[e.key]=e);return m};
@@ -614,6 +615,7 @@ $("stList").addEventListener("click",e=>{const r=e.target.closest("[data-st]");i
 $("stList").addEventListener("keydown",e=>{const r=e.target.closest("[data-st]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();stToggle(r.dataset.st)}});
 $("stList").addEventListener("toggle",e=>{const d=e.target.closest("details[data-sc]");if(!d)return;d.open?stOpenSet.add(d.dataset.sc):stOpenSet.delete(d.dataset.sc)},true);
 $("stHide").addEventListener("change",e=>{S.opt.stHide=e.target.checked;save();renderStory()});
+$("stMiss").addEventListener("change",e=>{S.opt.stMiss=e.target.checked;save();renderStory()});
 $("stOpen").addEventListener("change",e=>{S.opt.stAll=e.target.checked;save();renderStory()});
 /* ---------- 時限TODO・稼ぎどころ ---------- */
 const tdDone=(t,i)=>{const l=t[5];if(l&&l.startsWith("m:"))return !!S.mg[l.slice(2)];return !!S.td[i]};
@@ -683,7 +685,7 @@ $("iList").addEventListener("click",e=>{const o=e.target.closest("[data-open]");
 $("iList").addEventListener("keydown",e=>{const o=e.target.closest("[data-open]");if(o&&(e.key==="Enter"||e.key===" ")){e.preventDefault();iOpen.has(o.dataset.open)?iOpen.delete(o.dataset.open):iOpen.add(o.dataset.open);renderItems()}});
 $("iList").addEventListener("change",e=>{const t=e.target;
   if(t.dataset.q)setQty(t.dataset.q,t.value);
-  else if(t.dataset.mm!=null){S.memo=S.memo||{};const v=t.value.trim();if(v)S.memo[t.dataset.mm]=v;else delete S.memo[t.dataset.mm];save();renderItems();toast("メモを保存しました")}
+  else if(t.dataset.mm!=null){S.memo=S.memo||{};const v=t.value.trim();if(v)S.memo[t.dataset.mm]=v;else delete S.memo[t.dataset.mm];save();renderItems();renderStory();toast("メモを保存しました")}
   else if(t.dataset.tg){const g=clamp(t.value,99),it=findIt(t.dataset.tg);if(g===iDef(it))delete S.tgt[t.dataset.tg];else S.tgt[t.dataset.tg]=g;save();renderItems();renderProg()}
   else if(t.dataset.rn){const it=findIt(t.dataset.rn),v=t.value.trim();if(!v||v===it.n)delete S.ren[it.id];else S.ren[it.id]=v;save();renderItems();toast("名前を変更しました")}});
 $("iq").addEventListener("input",renderItems);$("ic").addEventListener("change",renderItems);$("is").addEventListener("change",renderItems);$("ig").addEventListener("change",()=>{$("ic").value="";renderItems()});
