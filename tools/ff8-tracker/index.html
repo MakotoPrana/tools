@@ -168,6 +168,19 @@ textarea{width:100%;min-height:120px;font:13px var(--fn)}
 .fchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .fchips button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:700 13px var(--fj);cursor:pointer}
 .fchips button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+details.cl{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+details.cl>summary{cursor:pointer;padding:12px 14px;font-weight:700;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;list-style:none}
+details.cl>summary::-webkit-details-marker{display:none}
+details.cl>summary::before{content:"▸";color:var(--acc);transition:transform .15s}
+details.cl[open]>summary::before{transform:rotate(90deg)}
+details.cl>summary .mini{margin-left:auto}
+.cr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 14px;border-top:1px solid var(--line);font-size:14px}
+.cr .n{font-weight:700}
+.cr .h{grid-column:1/-1;font-size:12.5px;color:var(--mute);line-height:1.45}
+.cr .c{font:500 13px var(--fn);color:var(--mute);white-space:nowrap}
+.cr.ok .c{color:var(--ok);font-weight:700}
+.cr.ok .n{color:var(--mute)}
+.e .src{color:var(--acc)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .toast.show{opacity:1}
 @media (max-width:520px){.qty .pm{display:none}.goal{grid-template-columns:80px 1fr}.ring{width:80px}}
@@ -223,6 +236,10 @@ textarea{width:100%;min-height:120px;font:13px var(--fn)}
 <div class="fchips" id="fpTags"></div>
 <div class="opts"><label><input type="checkbox" id="fpHide"> 済んだ項目を隠す</label></div>
 <div id="fpList"></div>
+<div class="disc" style="margin-top:26px"><h2 style="font-family:var(--fj);letter-spacing:0">Disc 別：集める場所</h2></div>
+<p class="note" style="margin:0 0 8px">全カード・全アイテムを「集め始めるのに向いた Disc」に振り分けました。開くと入手方法と今の数が出ます。入手先が分かっていないアイテムは最後の「入手先メモ待ち」にあります。Lv1〜7 のカードを100枚にするのは、CC団やバラム周辺のカード勝負（地方ルール「オープン」、トレードは「ディフ」か「フル」）が効率的です。アイテムの行を開くとメモを書き足せます。</p>
+<div class="opts"><label><input type="checkbox" id="clHide"> 目標に届いたものを隠す</label></div>
+<div id="clList"></div>
 </section>
 
 <!-- ===== ステータス ===== -->
@@ -506,7 +523,83 @@ const IRAW={
 "限定":"となりのカノジョ|!シヴァのカード入手に使う;魔女のてがみ|!1個のみ;ソロモンの指輪|!グラシャラボラス入手に使う;魔法のランプ|!使うとディアボロス戦"};
 const ICATS=Object.keys(IRAW);
 const ITEMS=[];
+/* 集める場所 */
+const CC="100枚にするのは CC団やバラム周辺のカード勝負（地方ルール「オープン」、トレードは「ディフ」か「フル」）が効率的";
+const CARD_SRC={
+"ハウリザード":[1,"同名の敵を「カード」。ドールのパブ2Fのオーナーからも"],
+"フンゴオンゴ":[1,"同名の敵を「カード」。ティンバーのパブの酔っぱらいからも"],
+"ブエル":[1,"同名の敵を「カード」。ドールのパブ、ティンバーのパブ前の兵士からも"],
+"アルケオダイノス":[1,"バラムガーデンの訓練施設などで「カード」"],
+"ボム":[1,"炎の洞窟などで「カード」"],
+"バイセージ・ハンズ":[2,"「カード」でカード化できません。CC団やカード勝負で"],
+"ライフフォビドン":[2,"名も無き王の墓などで「カード」"],
+"エサンスーシ":[2,"名も無き王の墓で「カード」"],
+"トンベリ":[2,"セントラ遺跡で「カード」"],
+"SAM08G":[2,"同名の敵を「カード」（ガルバディア軍の機械兵器）"],
+"サボテンダー":[3,"サボテンダー島などで「カード」"],
+"ガルキマセラ":[3,"同名の敵を「カード」（Disc 3 以降の敵）"],
+"鉄巨人":[3,"エスタ市街などで「カード」"],
+"ベヒーモス":[3,"エスタ大平原付近などで「カード」"],
+"キマイラブレイン":[3,"天国に一番近い島などで「カード」"],
+"ルブルムドラゴン":[3,"地獄・天国に一番近い島などで「カード」"],
+"モルボル":[3,"同名の敵を「カード」（Disc 3 以降の敵）"],
+"エルノーイル":[3,"同名の敵を「カード」（Disc 3 以降の敵）"],
+"インビンシブル":[3,"同名の敵を「カード」"],
+"GIM47N":[2,"同名の敵を「カード」"],
+"トンベリキング":[3,"セントラ遺跡のトンベリキングを「カード」"],
+"ウェッジ・ビッグス":[2,"カード勝負で（CC団など）"],
+"コヨコヨ":[3,"コヨコヨに「エリクサー」を5個与える（出現はまれ）"],
+"デブチョコボ":[3,"持ち主と勝負（カードクイーン関連）"],
+"ギルガメッシュ":[2,"CC団のキングが所持"],
+"コチョコボ":[3,"チョコボの森で"],
+"シヴァ":[2,"白いSeeDの船でゾーンに「となりのカノジョ」を渡す"],
+"セイレーン":[1,"ドールのパブのオーナーが所持"],
+"ミノタウロス":[2,"名も無き王の墓でブラザーズを倒す"],
+"カーバンクル":[2,"CC団のメンバーが所持"],
+"リヴァイアサン":[2,"CC団のジョーカーが所持"],
+"パンデモニウム":[2,"バラムのホテルの関係者が所持"],
+"フェニックス":[3,"エスタの大統領補佐官が所持"],
+"ディアボロス":[3,"持ち主と勝負（カードクイーン・CC団関連）"],
+"オーディン":[3,"持ち主と勝負（カードクイーン・CC団関連）"],
+"ケルベロス":[3,"持ち主と勝負（カードクイーン・CC団関連）"],
+"アレクサンダー":[3,"持ち主と勝負（カードクイーン関連）"],
+"バハムート":[3,"持ち主と勝負（カードクイーン・CC団関連）"],
+"グラシャラボラス":[3,"持ち主と勝負（カードクイーン関連）"],
+"エデン":[3,"持ち主と勝負（カードクイーン・CC団関連）"]};
+const SHOP1="ショップ（Disc 1 から各地の店・ショップ呼び出し）";
+const ITEM_SRC={
+"ポーション":[1,SHOP1],"フェニックスの尾":[1,SHOP1],"毒消し":[1,SHOP1],"金の針":[1,SHOP1],"目薬":[1,SHOP1],"山彦草":[1,SHOP1],"聖水":[1,SHOP1],"テント":[1,SHOP1],"Gポーション":[1,SHOP1],"Gリターナー":[1,SHOP1],"通常弾":[1,SHOP1],"散弾":[1,SHOP1],
+"Gハイポーション":[1,"ティンバーやエスタの店"],
+"ギサールの野菜":[1,"チョコボの森で購入"],
+"ドローの書":[1,"ティンバーのペットショップ"],"アイテムの書":[1,"ティンバーのペットショップ"],
+"HPの書":[1,"ティンバーのペットショップ（顔なじみ）"],"力の書":[1,"ティンバーのペットショップ（顔なじみ）"],"体力の書":[1,"ティンバーのペットショップ（顔なじみ）"],"魔力の書":[1,"ティンバーのペットショップ（顔なじみ）"],"精神の書":[1,"ティンバーのペットショップ（顔なじみ）"],
+"ペット通信 Vol.1":[1,"ティンバー・エスタのペットショップ"],"ペット通信 Vol.2":[1,"ティンバー・エスタのペットショップ"],"ペット通信 Vol.3":[1,"ティンバー・エスタのペットショップ"],"ペット通信 Vol.4":[1,"ティンバー・エスタのペットショップ"],"ペット通信 Vol.5":[1,"ティンバー・エスタのペットショップ"],"ペット通信 Vol.6":[1,"ティンバー・エスタのペットショップ"],
+"エクスポーション":[3,"エスタの店（顔なじみ）"],"メガポーション":[3,"エスタの店（顔なじみ）"],"メガフェニックス":[3,"エスタの店（顔なじみ）"],"エリクサー":[3,"エスタの店（顔なじみ）。アンジェロのカード変化で100個"],"コテージ":[3,"エスタの店（顔なじみ）"],
+"破壊弾":[3,"エスタの店（顔なじみ）。ドルメンのカード変化で30個"],"速射弾":[3,"エスタの店（顔なじみ）。GIM47N のカード変化で10個"],
+"巨人の指輪":[3,"エスタのペットショップ（顔なじみ）"],"パワーリスト":[3,"エスタのペットショップ（顔なじみ）"],"フォースの腕輪":[3,"エスタのペットショップ（顔なじみ）"],"ヒプノクラウン":[3,"エスタのペットショップ（顔なじみ）"],
+"月刊武器 創刊号":[3,"エスタの本屋（顔なじみ）"],"月刊武器 3月号":[3,"エスタの本屋"],"月刊武器 4月号":[3,"エスタの本屋"],"月刊武器 5月号":[1,"デリングシティ地下水路で1冊。量はエスタの本屋で"],"月刊武器 6月号":[3,"エスタの本屋"],"月刊武器 7月号":[3,"エスタの本屋"],"月刊武器 8月号":[2,"トラビアガーデン正門付近で1冊。量はエスタの本屋で"],
+"格闘王 001":[2,"D地区収容所で1冊"],"格闘王 002":[2,"雷神（1回目）が落とす"],"格闘王 003":[3,"ゼルをパーティーに入れたイベント"],"格闘王 004":[3,"エスタの本屋（顔なじみ）"],"格闘王 005":[3,"ルナティックパンドラで1冊。量はエスタの本屋で"],
+"オカルトファン I":[1,"バラムガーデン図書室で1冊。量はエスタの本屋で"],"オカルトファン II":[3,"エスタの本屋"],"オカルトファン III":[2,"ミサイル基地チームと合流する前に人からもらう（購入不可）"],"オカルトファン IV":[3,"エスタ首相官邸で拾う（購入不可）"],
+"HPアップ":[3,"巨人の指輪 →（GF能力薬精製）ガイアの指輪 →（禁断薬精製）HPアップ"],"パワーアップ":[3,"パワーリスト×100 → ハイパーリスト×10 →（禁断薬精製）パワーアップ×1"],"マジックアップ":[3,"ヒプノクラウンなど冠系から禁断薬精製"],"マインドアップ":[3,"フォースの腕輪などから禁断薬精製"],"ガードアップ":[3,"防具系の素材から禁断薬精製"],"スピードアップ":[3,"エイジスの守り・ロケットエンジン経由の精製"],"ラックアップ":[3,"呪いの爪・ダークマター → 運の書 経由の精製"],
+"エイジスの守り":[3,"バリアシステム×50 →（GF能力薬精製）"],"運の書":[3,"呪いの爪・ダークマターなどから精製"],"早さの書":[3,"ルナティックパンドラで1冊。量は精製で"],
+"ロゼッタ石":[2,"D地区収容所の有料カードゲーム、エスタの店のプレゼント、アルティミシア城など"],
+"ダークマター":[3,"大海のよどみで盗む・落とす"],"呪いの爪":[3,"大海のよどみで盗む・落とす。トライフェイスのカード変化でも"],
+"波動弾":[2,"弾薬精製（イフリート）"],"徹甲弾":[2,"弾薬精製（イフリート）"],
+"となりのカノジョ":[1,"1個のみ。シヴァのカードの交換に使う"],"魔女のてがみ":[2,"1個のみ"],"ソロモンの指輪":[2,"涙の岬で1個"],"魔法のランプ":[1,"シドから1個"],
+"ハイポーション":[2,"回復薬精製（いやしの水・ヒーリングメイル・命の指輪などから）"],"万能薬":[2,"ST薬精製（毒の粉・沈黙の粉・眠り粉・竜の牙などから）"],"眠り粉":[1,"グラット・フンゴオンゴから"],"竜の牙":[1,"アルケオダイノス・グレンデル・ドラゴンイゾルデ・メルトドラゴンなどから"],"リボン":[3,"リノアのアンジェロサーチでまれに拾う"]};
+function cardDisc(c){if(CARD_SRC[c.n])return CARD_SRC[c.n][0];if(c.lv<=4)return 1;if(c.lv<=7)return 2;return 3}
+function cardHow(c){const t=(typeof TODOS!=="undefined")?TODOS.find(x=>x[5]==="c:"+c.n):null;
+  if(c.max===1){if(t)return t[3]+"（期限："+t[4]+"）";return (CARD_SRC[c.n]||[0,"持ち主と勝負"])[1]}
+  if(c.lv>=6)return "カード勝負のみ。CC団（ダイヤ・スペード・ハート・キング）がよく使う";
+  return (CARD_SRC[c.n]?CARD_SRC[c.n][1]:"同名の敵を「カード」")+"。量は CC団などとの勝負で"}
 ICATS.forEach((c,ci)=>IRAW[c].split(";").forEach((s,i)=>{let [n,m]=s.split("|");m=m||"";const lim=m.startsWith("!");if(lim)m=m.slice(1);ITEMS.push({id:"i"+ci+"_"+i,c,n,m,lim})}));
+const MODS={};
+CARDS.forEach(c=>{if(!c.m)return;let t=c.m.split("・")[0].replace(/（.*?）/g,"");let k=1;const mm=t.match(/^(\d+)枚→/);if(mm){k=+mm[1];t=t.slice(mm[0].length)}const q=t.match(/×(\d+)$/);const n=q?+q[1]:1;const name=t.replace(/×\d+$/,"").trim();if(!name)return;(MODS[name]=MODS[name]||[]).push({c,k,n})});
+function itemDisc(it){const s=ITEM_SRC[it.n];if(s)return s[0];const m=MODS[it.n];if(m){const nr=m.filter(x=>x.c.max>1);return Math.min(...(nr.length?nr:m).map(x=>cardDisc(x.c)))}return 0}
+function itemHow(it){const out=[];const s=ITEM_SRC[it.n];if(s)out.push(s[1]);const m=MODS[it.n];
+  if(m){const best=m.slice().sort((a,b)=>(a.c.max===1)-(b.c.max===1)||(b.n/b.k)-(a.n/a.k))[0];const txt=m.map(x=>`${x.c.n}${x.k>1?"×"+x.k:""}→${x.n}個${x.c.max===1?"（レア）":""}`).join("、");if(!s||!s[1].includes("カード変化"))out.push("カード変化："+txt)}
+  const memo=(S.memo||{})[it.id];if(memo)out.push("メモ："+memo);
+  return out.join("。")||"入手先は未登録です。敵から盗む・落とす、精製などで（行を開いてメモを追加できます）"}
 
 /* ---------- 状態 ---------- */
 const LSK="ff8-tracker-v1";
@@ -637,7 +730,26 @@ function renderFarm(){
     h+=rows.filter(([,i])=>!(hide&&tp[i])).map(([t,i])=>`<div class="it${tp[i]?" done":""}"><div class="td" data-fp="${i}" role="checkbox" tabindex="0" aria-checked="${!!tp[i]}"><span class="chk">✓</span><div><div class="j">${esc(t[2])} <span class="pill">${esc(t[1])}</span></div><div class="e">${esc(t[3])}</div><div class="why">なぜ今：${esc(t[4])}</div></div></div></div>`).join("")||`<div class="empty">この Disc はすべて済みました</div>`;
     h+=`</div>`});
   $("fpList").innerHTML=h;
+  renderCollect();
 }
+const clOpen=new Set();
+function renderCollect(){
+  const hide=!!(S.opt||{}).clHide;$("clHide").checked=hide;
+  const row=(n,how,v,g)=>(hide&&v>=g)?"":`<div class="cr${v>=g?" ok":""}"><span class="n">${esc(n)}</span><span class="c">${v} / ${g}</span><span class="h">${esc(how)}</span></div>`;
+  let h="";
+  [1,2,3,4,0].forEach(d=>{
+    const cs=CARDS.filter(c=>cardDisc(c)===d),is=ITEMS.filter(it=>itemDisc(it)===d);
+    const blocks=[];
+    if(cs.length){const dn=cs.filter(c=>(S.cards[c.id]||0)>=c.max).length;blocks.push(["c"+d,`カード ${cs.length}種`,dn,cs.length,cs.map(c=>row(`Lv${c.lv} ${c.n}`,cardHow(c),Math.min(S.cards[c.id]||0,c.max),c.max)).join("")])}
+    if(is.length){const dn=is.filter(it=>(S.items[it.id]||0)>=itgt(it)).length;blocks.push(["i"+d,`アイテム ${is.length}種`,dn,is.length,is.map(it=>row(iname(it),itemHow(it),Math.min(S.items[it.id]||0,itgt(it)),itgt(it))).join("")])}
+    if(!blocks.length)return;
+    h+=`<div class="disc"><h2>${d?"DISC "+d+" から":"入手先メモ待ち"}</h2></div>`;
+    h+=blocks.map(([k,t,dn,tot,body])=>`<details class="cl" data-cl="${k}"${clOpen.has(k)?" open":""}><summary>${t}<span class="mini">目標到達 ${dn} / ${tot}</span></summary>${body||'<div class="cr"><span class="h">すべて目標に届いています</span></div>'}</details>`).join("");
+  });
+  $("clList").innerHTML=h;
+}
+$("clList").addEventListener("toggle",e=>{const d=e.target.closest("details[data-cl]");if(!d)return;d.open?clOpen.add(d.dataset.cl):clOpen.delete(d.dataset.cl)},true);
+$("clHide").addEventListener("change",e=>{S.opt.clHide=e.target.checked;save();renderCollect()});
 function fpToggle(i){S.tp=S.tp||{};S.tp[i]?delete S.tp[i]:S.tp[i]=1;save();renderFarm();renderProg()}
 $("fpList").addEventListener("click",e=>{const r=e.target.closest("[data-fp]");if(r)fpToggle(+r.dataset.fp)});
 $("fpList").addEventListener("keydown",e=>{const r=e.target.closest("[data-fp]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();fpToggle(+r.dataset.fp)}});
@@ -776,7 +888,7 @@ function renderCards(){
     if(f==="todo"&&v>=c.max)return false;if(f==="zero"&&v>0)return false;if(f==="done"&&v<c.max)return false;if(f==="disc"&&c.lv<6)return false;return true});
   $("cCnt").textContent=arr.length+"種";
   $("cList").innerHTML=arr.length?arr.map(c=>{const v=S.cards[c.id]||0,r=c.max===1;
-    return `<div class="it${v>=c.max?" done":""}"><div class="hd"><span class="lv${r?" rare":""}"><small>LV</small>${c.lv}</span><div class="nm"><div class="j">${esc(c.n)}${r?' <span class="pill r">レア・1枚</span>':""}${c.lv>=6&&c.lv<=7?' <span class="pill">勝負のみ</span>':""}</div><div class="e">${c.m?"カード変化："+esc(c.m):""}</div></div>${qtyHTML("c",c.id,v,c.max)}</div></div>`}).join(""):`<div class="empty">条件に合うカードがありません</div>`;
+    return `<div class="it${v>=c.max?" done":""}"><div class="hd"><span class="lv${r?" rare":""}"><small>LV</small>${c.lv}</span><div class="nm"><div class="j">${esc(c.n)}${r?' <span class="pill r">レア・1枚</span>':""}${c.lv>=6&&c.lv<=7?' <span class="pill">勝負のみ</span>':""}</div><div class="e">${c.m?"カード変化："+esc(c.m)+"<br>":""}<span class="src">集め場所（Disc ${cardDisc(c)}〜）：${esc(cardHow(c))}</span></div></div>${qtyHTML("c",c.id,v,c.max)}</div></div>`}).join(""):`<div class="empty">条件に合うカードがありません</div>`;
 }
 $("cq").addEventListener("input",renderCards);$("cs").addEventListener("change",renderCards);
 
@@ -789,8 +901,8 @@ function renderItems(){
     if(f==="todo"&&v>=g)return false;if(f==="zero"&&v>0)return false;if(f==="done"&&v<g)return false;if(f==="lim"&&!it.lim)return false;return true});
   $("iCnt").textContent=arr.length+"種";
   $("iList").innerHTML=arr.length?arr.slice(0,iShown).map(it=>{const v=S.items[it.id]||0,g=itgt(it),op=iOpen.has(it.id);
-    const body=op?`<div class="body"><label>目標の個数 <input type="number" inputmode="numeric" min="0" max="100" id="tg_${it.id}" data-tg="${it.id}" value="${g}"></label><label>表示名 <input class="wide" id="rn_${it.id}" data-rn="${it.id}" value="${esc(iname(it))}" placeholder="${esc(it.n)}"></label><div class="note">分類：${esc(it.c)}${S.ren[it.id]?"・元の名前："+esc(it.n):""}</div></div>`:"";
-    return `<div class="it${v>=g?" done":""}"><div class="hd"><div class="nm" data-open="${it.id}" role="button" tabindex="0" aria-expanded="${op}"><div class="j">${esc(iname(it))}${it.lim?' <span class="pill r">入手数限定</span>':""}</div><div class="e">${esc(it.c)}${it.m?"・"+esc(it.m):""}</div></div>${qtyHTML("i",it.id,v,g)}</div>${body}</div>`}).join(""):`<div class="empty">条件に合うアイテムがありません</div>`;
+    const body=op?`<div class="body"><label>目標の個数 <input type="number" inputmode="numeric" min="0" max="100" id="tg_${it.id}" data-tg="${it.id}" value="${g}"></label><label>表示名 <input class="wide" id="rn_${it.id}" data-rn="${it.id}" value="${esc(iname(it))}" placeholder="${esc(it.n)}"></label><label>入手先メモ <input class="wide" id="mm_${it.id}" data-mm="${it.id}" value="${esc((S.memo||{})[it.id]||"")}" placeholder="例：〇〇から盗む"></label><div class="note">分類：${esc(it.c)}${S.ren[it.id]?"・元の名前："+esc(it.n):""}</div></div>`:"";
+    return `<div class="it${v>=g?" done":""}"><div class="hd"><div class="nm" data-open="${it.id}" role="button" tabindex="0" aria-expanded="${op}"><div class="j">${esc(iname(it))}${it.lim?' <span class="pill r">入手数限定</span>':""}</div><div class="e">${esc(it.c)}${it.m?"・"+esc(it.m):""}<br><span class="src">${itemDisc(it)?"集め場所（Disc "+itemDisc(it)+"〜）：":"集め場所："}${esc(itemHow(it))}</span></div></div>${qtyHTML("i",it.id,v,g)}</div>${body}</div>`}).join(""):`<div class="empty">条件に合うアイテムがありません</div>`;
   $("iMore").hidden=arr.length<=iShown;
 }
 let iqT;$("iq").addEventListener("input",()=>{clearTimeout(iqT);iqT=setTimeout(()=>{iShown=80;renderItems()},150)});
@@ -802,6 +914,7 @@ $("iList").addEventListener("keydown",e=>{const o=e.target.closest("[data-open]"
 $("iList").addEventListener("change",e=>{
   const t=e.target;
   if(t.dataset.tg){const id=t.dataset.tg,it=ITEMS.find(x=>x.id===id);const g=clamp(t.value,100);if(g===(it.lim?1:100))delete S.tgt[id];else S.tgt[id]=g;save();renderItems();renderProg()}
+  else if(t.dataset.mm!=null){S.memo=S.memo||{};const v=t.value.trim();if(v)S.memo[t.dataset.mm]=v;else delete S.memo[t.dataset.mm];save();renderItems();renderFarm();toast("メモを保存しました")}
   else if(t.dataset.rn!=null){const id=t.dataset.rn,it=ITEMS.find(x=>x.id===id);const v=t.value.trim();if(!v||v===it.n)delete S.ren[id];else S.ren[id]=v;save();renderItems();toast("名前を変更しました")}
 });
 
@@ -819,7 +932,7 @@ let arm=0;$("resetBtn").addEventListener("click",()=>{if(Date.now()-arm>3000){ar
 
 /* ---------- タブ ---------- */
 const TABS=["prog","todo","farm","stats","cards","items","extra","guide","data"];
-function tab(t){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));TABS.forEach(s=>$(s).hidden=s!==t)}
+function tab(t){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));TABS.forEach(s=>$(s).hidden=s!==t);if(t==="farm")renderFarm();if(t==="prog")renderProg()}
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{tab(b.dataset.t);try{history.replaceState(null,"","#"+b.dataset.t)}catch(e){}}));
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.includes(h))tab(h)});
 function renderAll(){renderProg();renderTodo();renderFarm();renderStats();renderCards();renderItems();renderExtra()}
