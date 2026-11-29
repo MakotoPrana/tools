@@ -151,6 +151,18 @@ textarea{width:100%;min-height:120px;font:13px var(--fn)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:14px}
 .kv input,.kv select{width:100%;max-width:220px;font:500 16px var(--fn)}
 .mini{font:500 12px var(--fn);color:var(--mute)}
+.disc{margin:18px 0 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.disc:first-of-type{margin-top:0}
+.disc h2{margin:0;font-family:var(--fd);letter-spacing:.08em}
+.disc .mini{font-size:13px}
+.td{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer}
+.td .chk{flex:none;width:26px;height:26px;margin-top:2px;border-radius:7px;border:2px solid var(--line);display:grid;place-content:center;color:transparent;font-size:15px;background:transparent}
+.it.done .td .chk{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.it.done .td .j{text-decoration:line-through;text-decoration-color:var(--mute)}
+.td .j{font-weight:700;line-height:1.35}
+.td .e{font-size:13px;color:var(--mute);line-height:1.45;margin-top:2px}
+.td .dl{font-size:12.5px;color:var(--warn);margin-top:3px}
+.it.done .td .dl{color:var(--mute)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .toast.show{opacity:1}
 @media (max-width:520px){.qty .pm{display:none}.goal{grid-template-columns:80px 1fr}.ring{width:80px}}
@@ -165,6 +177,7 @@ textarea{width:100%;min-height:120px;font:13px var(--fn)}
 </header>
 <nav><div class="wrap" role="tablist">
 <button role="tab" data-t="prog" aria-selected="true">進捗</button>
+<button role="tab" data-t="todo" aria-selected="false">時限TODO</button>
 <button role="tab" data-t="stats" aria-selected="false">ステータス</button>
 <button role="tab" data-t="cards" aria-selected="false">カード</button>
 <button role="tab" data-t="items" aria-selected="false">アイテム</button>
@@ -181,12 +194,20 @@ textarea{width:100%;min-height:120px;font:13px var(--fn)}
 <div class="grid g3" id="goals"></div>
 </div>
 <div class="grid g2">
-<div class="card"><h2>Disc 4 までに終わらせること</h2><p class="note" style="margin:0 0 8px">Disc 4 ではカード勝負ができません。カード勝負でしか集められないカードを先に。</p><ul class="todo" id="todoDisc"></ul></div>
+<div class="card"><h2>Disc 3 までに終わらせたいこと</h2><p class="note" style="margin:0 0 8px">Disc 4 で勝負できるのは CC団だけで、効率がかなり落ちます。カード勝負でしか集められないカードは Disc 3 までに。<a href="#todo" data-go="todo">時限TODO</a>：<b id="tdProg"></b></p><ul class="todo" id="todoDisc"></ul></div>
 <div class="card"><h2>カードのレベル別</h2><div class="stack" id="cardLv"></div></div>
 <div class="card"><h2>アイテムの分類別</h2><div class="stack" id="itemCat"></div></div>
 <div class="card"><h2>キャラクター別</h2><div class="stack" id="charSum"></div></div>
 <div class="card"><h2>そのほかの内訳</h2><div class="stack" id="xSum"></div></div>
 </div>
+</section>
+
+<!-- ===== 時限TODO ===== -->
+<section id="todo" hidden>
+<p class="note" style="margin:0 0 6px">ストーリーの順に並べた「その時期を逃すと取れなくなる」ものです。赤字が期限です。カードとアイテムの項目にチェックを入れると、カード・アイテムの所持数にも1が入ります。</p>
+<div class="callout">ボス戦の前は必ずセーブ。G.F. を持つボスには、倒す前に「ドロー」を。期限が書かれていない場面でも、取れた時点でチェックしておくと安心です。</div>
+<div class="opts"><label><input type="checkbox" id="tdHide"> 済んだ項目を隠す</label></div>
+<div id="tdList"></div>
 </section>
 
 <!-- ===== ステータス ===== -->
@@ -287,9 +308,9 @@ textarea{width:100%;min-height:120px;font:13px var(--fn)}
 
 <details class="gd"><summary>おすすめの進め方（ロードマップ）</summary><div class="in">
 <ol>
-<li><b>Disc 1〜3：レアカードを取りこぼさない。</b>キャラクターが持っているレアカードには期限があります（下の「カード」参照）。勝負の前にセーブし、負けてレアカードを取られたらリセットします。</li>
+<li><b>Disc 1〜3：「時限TODO」タブを上から順に。</b>ボスからしかドローできない G.F. など、その場を逃すと二度と取れないものがあります。<b>レアカードも取りこぼさない。</b>キャラクターが持っているレアカードには期限があります（下の「カード」参照）。勝負の前にセーブし、負けてレアカードを取られたらリセットします。</li>
 <li><b>ケツァクウァトルの「カード変化」を早めに覚える。</b>カードをアイテムに変える要の能力です。ただしレアカードは変化させると基本的に戻らないので、変化は「コンプ用の1枚」を確保してから。</li>
-<li><b>Disc 3 終盤（ラグナロク入手後）にカード勝負で Lv6〜7 を100枚に。</b>ボスカードはカード勝負でしか増やせません。Disc 4 では勝負できなくなります。</li>
+<li><b>Disc 3 終盤（ラグナロク入手後）にカード勝負で Lv6〜7 を100枚に。</b>ボスカードはカード勝負でしか増やせません。Disc 4 で勝負できるのは CC団のメンバーだけになります（Disc 3 までに CC団のキングに勝っておくことが条件）。</li>
 <li><b>精製アビリティを揃えて、アイテムと強化アイテムを量産。</b>「GF能力薬精製」「禁断薬精製」などで、店売りの品から HPアップ・パワーアップ などを作ります。</li>
 <li><b>最後にレベル100と能力値255。</b>敵のレベルは味方のレベルに合わせて上がるので、レベル上げは稼ぎがひととおり終わってからが楽です。</li>
 <li><b>Disc 4 でモンスターから取れるカードとアイテムの仕上げ。</b>「カード」コマンドでのカード化、ぬすむ、ドロップはDisc 4 でもできます。</li>
@@ -326,7 +347,7 @@ textarea{width:100%;min-height:120px;font:13px var(--fn)}
 </div></details>
 
 <details class="gd"><summary>カード：110種コンプと最大枚数</summary><div class="in">
-<div class="callout">Disc 4 ではカード勝負ができません。Lv6〜7 のボスカードを100枚にするのと、Lv8〜10 のレアカード集めは Disc 3 までに終わらせます。</div>
+<div class="callout">Disc 4 で勝負できるのは CC団のメンバーだけです（Disc 3 までに CC団のキングに勝っていることが条件）。効率が悪く、一部のレアカードは運任せになるので、Lv6〜7 を100枚にするのとレアカード集めは Disc 3 までに終わらせます。</div>
 <ul>
 <li><b>Lv1〜5（モンスターカード）</b>：ケツァクウァトルの「カード」コマンドで、敵をカードにして集めます。Disc 4 でもできます。カードにできないもの（バイセージ・ハンズなど）は勝負で集めます。</li>
 <li><b>Lv6〜7（ボスカード）</b>：カード勝負でしか増えません。ラグナロク入手後に、手持ちの強い相手（ガーデンの生徒、CC団、各地のカードプレイヤー）と勝負を繰り返します。</li>
@@ -336,7 +357,7 @@ textarea{width:100%;min-height:120px;font:13px var(--fn)}
 <h3>取り逃しやすいレアカード</h3>
 <ul>
 <li><b>シヴァ</b>：白いSeeDの船でゾーンに「となりのカノジョ」を渡すともらえます。</li>
-<li><b>ケツァクウァトル</b>：ドールの駅長が所持。<b>イフリート</b>：ドドンナ学園長が所持。<b>セイレーン</b>：ドールのパブのオーナーが所持。</li>
+<li><b>ケツァクウァトル</b>：F.H.のドープ駅長が所持。<b>イフリート</b>：ドドンナ学園長が所持。<b>セイレーン</b>：ドールのパブのオーナーが所持。</li>
 <li><b>リノア</b>：カーウェイ大佐が所持。手持ちにイフリートのカードが必要です。</li>
 <li><b>ラグナ</b>：ルナサイドベースのエルオーネが所持。対戦できる期間がとても短いので注意。</li>
 <li><b>ウォード</b>：オダイン博士が所持。<b>キロス</b>：カードクイーンにカードを取られた状態で現れる黒い服の男が所持。</li>
@@ -345,6 +366,7 @@ textarea{width:100%;min-height:120px;font:13px var(--fn)}
 <h3>勝負のコツ</h3>
 <ul>
 <li>勝負の前に必ずセーブ。負けたらリセットします。</li>
+<li>トレードやカード変化で失ったレアカードの多くは、カードクイーンや CC団のイベントで取り戻せます（一部を除く）。</li>
 <li>地方ルールは勝負するたびに広まり、不利なルール（ランダム等）が混ざることがあります。ルールの扱いはカードクイーンのイベントや CC団で調整できます。</li>
 <li>Lv6〜7 を100枚集めるのは、相手が出すカードを奪う作業の繰り返しです。強いカードを持つ相手を選び、取得ルールが「ワン」でも狙いのカードだけを取ります。</li>
 </ul>
@@ -447,7 +469,7 @@ const CRAW={
 5:"鉄巨人|3枚→星々のかけら;ベヒーモス|10枚→バリアシステム;キマイラブレイン|10枚→復活の指輪;コヨコヨ|食欲魔人のナベ（エリクサー5個を与えて入手）;インビンシブル|鉄パイプ;GIM47N|速射弾×10;モルボル|4枚→モルボルの触手;ルブルムドラゴン|10枚→火竜の牙;エルノーイル|10枚→エネルギー結晶体;トンベリキング|ほうちょう;ウェッジ・ビッグス|エクスポーション",
 6:"風神・雷神|エクスポーション;エルヴィオレ|デスストーン×10;X-ATM092|2枚→カメのこうら;グラナルド|Gリターナー;ナムタル・ウトク|10枚→サークレット;シュメルケ|コカトリスの羽;アバドン|暗黒弾×30;ドルメン|破壊弾×30;オイルシッパー|火炎弾×30;シュミ族|5枚→勝負師の魂;コキュートス|ホーリーストーン×10",
 7:"プロパゲーター|Gメガポーション;ジャボテンダー|サボテンのトゲ;トライエッジ|40枚→ジェットエンジン;ガルガンチュア|10枚→ちからだすき;機動兵器8型BIS|シェルストーン×10;アンドロ|Gメガポーション;ティアマト|フレアストーン×10;BGH251F2|プロテスストーン×10;ウルフラマイター|メテオストーン×5;カトブレパス|リネームカード;アルテマウェポン|アルテマストーン",
-8:"デブチョコボ|ラブラブG×100;アンジェロ|エリクサー×100;ギルガメッシュ|聖戦の薬×10;コモーグリ|ペットハウス×100;コチョコボ|;ケツァクウァトル|ダイナモ石×100・ドールの駅長;シヴァ|北極の風×100・ゾーン（となりのカノジョ）;イフリート|エレメントアタック×3・ドドンナ;セイレーン|ステータスアタック×3・ドールのパブのオーナー;セクレト|恐竜の骨×100・名も無き王の墓;ミノタウロス|アダマンタイン×10・名も無き王の墓",
+8:"デブチョコボ|ラブラブG×100;アンジェロ|エリクサー×100;ギルガメッシュ|聖戦の薬×10;コモーグリ|ペットハウス×100;コチョコボ|;ケツァクウァトル|ダイナモ石×100・F.H.のドープ駅長;シヴァ|北極の風×100・ゾーン（となりのカノジョ）;イフリート|エレメントアタック×3・ドドンナ;セイレーン|ステータスアタック×3・ドールのパブのオーナー;セクレト|恐竜の骨×100・名も無き王の墓;ミノタウロス|アダマンタイン×10・名も無き王の墓",
 9:"カーバンクル|光のカーテン×3;ディアボロス|ブラックホール×100;リヴァイアサン|医術の心得×3;オーディン|死者の魂×100;パンデモニウム|風車×100;ケルベロス|ダッシュシューズ×100;アレクサンダー|月のカーテン×3;フェニックス|フェニックスの魂×3;バハムート|ラストエリクサー×100;グラシャラボラス|ステータスガード×3;エデン|モンクの心得×3",
 10:"スコール|スリースターズ×3・ラグナ;サイファー|ダイヤアーマー×3・シド;イデア|ロイヤルクラウン×3・イデア;リノア|魔神の腕輪×3・カーウェイ大佐（イフリートのカードが必要）;ゼル|ハイパーリスト×3・ゼルの母;アーヴァイン|ロケットエンジン×3;キスティス|ソウルオブサマサ×3・トゥリープFC会員;セルフィ|エレメントガード×3・セルフィの友人;ラグナ|英雄の薬×100・エルオーネ（期間限定）;キロス|加速装置×3・黒い服の男;ウォード|ガイアの指輪×3・オダイン博士"};
 const CARDS=[];
@@ -482,6 +504,47 @@ const SPS=[
 const WPS=[["squall","ライオンハート"],["zell","エアガイツ"],["selphie","ゆめかまぼろしか"],["quistis","セイブ・ザ・クイーン"],["rinoa","シューティングスター"],["irvine","エクゼター"]];
 const SEEDS=Array.from({length:30},(_,i)=>String(i+1)).concat("A");
 const GIL_DEF=99999999;
+/* 時限TODO [Disc, 種類, 見出し, 説明, 期限, 連動 c:カード名 / i:アイテム名] */
+const TODOS=[
+[1,"G.F.","ディアボロス","シドから受け取る「魔法のランプ」を使って戦い、勝つと仲間になります。ランプは1個だけです。","Disc 3 まで",""],
+[1,"カード","コモーグリのカード","バラムガーデンを走り回っている少年が所持。","Disc 3 まで（後でカードクイーンに渡すと キロスのカードが出現）","c:コモーグリ"],
+[1,"カード","キスティスのカード","バラムガーデンのトゥリープFC会員が所持。","Disc 3 まで","c:キスティス"],
+[1,"カード","サイファーのカード","シドが所持。","Disc 3 まで","c:サイファー"],
+[1,"カード","ゼルのカード","バラムの町、ゼルの母が所持。","Disc 3 まで","c:ゼル"],
+[1,"カード","イフリートのカード","ドドンナ学園長が所持。リノアのカードを手に入れるのにも必要です。","Disc 3 まで","c:イフリート"],
+[1,"G.F.","セイレーン","ドールの通信塔のボス「エルヴィオレ」からドロー。","エルヴィオレ戦の中だけ",""],
+[1,"カード","アンジェロのカード","ティンバーに着いた後、ワッツが所持。","Disc 3 まで","c:アンジェロ"],
+[1,"G.F.","カーバンクル","デリングシティ、大統領官邸の門のボス「シュメルケ」からドロー。","シュメルケ戦の中だけ",""],
+[2,"アイテム","格闘王 001","D地区収容所で拾います。","D地区収容所にいる間","i:格闘王 001"],
+[2,"アイテム","オカルトファン III","ミサイル基地へ向かったチームと合流する前に、特定の人物に話しかけてもらいます。購入できません。","ミサイル基地チームと合流する前","i:オカルトファン III"],
+[2,"G.F.","パンデモニウム","バラムのホテルにいる風神（1回目）からドロー。","風神（1回目）を倒すまで",""],
+[2,"アイテム","格闘王 002","雷神（1回目）が落とします。","雷神（1回目）戦","i:格闘王 002"],
+[2,"G.F.","リヴァイアサン","バラムガーデン地下のボス「ノーグ」からドロー。","ノーグ戦の中だけ",""],
+[2,"カード","セルフィのカード","トラビアガーデンにいるセルフィの友人が所持。","Disc 3 まで","c:セルフィ"],
+[2,"G.F.","ケルベロス","ガルバディアガーデンで戦い、ドローして入手。","サイファー（3回目）と戦う前",""],
+[2,"G.F.","アレクサンダー","ガルバディアガーデンの最後、イデア（2回目）からドロー。","イデア（2回目）戦の中だけ",""],
+[2,"G.F.","ブラザーズ","名も無き王の墓で倒すと仲間に。セクレトとミノタウロスのカードも手に入ります。","Disc 3 まで","c:セクレト"],
+[2,"カード","ケツァクウァトルのカード","F.H.のドープ駅長が所持。","ルナティックパンドラ突入前","c:ケツァクウァトル"],
+[3,"G.F.","グラシャラボラス","涙の岬で「ソロモンの指輪」を拾い、素材（鉄パイプ・万能薬改・モルボルの触手 各6個）をそろえて使用。","Disc 3 まで",""],
+[3,"G.F.","オーディン","セントラ遺跡の奥で、制限時間内に倒すと仲間に。","ルナティックパンドラ突入前",""],
+[3,"G.F.","トンベリ","セントラ遺跡でトンベリを倒し続けるとトンベリキングが現れ、倒すと仲間に。","ルナティックパンドラ突入前",""],
+[3,"G.F.","バハムート","海洋探査人工島で戦って勝つと仲間に。","ルナティックパンドラ突入前",""],
+[3,"G.F.","エデン","海洋探査人工島の奥、アルテマウェポンからドロー（Disc 4 のティアマトからも可）。","Disc 4 まで",""],
+[3,"G.F.","サボテンダー","サボテンダー島のジャボテンダーを倒すと仲間に。","ルナティックパンドラ突入前",""],
+[3,"カード","イデアのカード","イデアの家でイデアが所持。","ルナティックパンドラ突入前","c:イデア"],
+[3,"カード","ウォードのカード","エスタのオダイン博士が所持。","ルナティックパンドラ突入前","c:ウォード"],
+[3,"カード","ラグナのカード","ルナサイドベースのエルオーネが所持。勝負できる時間がとても短いので、着いたらすぐに。","ルナサイドベースにいる間だけ","c:ラグナ"],
+[3,"カード","スコールのカード","ラグナが所持。","ルナティックパンドラ突入前","c:スコール"],
+[3,"カード","リノアのカード","デリングシティのカーウェイ大佐が所持。","ルナティックパンドラ突入前","c:リノア"],
+[3,"カード","キロスのカード","カードクイーンにコモーグリのカードを取らせると、デリングシティの黒い服の男が所持。新カードを取るまでコモーグリは取り返さない。","ルナティックパンドラ突入前","c:キロス"],
+[3,"カード","アーヴァインのカード","カードクイーンにセクレトのカードを取らせると、F.H.のフローが所持。","ルナティックパンドラ突入前","c:アーヴァイン"],
+[3,"アイテム","オカルトファン IV","エスタの首相官邸、入ってすぐの部屋の前の人と話すと床に落ちていることがあります。","Disc 3 のエスタ","i:オカルトファン IV"],
+[3,"アイテム","格闘王 003","ゼルをパーティーに入れて起こるイベントで入手。","Disc 3","i:格闘王 003"],
+[3,"アイテム","格闘王 005","ルナティックパンドラで拾います。","ルナティックパンドラ","i:格闘王 005"],
+[3,"カード","CC団のキングに勝つ","Disc 4 でカード勝負ができる唯一の条件です。","ルナティックパンドラ突入前",""],
+[3,"カード","Lv6〜7 を各100枚・レアカードを全部","Disc 4 では CC団としか勝負できません。ここで集めきります。","ルナティックパンドラ突入前",""],
+[3,"そのほか","チョコボの森・ラグナロクで行ける場所の用事","コチョコボのカード、チョコボの森、各地の店や人の用事を済ませます。","ルナティックパンドラ突入前","c:コチョコボ"],
+[4,"そのほか","アルティミシア城の封印を解きながら仕上げ","モンスターの「カード」化、ぬすむ、ドロップは Disc 4 でもできます。オメガウェポンもここで。","クリアまで",""]];
 let S=blank();
 try{const x=JSON.parse(localStorage.getItem(LSK)||"null");if(x)S=Object.assign(blank(),x)}catch(e){}
 const clamp=(v,mx)=>Math.max(0,Math.min(mx,Math.round(+v||0)));
@@ -521,6 +584,27 @@ function itemSum(){let n=0,t=0,kinds=0;const cat={};for(const it of ITEMS){const
 const pct=(a,b)=>b?a/b*100:0;
 function bar(label,a,b,cls){const p=pct(a,b);return `<div><div class="row"><span>${esc(label)}</span><b>${a.toLocaleString()} / ${b.toLocaleString()}</b></div><div class="bar ${cls||""}"><i style="width:${p}%"></i></div></div>`}
 function ring(p){const R=40,C=2*Math.PI*R;return `<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--chip)" stroke-width="9"/>${p>0?`<circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--acc)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}"/>`:""}</svg><b>${Math.floor(p)}%</b></div>`}
+
+/* ---------- 時限TODO ---------- */
+const tdLink=t=>{const l=t[5];if(!l)return null;const [k,n]=[l[0],l.slice(2)];if(k==="c"){const c=CARDS.find(x=>x.n===n);return c?{k:"c",id:c.id}:null}const it=ITEMS.find(x=>x.n===n);return it?{k:"i",id:it.id}:null};
+const tdDone=(t,i)=>{const L=tdLink(t);if(L)return ((L.k==="c"?S.cards:S.items)[L.id]||0)>0;return !!(S.td||{})[i]};
+function tdCount(){let a=0;TODOS.forEach((t,i)=>{if(tdDone(t,i))a++});return a}
+function renderTodo(){
+  const hide=!!(S.opt||{}).tdHide;$("tdHide").checked=hide;
+  let h="";[1,2,3,4].forEach(d=>{const rows=TODOS.map((t,i)=>[t,i]).filter(([t])=>t[0]===d);const dn=rows.filter(([t,i])=>tdDone(t,i)).length;
+    h+=`<div class="disc"><h2>DISC ${d}</h2><span class="mini">${dn} / ${rows.length}</span></div><div class="list">`;
+    h+=rows.filter(([t,i])=>!(hide&&tdDone(t,i))).map(([t,i])=>{const ok=tdDone(t,i);return `<div class="it${ok?" done":""}"><div class="td" data-td="${i}" role="checkbox" tabindex="0" aria-checked="${ok}"><span class="chk">✓</span><div><div class="j">${esc(t[2])} <span class="pill">${esc(t[1])}</span></div><div class="e">${esc(t[3])}</div><div class="dl">期限：${esc(t[4])}</div></div></div></div>`}).join("")||`<div class="empty">この Disc はすべて済みました</div>`;
+    h+=`</div>`});
+  $("tdList").innerHTML=h;
+}
+function tdToggle(i){const t=TODOS[i],L=tdLink(t),ok=tdDone(t,i);
+  if(L){const st=L.k==="c"?S.cards:S.items;if(ok)delete st[L.id];else st[L.id]=Math.max(1,st[L.id]||0)}
+  else{S.td=S.td||{};ok?delete S.td[i]:S.td[i]=1}
+  save();renderAll()}
+$("tdList").addEventListener("click",e=>{const r=e.target.closest("[data-td]");if(r)tdToggle(+r.dataset.td)});
+$("tdList").addEventListener("keydown",e=>{const r=e.target.closest("[data-td]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tdToggle(+r.dataset.td)}});
+$("tdHide").addEventListener("change",e=>{S.opt.tdHide=e.target.checked;save();renderTodo()});
+document.addEventListener("click",e=>{const a=e.target.closest("[data-go]");if(!a)return;e.preventDefault();tab(a.dataset.go);try{history.replaceState(null,"","#"+a.dataset.go)}catch(_){}});
 
 /* ---------- そのほか ---------- */
 const X=()=>S.x||(S.x={});
@@ -601,6 +685,7 @@ function renderProg(){
   let h="";
   if(rare.length)h+=`<li><span>未入手のレアカード（Lv8〜10）</span><span class="pill w">${rare.length}種</span></li>`+rare.slice(0,6).map(x=>`<li><span>　${esc(x.n)}<span class="note">　${esc(x.m.split("・").slice(1).join("・"))}</span></span><span class="pill r">Lv${x.lv}</span></li>`).join("")+(rare.length>6?`<li><span class="note">　ほか ${rare.length-6} 種</span></li>`:"");
   if(boss.length){const left=boss.reduce((a,x)=>a+x.max-(S.cards[x.id]||0),0);h+=`<li><span>100枚に届いていないボスカード（Lv6〜7）</span><span class="pill w">${boss.length}種・残り${left.toLocaleString()}枚</span></li>`}
+  $("tdProg").textContent=tdCount()+" / "+TODOS.length+" 済み";
   $("todoDisc").innerHTML=h||`<li><span>カード勝負が必要なカードはすべて揃っています。</span><span class="pill ok">完了</span></li>`;
 }
 
@@ -673,11 +758,11 @@ $("impBtn").addEventListener("click",()=>{try{const r=JSON.parse($("io").value);
 let arm=0;$("resetBtn").addEventListener("click",()=>{if(Date.now()-arm>3000){arm=Date.now();$("resetBtn").textContent="もう一度押すとリセット";setTimeout(()=>$("resetBtn").textContent="記録をすべてリセット",3000);return}S=blank();save();renderAll();$("resetBtn").textContent="記録をすべてリセット";toast("リセットしました")});
 
 /* ---------- タブ ---------- */
-const TABS=["prog","stats","cards","items","extra","guide","data"];
+const TABS=["prog","todo","stats","cards","items","extra","guide","data"];
 function tab(t){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));TABS.forEach(s=>$(s).hidden=s!==t)}
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{tab(b.dataset.t);try{history.replaceState(null,"","#"+b.dataset.t)}catch(e){}}));
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.includes(h))tab(h)});
-function renderAll(){renderProg();renderStats();renderCards();renderItems();renderExtra()}
+function renderAll(){renderProg();renderTodo();renderStats();renderCards();renderItems();renderExtra()}
 const h=location.hash.slice(1);if(TABS.includes(h))tab(h);
 renderAll();
 }
