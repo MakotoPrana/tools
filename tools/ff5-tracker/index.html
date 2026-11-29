@@ -181,6 +181,15 @@ details.cl>summary .mini{margin-left:auto}
 .cr.ok .c{color:var(--ok);font-weight:700}
 .cr.ok .n{color:var(--mute)}
 .e .src{color:var(--acc)}
+.sec-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.sec-h .mini{margin-left:auto}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:9px 14px;border-top:1px solid var(--line);cursor:pointer}
+.ck .chk{flex:none;width:24px;height:24px;margin-top:1px;border-radius:7px;border:2px solid var(--line);display:grid;place-content:center;color:transparent;font-size:14px}
+.ck.on .chk{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.ck .j{font-weight:700;font-size:14.5px;line-height:1.35}
+.ck.on .j{color:var(--mute);text-decoration:line-through}
+.ck .h{font-size:12.5px;color:var(--mute);line-height:1.45}
+.ck .q{margin-left:auto;font:500 12px var(--fn);color:var(--mute);white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .toast.show{opacity:1}
 @media (max-width:520px){.qty .pm{display:none}.goal{grid-template-columns:80px 1fr}.ring{width:80px}}
@@ -197,6 +206,7 @@ details.cl>summary .mini{margin-left:auto}
 <button role="tab" data-t="prog" aria-selected="true">進捗</button>
 <button role="tab" data-t="todo" aria-selected="false">時限TODO</button>
 <button role="tab" data-t="farm" aria-selected="false">稼ぎどころ</button>
+<button role="tab" data-t="story" aria-selected="false">ストーリー別</button>
 <button role="tab" data-t="jobs" aria-selected="false">ジョブ</button>
 <button role="tab" data-t="stats" aria-selected="false">ステータス</button>
 <button role="tab" data-t="magic" aria-selected="false">魔法</button>
@@ -233,6 +243,13 @@ details.cl>summary .mini{margin-left:auto}
 <div class="callout">ピクセルリマスター版は「ブースト」で、獲得する経験値・ABP・ギルの倍率とエンカウントの有無を変えられます。ジョブマスターとレベル99はブーストの使い方で必要な時間が大きく変わります。</div>
 <div class="opts"><label><input type="checkbox" id="fpHide"> 済んだ項目を隠す</label></div>
 <div id="fpList"></div>
+</section>
+
+<!-- ===== ストーリー別 ===== -->
+<section id="story" hidden>
+<p class="note" style="margin:0 0 6px">ストーリーで訪れる場所の順に、そこで手に入る収集物をまとめたチェックリストです。チェックすると所持数（アイテムは1、魔法・召喚・歌は習得）に反映されます。入手先の文章から場所を自動で振り分けているので、ずれている項目もあります。場所が書かれていない「敵から盗む・落とす」などは一番最後にまとめています。</p>
+<div class="opts"><label><input type="checkbox" id="stHide"> 入手済みを隠す</label><label><input type="checkbox" id="stOpen"> すべて開く</label></div>
+<div id="stList"></div>
 </section>
 
 <section id="jobs" hidden>
@@ -467,7 +484,7 @@ const MSRC={
 w0:"トゥール・カーウェン・カルナック・ジャコールの店",w1:"トゥール・カーウェン・カルナック・ジャコールの店",w2:"トゥール・カーウェン・カルナック・ジャコールの店",w3:"カーウェン・カルナック・ジャコールの店",w4:"カーウェン・カルナック・ジャコールの店",w5:"蜃気楼の町の店。カタパルトの宝箱",w6:"カルナック・ジャコールの店",w7:"カルナック・ジャコールの店",w8:"カルナック・ジャコールの店",w9:"ルゴル・バル城・ケルブ・サーゲイト城・ムーアの店",w10:"ルゴル・バルなど第2世界の店",w11:"カルナック城の宝箱。後にリックスなどの店",w12:"ムーアの村の店",w13:"ムーアの村の店",w16:"フォークタワーをクリアして入手",
 b0:W1,b1:W1,b2:W1,b6:W3,b7:W3,b8:W3,b9:"ルゴル・バル城・ケルブ・サーゲイト城・ムーアの店",b12:"ムーアの村の店",b13:"ムーアの村の店",b14:"ムーアの村の店",b15:"フォークタワーをクリアして入手",
 t0:"蜃気楼の町の店。ウォルス城の宝箱",t1:"ウォルス・カルナック・イストリーの店",t2:"ウォルス・カルナック・イストリーの店",t4:"ウォルス・カルナック・イストリーの店",t6:"カルナック・イストリーの店",t16:"蜃気楼の町の店",
-s0:"ウォルスの町・蜃気楼の町の店",s1:"ウォルスの町・蜃気楼の町の店",s2:"ウォルスの町・蜃気楼の町の店",s3:"ウォルス城で戦って勝つ（第1世界のみ）",s4:"イストリーの東の森でエンカウントして勝つ",s5:"古代図書館で戦って勝つ",s6:"カルナックの隕石で戦って勝つ",s7:"飛竜の谷でゴーレムを助ける",s8:"サーゲイト城の北の森でエンカウントして勝つ（第2世界のみ）",s9:"エクスデス城で戦って勝つ（第2世界のみ）",s10:"ファリス加入後に海賊のアジト（第3世界）",s11:"ジャコール北の洞窟からバル城地下へ、戦って勝つ",s12:"黒チョコボで北東の砂漠のフェニックスの塔",s13:"イストリーの滝で石版を取った後に戦って勝つ",s14:"黒チョコボで北東の砂漠の北の山、戦って勝つ",
+s0:"ウォルスの町・蜃気楼の町の店",s1:"ウォルスの町・蜃気楼の町の店",s2:"ウォルスの町・蜃気楼の町の店",s3:"ウォルス城で戦って勝つ（第1世界のみ）",s4:"イストリーの東の森でエンカウントして勝つ",s5:"古代図書館で戦って勝つ",s6:"カルナックの隕石で戦って勝つ",s7:"飛竜の谷でゴーレムを助ける",s8:"サーゲイト城の北の森でエンカウントして勝つ（第2世界のみ）",s9:"エクスデス城で戦って勝つ（第2世界のみ）",s10:"ファリス加入後に海賊のアジト（第3世界）",s11:"ジャコール北の洞窟からバル城地下へ、戦って勝つ（第3世界）",s12:"黒チョコボで北東の砂漠のフェニックスの塔",s13:"イストリーの滝で石版を取った後に戦って勝つ",s14:"黒チョコボで北東の砂漠の北の山、戦って勝つ",
 k0:W1,k1:W1,k2:W1,k6:W3,k7:W3,k8:W3,
 a0:"風の神殿のブラックゴブリンなど",a2:"ドルムキマイラなど",a3:"レベルトリッカー・レベルチェッカー・イグゼクレーターなど",a7:"ジャコール周辺のコルナゴ、エルフトードなど",a12:"アイアンクロー・トレントなど",a1:"エクスデス（1回目）など",a4:"レベルトリッカー・イグゼクレーターなど",a5:"レベルトリッカー・イグゼクレーターなど",a6:"レベルトリッカー・イグゼクレーターなど",a8:"ミニマジシャン・ミュカレ・シェリーなど",a9:"ブロックス・クルーダスト・ネオンなど",a10:"トラベラー・シェリーなど",a11:"ガルキマセラ・ミュカレなど",a13:"モールドウインドなど",a15:"メタモルファなど",a17:"モトルトラップなど",a18:"スティールバットなど",a20:"スティングレイなど（使う敵は複数）",a21:"ラミアなど",a26:"コムサベラ・デスディーラーなど",a24:"ロンカ遺跡のロケットほう、ギルガメッシュ（3回目）など",a25:"ロンカ遺跡のせんぷうまじん、ゼザの船団のエンキドウなど",
 u0:"クレセントの町",u1:"サーゲイト城",u4:"クレセントの町（ピアノマスター後）",u6:"イストリーの村、羊に蹴られた先の吟遊詩人（第1世界のみ）"};
@@ -534,6 +551,70 @@ function renderProg(){
   $("todoNext").innerHTML=left.length?left.slice(0,8).map(([t])=>`<li><span>${esc(t[2])}<span class="note">　${esc(t[4])}</span></span><span class="pill w">第${t[0]}世界</span></li>`).join("")+(left.length>8?`<li><span class="note">ほか ${left.length-8} 件（時限TODO タブ）</span></li>`:""):`<li><span>取り逃しやすい項目はすべて済みました。</span><span class="pill ok">完了</span></li>`;
 }
 
+
+const STORY=[
+[1,"トゥールの村・風の神殿",/トゥール|風の神殿/],
+[1,"カーウェンの町",/カーウェン/],
+[1,"タイクーン城",/タイクーン城/],
+[1,"ウォルスの町・ウォルス城・ウォルスの塔",/(?<!沈んだ)ウォルス/],
+[1,"カルナックの町・カルナック城・火力船",/カルナック|火力船/],
+[1,"古代図書館",/古代図書館/],
+[1,"ジャコールの町・ジャコールの洞窟",/ジャコール(?!北)/],
+[1,"クレセントの町・黒チョコボの森",/クレセント|黒チョコボの森/],
+[1,"リックスの村",/リックス/],
+[1,"イストリーの村",/イストリーの(村|東)/],
+[1,"ロンカ遺跡・カタパルト",/ロンカ|カタパルト/],
+[2,"ルゴルの村",/ルゴル/],
+[2,"バル城",/バル城/],
+[2,"ケルブの村",/ケルブ/],
+[2,"飛竜の谷",/飛竜の谷/],
+[2,"サーゲイト城",/サーゲイト/],
+[2,"ムーアの村・ムーアの大森林",/ムーア/],
+[2,"ゼザの船団・バリアの塔",/ゼザ|バリアの塔/],
+[2,"ギルガメッシュ戦（盗む・落とす）",/ギルガメッシュ/],
+[2,"エクスデス城",/エクスデス/],
+[3,"第3世界のイベント（海賊のアジト・バル城地下など）",/第3世界|第三世界/,1],
+[3,"蜃気楼の町・ドワーフ王国",/蜃気楼|ドワーフ/],
+[3,"モーグリの村",/モーグリの村/],
+[3,"ピラミッド",/ピラミッド/],
+[3,"孤島の神殿",/孤島の神殿/],
+[3,"大海溝・沈んだウォルスの塔",/大海溝|沈んだウォルス/],
+[3,"フォークタワー",/フォークタワー/],
+[3,"イストリーの滝",/イストリーの滝/],
+[3,"フェニックスの塔・北の山",/フェニックスの塔|北の山/],
+[3,"封印城クーザー",/クーザー/],
+[3,"次元の狭間・次元城",/次元/]].map(([part,t,re,pri],i)=>({id:"s"+i,part,t,re,pri:!!pri}));
+const PART_NAME=p=>p===9?"場所を問わないもの":"第"+p+"世界";
+const STORY_ORDER=()=>{const o=STORY.slice();o.push({id:"rest9",part:9,t:"敵から盗む・落とす、未確認など"});return o};
+function storyEntries(){const out=[];
+  ITEMS().forEach(it=>{const how=ISRC[it.n]||(S.memo||{})[it.id]||"入手先は未確認";out.push({key:"i:"+it.id,name:iname(it),type:it.c,how,where:how,part:9,
+    done:()=>(S.items[it.id]||0)>0,q:()=>(S.items[it.id]||0)+"/"+itgt(it),toggle:()=>{if((S.items[it.id]||0)>0)delete S.items[it.id];else S.items[it.id]=1}})});
+  MG.forEach(m=>{const how=MSRC[m.id]||MDEF[m.k]||"";out.push({key:"m:"+m.id,name:m.n,type:m.t,how:how||"場所は未確認",where:MSRC[m.id]||"",part:9,
+    done:()=>!!S.mg[m.id],q:()=>S.mg[m.id]?"習得":"",toggle:()=>{S.mg[m.id]?delete S.mg[m.id]:S.mg[m.id]=1}})});
+  return out}
+
+/* ---------- ストーリー別チェックリスト ---------- */
+const stOpenSet=new Set();
+function placeOf(text){const t=String(text);for(const sc of STORY.filter(x=>x.pri))if(sc.re.test(t))return sc.id;for(const sc of STORY)if(!sc.pri&&sc.re.test(t))return sc.id;return null}
+function renderStory(){
+  const hide=!!(S.opt||{}).stHide,all=!!(S.opt||{}).stAll;$("stHide").checked=hide;$("stOpen").checked=all;
+  const buckets={};STORY.forEach(sc=>buckets[sc.id]=[]);
+  storyEntries().forEach(e=>{const id=placeOf(e.where)||("rest"+e.part);(buckets[id]||(buckets[id]=[])).push(e)});
+  let h="",lastPart=null;
+  STORY_ORDER().forEach(sc=>{const list=buckets[sc.id]||[];if(!list.length)return;
+    if(sc.part!==lastPart){h+=`<div class="disc"><h2>${esc(PART_NAME(sc.part))}</h2></div>`;lastPart=sc.part}
+    const dn=list.filter(e=>e.done()).length;const open=all||stOpenSet.has(sc.id);
+    const rows=list.filter(e=>!(hide&&e.done())).map(e=>`<div class="ck${e.done()?" on":""}" data-st="${esc(e.key)}" role="checkbox" tabindex="0" aria-checked="${e.done()}"><span class="chk">✓</span><div><div class="j">${esc(e.name)} <span class="pill">${esc(e.type)}</span></div><div class="h">${esc(e.how)}</div></div><span class="q">${esc(e.q())}</span></div>`).join("")||`<div class="ck"><span class="h">すべて入手済みです</span></div>`;
+    h+=`<details class="cl" data-sc="${sc.id}"${open?" open":""}><summary><span>${esc(sc.t)}</span><span class="mini">${dn} / ${list.length}</span></summary>${rows}</details>`});
+  $("stList").innerHTML=h;
+}
+const stIndex=()=>{const m={};storyEntries().forEach(e=>m[e.key]=e);return m};
+function stToggle(k){const e=stIndex()[k];if(!e)return;e.toggle();save();renderAll()}
+$("stList").addEventListener("click",e=>{const r=e.target.closest("[data-st]");if(r)stToggle(r.dataset.st)});
+$("stList").addEventListener("keydown",e=>{const r=e.target.closest("[data-st]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();stToggle(r.dataset.st)}});
+$("stList").addEventListener("toggle",e=>{const d=e.target.closest("details[data-sc]");if(!d)return;d.open?stOpenSet.add(d.dataset.sc):stOpenSet.delete(d.dataset.sc)},true);
+$("stHide").addEventListener("change",e=>{S.opt.stHide=e.target.checked;save();renderStory()});
+$("stOpen").addEventListener("change",e=>{S.opt.stAll=e.target.checked;save();renderStory()});
 /* ---------- 時限TODO・稼ぎどころ ---------- */
 const tdDone=(t,i)=>{const l=t[5];if(l&&l.startsWith("m:"))return !!S.mg[l.slice(2)];return !!S.td[i]};
 function listHTML(rows,doneFn,attr,third){let h="";[1,2,3].forEach(w=>{const r=rows.filter(([t])=>t[0]===w);if(!r.length)return;const dn=r.filter(([t,i])=>doneFn(t,i)).length;
@@ -626,11 +707,11 @@ $("impBtn").addEventListener("click",()=>{try{const r=JSON.parse($("io").value);
 let arm=0;$("resetBtn").addEventListener("click",()=>{if(Date.now()-arm>3000){arm=Date.now();$("resetBtn").textContent="もう一度押すとリセット";setTimeout(()=>$("resetBtn").textContent="記録をすべてリセット",3000);return}S=blank();save();renderAll();$("resetBtn").textContent="記録をすべてリセット";toast("リセットしました")});
 
 /* ---------- タブ ---------- */
-const TABS=["prog","todo","farm","jobs","stats","magic","items","extra","guide","data"];
+const TABS=["prog","todo","farm","story","jobs","stats","magic","items","extra","guide","data"];
 function tab(t){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));TABS.forEach(s=>$(s).hidden=s!==t);if(t==="prog")renderProg()}
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{tab(b.dataset.t);try{history.replaceState(null,"","#"+b.dataset.t)}catch(e){}}));
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.includes(h))tab(h)});
-function renderAll(){renderProg();renderTodo();renderFarm();renderJobs();renderStats();renderMagic();renderItems();renderExtra()}
+function renderAll(){renderProg();renderTodo();renderFarm();renderStory();renderJobs();renderStats();renderMagic();renderItems();renderExtra()}
 const h=location.hash.slice(1);if(TABS.includes(h))tab(h);
 renderAll();
 }
