@@ -163,6 +163,11 @@ textarea{width:100%;min-height:120px;font:13px var(--fn)}
 .td .e{font-size:13px;color:var(--mute);line-height:1.45;margin-top:2px}
 .td .dl{font-size:12.5px;color:var(--warn);margin-top:3px}
 .it.done .td .dl{color:var(--mute)}
+.td .why{font-size:12.5px;color:var(--acc);margin-top:3px}
+.it.done .td .why{color:var(--mute)}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.fchips button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:700 13px var(--fj);cursor:pointer}
+.fchips button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--panel)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .toast.show{opacity:1}
 @media (max-width:520px){.qty .pm{display:none}.goal{grid-template-columns:80px 1fr}.ring{width:80px}}
@@ -178,6 +183,7 @@ textarea{width:100%;min-height:120px;font:13px var(--fn)}
 <nav><div class="wrap" role="tablist">
 <button role="tab" data-t="prog" aria-selected="true">進捗</button>
 <button role="tab" data-t="todo" aria-selected="false">時限TODO</button>
+<button role="tab" data-t="farm" aria-selected="false">稼ぎどころ</button>
 <button role="tab" data-t="stats" aria-selected="false">ステータス</button>
 <button role="tab" data-t="cards" aria-selected="false">カード</button>
 <button role="tab" data-t="items" aria-selected="false">アイテム</button>
@@ -194,7 +200,7 @@ textarea{width:100%;min-height:120px;font:13px var(--fn)}
 <div class="grid g3" id="goals"></div>
 </div>
 <div class="grid g2">
-<div class="card"><h2>Disc 3 までに終わらせたいこと</h2><p class="note" style="margin:0 0 8px">Disc 4 で勝負できるのは CC団だけで、効率がかなり落ちます。カード勝負でしか集められないカードは Disc 3 までに。<a href="#todo" data-go="todo">時限TODO</a>：<b id="tdProg"></b></p><ul class="todo" id="todoDisc"></ul></div>
+<div class="card"><h2>Disc 3 までに終わらせたいこと</h2><p class="note" style="margin:0 0 8px">Disc 4 で勝負できるのは CC団だけで、効率がかなり落ちます。カード勝負でしか集められないカードは Disc 3 までに。<a href="#todo" data-go="todo">時限TODO</a>：<b id="tdProg"></b>　<a href="#farm" data-go="farm">稼ぎどころ</a>：<b id="fpProg"></b></p><ul class="todo" id="todoDisc"></ul></div>
 <div class="card"><h2>カードのレベル別</h2><div class="stack" id="cardLv"></div></div>
 <div class="card"><h2>アイテムの分類別</h2><div class="stack" id="itemCat"></div></div>
 <div class="card"><h2>キャラクター別</h2><div class="stack" id="charSum"></div></div>
@@ -208,6 +214,15 @@ textarea{width:100%;min-height:120px;font:13px var(--fn)}
 <div class="callout">ボス戦の前は必ずセーブ。G.F. を持つボスには、倒す前に「ドロー」を。期限が書かれていない場面でも、取れた時点でチェックしておくと安心です。</div>
 <div class="opts"><label><input type="checkbox" id="tdHide"> 済んだ項目を隠す</label></div>
 <div id="tdList"></div>
+</section>
+
+<!-- ===== 稼ぎどころ ===== -->
+<section id="farm" hidden>
+<p class="note" style="margin:0 0 6px">「ここでやっておくと後が楽」になる稼ぎと準備を、ストーリー順に並べました。取り逃しではないので後からでもできますが、この順で進めると手戻りが少なくなります。青字は「なぜ今やるのか」です。</p>
+<div class="callout">FF8 では敵のレベルが味方の平均レベルに合わせて上がり、敵が落とす物・盗める物・ドローできる魔法もレベル帯で変わります。レベルの上げ方は最初に決めておきます。</div>
+<div class="fchips" id="fpTags"></div>
+<div class="opts"><label><input type="checkbox" id="fpHide"> 済んだ項目を隠す</label></div>
+<div id="fpList"></div>
 </section>
 
 <!-- ===== ステータス ===== -->
@@ -308,7 +323,7 @@ textarea{width:100%;min-height:120px;font:13px var(--fn)}
 
 <details class="gd"><summary>おすすめの進め方（ロードマップ）</summary><div class="in">
 <ol>
-<li><b>Disc 1〜3：「時限TODO」タブを上から順に。</b>ボスからしかドローできない G.F. など、その場を逃すと二度と取れないものがあります。<b>レアカードも取りこぼさない。</b>キャラクターが持っているレアカードには期限があります（下の「カード」参照）。勝負の前にセーブし、負けてレアカードを取られたらリセットします。</li>
+<li><b>Disc 1〜3：「時限TODO」と「稼ぎどころ」タブを上から順に。</b>ボスからしかドローできない G.F. など、その場を逃すと二度と取れないものがあります。<b>レアカードも取りこぼさない。</b>キャラクターが持っているレアカードには期限があります（下の「カード」参照）。勝負の前にセーブし、負けてレアカードを取られたらリセットします。</li>
 <li><b>ケツァクウァトルの「カード変化」を早めに覚える。</b>カードをアイテムに変える要の能力です。ただしレアカードは変化させると基本的に戻らないので、変化は「コンプ用の1枚」を確保してから。</li>
 <li><b>Disc 3 終盤（ラグナロク入手後）にカード勝負で Lv6〜7 を100枚に。</b>ボスカードはカード勝負でしか増やせません。Disc 4 で勝負できるのは CC団のメンバーだけになります（Disc 3 までに CC団のキングに勝っておくことが条件）。</li>
 <li><b>精製アビリティを揃えて、アイテムと強化アイテムを量産。</b>「GF能力薬精製」「禁断薬精製」などで、店売りの品から HPアップ・パワーアップ などを作ります。</li>
@@ -585,6 +600,50 @@ const pct=(a,b)=>b?a/b*100:0;
 function bar(label,a,b,cls){const p=pct(a,b);return `<div><div class="row"><span>${esc(label)}</span><b>${a.toLocaleString()} / ${b.toLocaleString()}</b></div><div class="bar ${cls||""}"><i style="width:${p}%"></i></div></div>`}
 function ring(p){const R=40,C=2*Math.PI*R;return `<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--chip)" stroke-width="9"/>${p>0?`<circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--acc)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}"/>`:""}</svg><b>${Math.floor(p)}%</b></div>`}
 
+/* ---------- 稼ぎどころ [Disc, 分類, 見出し, やること, なぜ今] ---------- */
+const TIPS=[
+[1,"方針","レベルの上げ方を決める","通常どおり上げるか、低レベルのまま進めるかを決めます。低レベルで進めるなら、敵は「カード」コマンドでカードにして倒し（経験値が入りません）、ディアボロスの「エンカウント半減」「エンカウントなし」も使います。","レベルは下げられません。レベルアップのたびに能力が伸びる「○○ボーナス」系アビリティを付ける前に上げてしまうと、その分の素の能力は取り戻せません。"],
+[1,"G.F.","ケツァクウァトルに「カード変化」を最優先で覚えさせる","カードをアイテムに変える能力です。アイテム集め・魔法精製・武器改造のほとんどがここから始まります。","アイテム100個集めの入口です。早く覚えるほど、集めたカードをすぐ素材に回せます。"],
+[1,"カード","バラムガーデンとバラムの町でカード勝負を始める","生徒や町の人と勝負して、カードの枚数とレアカードを増やします。勝負の前は必ずセーブ。","バラム周辺はルールが少なく勝ちやすい地域です。ほかの地域のルールが混ざる前に集めておきます。"],
+[1,"魔法","魔法精製で強い魔法を早めに揃える","ケツァクウァトルの「T魔法精製」、シヴァの「I魔法精製」、イフリートの「F魔法精製」で、カードやアイテムを魔法に変えてジャンクションします。","序盤のうちに強い魔法を付けておくと、低レベルでも戦えて、後の稼ぎも楽になります。"],
+[1,"魔法","ドローポイントは通るたびに吸う","フィールドや町のドローポイントは時間がたつと回復します。","魔法は1種類100個まで。通るたびに取っておけば、後でまとめてドローする時間が減ります。"],
+[1,"G.F.","魔法のランプを使ってディアボロスを仲間にする","「エンカウント半減」「エンカウントなし」「時魔法精製」を覚えます。","エンカウントなしは低レベル進行と、稼ぎ以外の移動の時短の両方に効きます。"],
+[1,"ギル","SeeD 筆記試験を受けてランクを上げる","チュートリアルの「テスト」から受けられ、合格するとランクが上がります。","SeeDランクで給料が決まります。早く上げるほど、もらえる総額が増えます。"],
+[2,"G.F.","精製アビリティを揃えていく","セイレーンの「道具精製」「ST薬精製」、リヴァイアサンの「回復薬精製」など、精製系のアビリティを優先して覚えさせます。","拾った素材やカード変化の品を、すぐ必要なアイテムに変えられるようになります。"],
+[2,"カード","CC団イベントを進める","バラムガーデンが動かせるようになったら、ガーデン内の CC団のメンバーに順に勝っていきます。","CC団のキングに勝っておくことが、Disc 4 でカード勝負をする条件です。失ったレアカードの回収にも使えます。"],
+[2,"カード","カードクイーンのイベントを進める","カードクイーンに特定のレアカードを取らせると、各地に新しいレアカードの持ち主が現れます。","キロスやアーヴァインのカードなど、このイベントでしか出てこないレアカードがあります。"],
+[2,"G.F.","トンベリを仲間にする（セントラ遺跡）","「ショップ呼び出し」「割引」「顔なじみ」「高値売り」「LVアップ」「LVダウン」などを覚えます。","どこからでも店で売り買いでき、アイテム集めとギル稼ぎの効率が大きく上がります。"],
+[3,"ギル","エスタの店を一度訪れ、「顔なじみ」を覚えておく","エスタの店は品ぞろえが多く、「ショップ呼び出し」で後から呼べます。「顔なじみ」で買える品が増えます。","強化アイテムの素材（パワーリストなど）を買い込むための準備です。"],
+[3,"アイテム","エデンとグラシャラボラスで強化アイテムの量産を始める","エデンの「GF能力薬精製」、グラシャラボラスの「禁断薬精製」で、店売りの素材から HPアップ・パワーアップ などを作ります。","レベルアップ以外で素の能力値を上げる手段です。時間とギルがかかるので、早く始めるほど楽になります。"],
+[3,"レベル","サボテンダー島でレベル上げと G.F. の AP 稼ぎ","経験値と AP が多いサボテンダーを倒し続けます。リマスター版は3倍速を併用。","ボーナス系アビリティを付けてから上げると素の能力も伸びます。G.F. の Lv100・全アビリティ習得もここで進みます。"],
+[3,"魔法","地獄に一番近い島・天国に一番近い島で強い魔法を集める","強力な魔法のドローポイントがあり、高レベルの敵が出ます。","アルテマなど上位魔法を100個揃えるのに向いています。"],
+[3,"アイテム","大海のよどみで呪いの爪・ダークマターを集める","特定の戦闘を繰り返して盗む・落とすを狙います。","ラックアップの素材と、キスティスの青魔法「ショックウェーブパルサー」の習得に使います。"],
+[3,"アイテム","敵のレベル帯を変えて素材を狙う","敵が落とす物・盗める物はレベル帯で変わります。トンベリの「LVアップ」「LVダウン」で敵のレベルを動かして、欲しい素材が出るレベル帯にします。","高レベル帯でしか出ない素材は、レベル上げの後か「LVアップ」で狙います。"],
+[3,"ギル","「高値売り」で余ったアイテムを売る","カード変化や精製で余った品を売って、強化アイテムの素材代にします。","強化アイテムは1個に数十万ギル以上かかることがあり、ギルが一番の壁になります。"],
+[3,"カード","Lv6〜7 を各100枚・レアカードを回収する","ラグナロクで各地を回り、強いカードを持つ相手と勝負を繰り返します。","Disc 4 では CC団としか勝負できず、効率がかなり落ちます。"],
+[3,"カード","レアカードの変化は Disc 3 の最後に","バハムート（ラストエリクサー×100）などのレアカードは変化させると大量の品になります。変化させるのは集計用の1枚が要らなくなってから、セーブをしてから。","変化で失ったレアカードの多くは Disc 4 の CC団から取り戻せますが、一部は戻らず、取り戻すのも運しだいです。"],
+[3,"そのほか","チョコボの森とラグナロクで行ける場所の用事を終える","コチョコボのカード、各地の店や人の用事を片づけます。","ルナティックパンドラに入ると、フィールドを自由に回れなくなります。"],
+[4,"そのほか","アルティミシア城で封印を解く","城のボスを倒すと「セーブ」「魔法」「G.F.」「アイテム」「特殊技」などの封印が解けます。","稼ぎに必要なコマンドが使えないままだと効率が落ちます。稼ぐ前に解いておきます。"],
+[4,"カード","Lv1〜5 の残りを「カード」で集める","Disc 4 でもモンスターの「カード」化はできます。城の敵から集めます。","モンスターから取れるカードは最後に回してもかまいません。"],
+[4,"アイテム","アンジェロサーチで限定アイテムを狙う（リマスター版）","リノアのアンジェロサーチは戦闘中にアイテムを拾ってくることがあります。","リマスター版では、おでかけチョコボの代わりにここで限定アイテムが手に入ることがあります。"],
+[4,"そのほか","最後にオメガウェポン","能力値を仕上げてから挑みます。","強化アイテムや最強武器、魔法100個のジャンクションが揃ってからが楽です。"]];
+let fpTag="";
+function renderFarm(){
+  const hide=!!(S.opt||{}).fpHide;$("fpHide").checked=hide;const tp=S.tp||{};
+  const tags=[...new Set(TIPS.map(t=>t[1]))];
+  $("fpTags").innerHTML=`<button data-ft="" aria-pressed="${!fpTag}">すべて</button>`+tags.map(t=>`<button data-ft="${esc(t)}" aria-pressed="${fpTag===t}">${esc(t)}</button>`).join("");
+  let h="";[1,2,3,4].forEach(d=>{const rows=TIPS.map((t,i)=>[t,i]).filter(([t])=>t[0]===d&&(!fpTag||t[1]===fpTag));if(!rows.length)return;const dn=rows.filter(([,i])=>tp[i]).length;
+    h+=`<div class="disc"><h2>DISC ${d}</h2><span class="mini">${dn} / ${rows.length}</span></div><div class="list">`;
+    h+=rows.filter(([,i])=>!(hide&&tp[i])).map(([t,i])=>`<div class="it${tp[i]?" done":""}"><div class="td" data-fp="${i}" role="checkbox" tabindex="0" aria-checked="${!!tp[i]}"><span class="chk">✓</span><div><div class="j">${esc(t[2])} <span class="pill">${esc(t[1])}</span></div><div class="e">${esc(t[3])}</div><div class="why">なぜ今：${esc(t[4])}</div></div></div></div>`).join("")||`<div class="empty">この Disc はすべて済みました</div>`;
+    h+=`</div>`});
+  $("fpList").innerHTML=h;
+}
+function fpToggle(i){S.tp=S.tp||{};S.tp[i]?delete S.tp[i]:S.tp[i]=1;save();renderFarm();renderProg()}
+$("fpList").addEventListener("click",e=>{const r=e.target.closest("[data-fp]");if(r)fpToggle(+r.dataset.fp)});
+$("fpList").addEventListener("keydown",e=>{const r=e.target.closest("[data-fp]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();fpToggle(+r.dataset.fp)}});
+$("fpTags").addEventListener("click",e=>{const b=e.target.closest("[data-ft]");if(!b)return;fpTag=b.dataset.ft;renderFarm()});
+$("fpHide").addEventListener("change",e=>{S.opt.fpHide=e.target.checked;save();renderFarm()});
+
 /* ---------- 時限TODO ---------- */
 const tdLink=t=>{const l=t[5];if(!l)return null;const [k,n]=[l[0],l.slice(2)];if(k==="c"){const c=CARDS.find(x=>x.n===n);return c?{k:"c",id:c.id}:null}const it=ITEMS.find(x=>x.n===n);return it?{k:"i",id:it.id}:null};
 const tdDone=(t,i)=>{const L=tdLink(t);if(L)return ((L.k==="c"?S.cards:S.items)[L.id]||0)>0;return !!(S.td||{})[i]};
@@ -686,6 +745,7 @@ function renderProg(){
   if(rare.length)h+=`<li><span>未入手のレアカード（Lv8〜10）</span><span class="pill w">${rare.length}種</span></li>`+rare.slice(0,6).map(x=>`<li><span>　${esc(x.n)}<span class="note">　${esc(x.m.split("・").slice(1).join("・"))}</span></span><span class="pill r">Lv${x.lv}</span></li>`).join("")+(rare.length>6?`<li><span class="note">　ほか ${rare.length-6} 種</span></li>`:"");
   if(boss.length){const left=boss.reduce((a,x)=>a+x.max-(S.cards[x.id]||0),0);h+=`<li><span>100枚に届いていないボスカード（Lv6〜7）</span><span class="pill w">${boss.length}種・残り${left.toLocaleString()}枚</span></li>`}
   $("tdProg").textContent=tdCount()+" / "+TODOS.length+" 済み";
+  $("fpProg").textContent=Object.keys(S.tp||{}).length+" / "+TIPS.length+" 済み";
   $("todoDisc").innerHTML=h||`<li><span>カード勝負が必要なカードはすべて揃っています。</span><span class="pill ok">完了</span></li>`;
 }
 
@@ -758,11 +818,11 @@ $("impBtn").addEventListener("click",()=>{try{const r=JSON.parse($("io").value);
 let arm=0;$("resetBtn").addEventListener("click",()=>{if(Date.now()-arm>3000){arm=Date.now();$("resetBtn").textContent="もう一度押すとリセット";setTimeout(()=>$("resetBtn").textContent="記録をすべてリセット",3000);return}S=blank();save();renderAll();$("resetBtn").textContent="記録をすべてリセット";toast("リセットしました")});
 
 /* ---------- タブ ---------- */
-const TABS=["prog","todo","stats","cards","items","extra","guide","data"];
+const TABS=["prog","todo","farm","stats","cards","items","extra","guide","data"];
 function tab(t){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));TABS.forEach(s=>$(s).hidden=s!==t)}
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{tab(b.dataset.t);try{history.replaceState(null,"","#"+b.dataset.t)}catch(e){}}));
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.includes(h))tab(h)});
-function renderAll(){renderProg();renderTodo();renderStats();renderCards();renderItems();renderExtra()}
+function renderAll(){renderProg();renderTodo();renderFarm();renderStats();renderCards();renderItems();renderExtra()}
 const h=location.hash.slice(1);if(TABS.includes(h))tab(h);
 renderAll();
 }
