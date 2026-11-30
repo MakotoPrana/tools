@@ -310,7 +310,7 @@ details.cl>summary .mini{margin-left:auto}
 <tr><th>目標</th><th>上限・条件</th></tr>
 <tr><td>レベル</td><td>レベル30（スマホ版以降の上限）</td></tr>
 <tr><td>呪文</td><td>全10種（ホイミ〜ベギラマ）</td></tr>
-<tr><td>アイテム</td><td>武器7・よろい7・たて3と、道具・特別な道具をすべて入手</td></tr>
+<tr><td>アイテム</td><td>持てる上限まで集める：やくそう・かぎは6個、ほかの装備・道具は1個ずつ</td></tr>
 <tr><td>イベント・そのほか</td><td>ローラ姫、にじのしずく、りゅうおう、ゴールド、トロフィー（PS4）</td></tr>
 </table></div>
 <p class="note">スマホ・PS4・Switch・3DS版を前提にしています。アイテムの一覧と入手場所は攻略サイトの検索結果から確認できた範囲で、版によって違う場合があります。足りないものは「アイテムを追加」で登録でき、行を開くと名前の修正もできます。</p>
@@ -319,6 +319,10 @@ details.cl>summary .mini{margin-left:auto}
 <li>レベル上限は30です（ガラケー版の一時期は50でしたが、スマホ版以降は30に戻っています）。</li>
 <li>呪文はレベルアップで覚えます：ホイミ Lv3、ギラ Lv4、ラリホー Lv7、レミーラ Lv9、マホトーン Lv10、リレミト Lv12、ルーラ Lv13、トヘロス Lv15、ベホイミ Lv17、ベギラマ Lv19。</li>
 <li>能力値の伸び方は主人公の名前で決まるタイプによって変わります。</li>
+</ul></div></details>
+<details class="gd"><summary>アイテムの持てる数</summary><div class="in"><ul>
+<li>持ち物は装備やイベントアイテムを含めて10個まで。やくそうとかぎだけは1枠にまとまり、それぞれ6個まで持てます（スマホ版以降、まほうのカギは「かぎ」という名前です）。</li>
+<li>ほかの道具は1個ずつ枠を使うので、目標は1個にしています。入りきらない物はラダトーム・メルキドなどの預かり所に預けられます。</li>
 </ul></div></details>
 <details class="gd"><summary>にじのしずくと特別な道具</summary><div class="in"><ul>
 <li>たいようのいし（ラダトームの城）、あまぐものつえ（ほこら）、ロトのしるしをそろえてほこらへ行くと、にじのしずくがもらえます。</li>
@@ -370,7 +374,7 @@ const IDEF=[
 ["装備","武器","たけざお;こんぼう;どうのつるぎ;てつのおの;はがねのつるぎ;ほのおのつるぎ;ロトのつるぎ"],
 ["装備","よろい","ぬののふく;かわのふく;くさりかたびら;てつのよろい;はがねのよろい;まほうのよろい;ロトのよろい"],
 ["装備","たて","かわのたて;てつのたて;みかがみのたて"],
-["道具","道具","やくそう;キメラのつばさ;せいすい;たいまつ;りゅうのうろこ;まほうのカギ"],
+["道具","道具","やくそう;キメラのつばさ;せいすい;たいまつ;りゅうのうろこ;かぎ"],
 ["道具","特別な道具","ようせいのふえ;ぎんのたてごと;せんしのゆびわ;しのくびかざり;のろいのベルト;たいようのいし;あまぐものつえ;にじのしずく;ロトのしるし;おうじょのあい"]];
 const GROUPS=["道具","武器","防具"];
 const ICATS=IDEF.map(d=>d[1]).concat("追加した項目");
@@ -386,7 +390,7 @@ const TIPS=[
 [3,"装備","最強装備をそろえる","ほのおのつるぎ・みかがみのたて（メルキド）、ロトのよろい（ドムドーラ）、ロトのつるぎ（竜王の城）。","りゅうおう戦の前に。"],
 [3,"レベル","レベル30（上限）まで上げる","竜王の城周辺の強い敵で稼ぎます。","ベギラマは Lv19 で覚えます。"]];
 const SH="各地の店";
-const ISRC={"やくそう":SH,"キメラのつばさ":SH,"せいすい":SH,"たいまつ":SH,"りゅうのうろこ":SH,
+const ISRC={"やくそう":SH,"キメラのつばさ":SH,"せいすい":SH,"たいまつ":SH,"りゅうのうろこ":SH,"かぎ":"リムルダールの店など（6個まで）",
 "ほのおのつるぎ":"メルキドの店","ロトのつるぎ":"竜王の城の宝箱","ロトのよろい":"ドムドーラの町","みかがみのたて":"メルキドの店",
 "ようせいのふえ":"マイラの村","ぎんのたてごと":"ガライの墓","たいようのいし":"ラダトームの城","あまぐものつえ":"ほこら（賢者からもらう）","にじのしずく":"ほこらで、たいようのいし・あまぐものつえ・ロトのしるしを持っていくともらえる","おうじょのあい":"ローラ姫をラダトームの城へ送り届ける"};
 const JOB_SRC=["沼地の洞窟の奥","ラダトームの城まで連れて帰る","ほこら","竜王の城","竜王の城"];
@@ -398,17 +402,17 @@ const blank=()=>({jobs:{},st:{},mg:{},items:{},tgt:{},ren:{},custom:[],hid:{},td
 let S=blank();
 try{const x=JSON.parse(localStorage.getItem(LSK)||"null");if(x)S=Object.assign(blank(),x)}catch(e){}
 /* 旧版（道具27種・番号のID）の記録を引き継ぐ */
-function migrate(){return false}
+function migrate(){const o="n:道具:まほうのカギ",n="n:道具:かぎ";let m=false;for(const k of ["items","tgt","ren","hid","memo"]){if(S[k]&&S[k][o]!=null){S[k][n]=S[k][o];delete S[k][o];m=true}}return m}
 migrate();
 const ITEMS=()=>BASE_ITEMS.filter(b=>!S.hid[b.id]).concat((S.custom||[]).map(c=>Object.assign({g:c.g||"道具",m:"",eq:(c.g||"道具")!=="道具"},c)));
 const iname=it=>S.ren[it.id]||it.n;
 /* 入手できる上限 */
-const LIMIT={};
+const LIMIT={"やくそう":6,"かぎ":6};
 const PAIR={};
 function limitOf(it){
   if(PAIR[it.n]){const o=BASE_ITEMS.find(b=>b.n===PAIR[it.n]);return o&&(S.items[o.id]||0)>0?{n:0,k:"二択"}:{n:1,k:"二択"}}
   if(LIMIT[it.n]!=null)return {n:LIMIT[it.n],k:"上限"};
-  return {n:1,k:""};const t=ISRC[it.n];
+  if(LIMIT[it.n])return {n:LIMIT[it.n],k:"上限"};return {n:1,k:""};const t=ISRC[it.n];
   if(/店|盗む|落とす|ドロップ|町|村|ドワーフ王国/.test(t))return {n:99,k:""};
   const n=t.replace(/（.*?）/g,"").split(/[・。、]/).filter(x=>x.trim()).length;return {n:Math.max(1,Math.min(99,n)),k:"上限（推定）"}}
 const iDef=it=>it.eq&&S.opt.eq1?Math.min(1,limitOf(it).n):limitOf(it).n;
