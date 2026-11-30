@@ -190,6 +190,20 @@ details.cl>summary .mini{margin-left:auto}
 .ck.on .j{color:var(--mute);text-decoration:line-through}
 .ck .h{font-size:12.5px;color:var(--mute);line-height:1.45}
 .ck .q{margin-left:auto;font:500 12px var(--fn);color:var(--mute);white-space:nowrap}
+.tree{list-style:none;margin:0;padding:0}
+.tree ul{list-style:none;margin:0 0 0 14px;padding:0 0 0 12px;border-left:2px solid var(--line)}
+.tree li{position:relative;margin:6px 0}
+.tree ul>li::before{content:"";position:absolute;left:-12px;top:18px;width:10px;border-top:2px solid var(--line)}
+.tn{display:grid;grid-template-columns:1fr auto;gap:2px 10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.tn.ok{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.tn.leaf{border-style:dashed}
+.tn .n{font-weight:700}
+.tn .q{font:700 14px var(--fn);color:var(--acc);white-space:nowrap;text-align:right}
+.tn.ok .q{color:var(--ok)}
+.tn .h{grid-column:1/-1;font-size:12.5px;color:var(--mute);line-height:1.45}
+.tn .rc{color:var(--gold)}
+.tctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.tctl select{flex:1 1 180px}.tctl input[type=number]{width:110px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .toast.show{opacity:1}
 @media (max-width:520px){.qty .pm{display:none}.goal{grid-template-columns:80px 1fr}.ring{width:80px}}
@@ -301,6 +315,12 @@ details.cl>summary .mini{margin-left:auto}
 <option value="lim">入手数が限られるもの</option>
 </select>
 </div>
+<details class="cl" id="treeBox" style="margin-bottom:10px"><summary>素材ツリー（作りたいものから必要な素材をたどる）</summary><div style="padding:10px 12px">
+<div class="tctl"><select id="trP" aria-label="作りたいもの"></select><label class="mini" for="trQ">作る数</label><input type="number" inputmode="numeric" min="1" id="trQ"><button class="btn sm" id="trPlan">計画の数にする</button></div>
+<div class="opts" style="margin-bottom:8px"><label><input type="checkbox" id="trHave"> 所持している分を差し引く</label></div>
+<ul class="tree" id="trOut"></ul>
+<p class="note" style="margin:8px 0 0">枠が点線のものは最初に集める素材（それ以上は精製で作れないもの）です。金色はレシピ、灰色は集め方です。アイテムは1種類100個までしか持てないので、大きな数は「集めては精製する」を繰り返して進めます。</p>
+</div></details>
 <details class="cl" style="margin-bottom:10px"><summary>精製の必要数（精製でしか作れないもの・強化アイテム）</summary><div id="refPlan"></div></details>
 <div class="count" id="iCnt"></div>
 <div class="list" id="iList"></div>
@@ -844,6 +864,29 @@ function renderRefine(){window.__plan=refinePlan();const P=window.__plan;
   $("refPlan").innerHTML=`<div class="cr"><span class="h">各アイテムの目標数（初期値100）を満たし、さらにステータスカンスト用の強化アイテム${S.opt.bare?"":"（オフ）"}を作るのに必要な数です。素材アイテムの行にも同じ数を注記しています。</span></div>`+rows+`<div class="cr"><span class="n">素材の合計</span><span class="h"></span></div>`+bases;
   const st=Object.entries(sn.out).map(([n,q])=>`<div class="row"><span>${n}</span><b>${q.toLocaleString()}個</b></div>`).join("");
   $("needStat").innerHTML=S.opt.bare?`<div class="stack">${st}</div><p class="note" style="margin:8px 0 0">入力した値から上限まで上げるのに使う個数です（HPアップは1個で+10）。所持の目標100個とは別に必要です。${sn.miss.length?"値が未入力のキャラクター・項目は計算に入っていません（"+esc(sn.miss.join("、"))+"）。":""}素材への換算は「アイテム」タブの「精製の必要数」にあります。</p>`:`<p class="note" style="margin:0">ジャンクションでカンストさせる場合は強化アイテムは不要です。素の能力値を強化アイテムで上げるなら、上のチェックをオンにしてください。</p>`}
+
+/* ---------- 素材ツリー ---------- */
+const recipeOf=n=>RECIPES.find(r=>r[0]===n);
+function treeHTML(name,qty,useHave,seen){
+  const it=itemByName(name),hv=it?(S.items[it.id]||0):0,r=recipeOf(name);
+  const make=useHave?Math.max(0,qty-hv):qty;const ok=useHave&&make===0;
+  let h=`<li><div class="tn${ok?" ok":""}${r?"":" leaf"}"><span class="n">${esc(name)}</span><span class="q">${qty.toLocaleString()}個</span><span class="h">所持 ${hv.toLocaleString()}${useHave?`・不足 ${make.toLocaleString()}`:""}${r?`<br><span class="rc">${esc(r[1])}×${r[2]} → 1個（${esc(r[3])}${r[4]?"・"+esc(r[4]):""}）</span>`:(it?`<br>集め方：${esc(itemHow(it))}`:"")}</span></div>`;
+  if(r&&make>0&&!seen.has(name)){seen.add(name);h+=`<ul>${treeHTML(r[1],make*r[2],useHave,seen)}</ul>`;seen.delete(name)}
+  return h+`</li>`}
+function renderTree(keepQty){
+  const P=window.__plan||refinePlan();const prods=[...new Set(RECIPES.map(r=>r[0]))];
+  const order=["HPアップ","パワーアップ","ガードアップ","マジックアップ","マインドアップ","スピードアップ","ラックアップ"];
+  const list=order.concat(prods.filter(p=>!order.includes(p)));
+  const cur=S.opt.trP&&list.includes(S.opt.trP)?S.opt.trP:list[0];
+  $("trP").innerHTML=list.map(p=>`<option${p===cur?" selected":""}>${esc(p)}</option>`).join("");
+  const planQ=(P.plan[cur]&&P.plan[cur].deficit)||1;
+  let q=+S.opt.trQ||0;if(!keepQty||!q)q=planQ;$("trQ").value=q;
+  $("trHave").checked=!!S.opt.trHave;
+  $("trOut").innerHTML=treeHTML(cur,q,!!S.opt.trHave,new Set());}
+$("trP").addEventListener("change",e=>{S.opt.trP=e.target.value;S.opt.trQ=0;save();renderTree(false)});
+$("trQ").addEventListener("change",e=>{S.opt.trQ=Math.max(1,Math.round(+e.target.value||1));save();renderTree(true)});
+$("trPlan").addEventListener("click",()=>{S.opt.trQ=0;save();renderTree(false)});
+$("trHave").addEventListener("change",e=>{S.opt.trHave=e.target.checked;save();renderTree(true)});
 /* ---------- 稼ぎどころ [Disc, 分類, 見出し, やること, なぜ今] ---------- */
 const TIPS=[
 [1,"方針","レベルの上げ方を決める","通常どおり上げるか、低レベルのまま進めるかを決めます。低レベルで進めるなら、敵は「カード」コマンドでカードにして倒し（経験値が入りません）、ディアボロスの「エンカウント半減」「エンカウントなし」も使います。","レベルは下げられません。レベルアップのたびに能力が伸びる「○○ボーナス」系アビリティを付ける前に上げてしまうと、その分の素の能力は取り戻せません。"],
@@ -1047,7 +1090,7 @@ $("cq").addEventListener("input",renderCards);$("cs").addEventListener("change",
 /* ---------- アイテム ---------- */
 let iShown=80;const iOpen=new Set();
 $("ic").innerHTML=`<option value="">すべての分類</option>`+ICATS.map(c=>`<option>${esc(c)}</option>`).join("");
-function renderItems(){renderRefine();
+function renderItems(){renderRefine();renderTree(true);
   const q=$("iq").value.trim(),fc=$("ic").value,f=$("is").value;
   const arr=ITEMS.filter(it=>{const v=S.items[it.id]||0,g=itgt(it);if(fc&&it.c!==fc)return false;if(q&&!iname(it).includes(q)&&!it.n.includes(q))return false;
     if(f==="todo"&&v>=g)return false;if(f==="zero"&&v>0)return false;if(f==="done"&&v<g)return false;if(f==="lim"&&!it.lim)return false;return true});
