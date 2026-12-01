@@ -247,6 +247,8 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 .big2{font:700 28px var(--fn);color:var(--acc);margin:4px 0}
 #rImg{display:block;width:100%;border-radius:10px;border:1px solid var(--line);margin:8px 0 4px}
 .wrapb{flex-wrap:wrap}
+.xcnt{font:500 12px var(--fn);color:var(--mute);text-align:right;margin-top:4px}
+.xcnt.over{color:var(--warn);font-weight:700}
 .xbtn{display:inline-flex;align-items:center;text-decoration:none;background:#000;color:#fff;border-color:#000}
 .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 </style>
@@ -417,8 +419,11 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 <h2 id="rdT">進捗を反映する</h2>
 <label class="fl">現在の累計プレイ時間</label>
 <div class="ptin"><input type="number" inputmode="numeric" min="0" id="rH" aria-label="プレイ時間（時間）" required><span>時間</span><input type="number" inputmode="numeric" min="0" max="59" id="rM" aria-label="プレイ時間（分）"><span>分</span></div>
-<label class="fl" for="rC">コメント</label>
-<textarea id="rC" maxlength="100" placeholder="例：ロトのよろいを入手！ 次はメルキドへ" rows="3"></textarea>
+<label class="fl" for="rC">コメント <span class="mini">（画像にも入ります・30文字まで）</span></label>
+<input id="rC" maxlength="30" placeholder="例：ロトのよろいを入手！" style="width:100%">
+<label class="fl" for="rMemo">メモ <span class="mini">（Xの投稿と履歴に入ります）</span></label>
+<textarea id="rMemo" placeholder="例：メルキドでほのおのつるぎを買うために金稼ぎ中。次はゴーレム戦。" rows="3"></textarea>
+<div class="xcnt" id="rCnt"></div>
 <div class="fl">変わったところ（<span id="rN"></span>）</div>
 <ul class="chg" id="rChg"></ul>
 <div class="rbtns"><button type="button" class="btn" id="rCancel">キャンセル</button><button type="submit" class="btn pri" id="rSave">反映して保存</button></div>
@@ -701,21 +706,27 @@ function updBar(n){n=n==null?diffs(C,S).length:n;$("rbar").hidden=!n;$("rbarT").
 window.addEventListener("beforeunload",e=>{if(diffs(C,S).length){e.preventDefault();e.returnValue=""}});
 $("rUndo").addEventListener("click",()=>{S=clone(C);renderAll();updBar(0);toast("変更を取り消しました")});
 function calcP(){const j=jobSum(),s=statSum(),m=magSum(),i=itemSum(),x=xSum();const P=[pct(j.a,j.b),pct(s.a,s.b),pct(m.a,m.b),pct(i.n,i.t),x.p];return {P,t:P.reduce((a,b)=>a+b,0)/5}}
-const xText=e=>`ドラクエ1 カンスト進捗 ${e.t.toFixed(1)}%（プレイ時間 ${fmtPT(e.h,e.m)}）\n${e.c?e.c+"\n":""}#dq1カンスト`;
+const xText=e=>`ドラクエ1 カンスト進捗 ${e.t.toFixed(1)}%（プレイ時間 ${fmtPT(e.h,e.m)}）\n${e.c?e.c+"\n":""}${e.n?e.n+"\n":""}#dq1カンスト`;
+/* Xの文字数：全角は2、半角は1として280まで（全角なら140文字） */
+const XMAX=280;const xLen=t=>[...t].reduce((a,ch)=>{const c=ch.codePointAt(0);return a+((c<=0x10FF)||(c>=0x2000&&c<=0x200D)||(c>=0x2010&&c<=0x201F)||(c>=0x2032&&c<=0x2037)?1:2)},0);
+function draftEnt(){const h=Math.max(0,Math.round(+$("rH").value||0)),m=Math.min(59,Math.max(0,Math.round(+$("rM").value||0)));return {h,m,t:calcP().t,c:$("rC").value.trim(),n:$("rMemo").value.trim()}}
+function updCnt(){const n=xLen(xText(draftEnt()));const left=XMAX-n;const el=$("rCnt");el.classList.toggle("over",left<0);
+  el.textContent=left<0?`Xの文字数を超えています（${Math.ceil(-left/2)}文字ほど減らしてください）`:`Xに投稿できる残り：全角 ${Math.floor(left/2)} 文字（半角 ${left}）`;$("rSave").disabled=left<0}
+["rC","rMemo","rH","rM"].forEach(id=>$(id).addEventListener("input",updCnt));
 const xUrl=e=>"https://x.com/intent/post?text="+encodeURIComponent(xText(e));
-$("rOpen").addEventListener("click",()=>{const d=diffs(C,S);const p=S.pt||{};$("rH").value=p.h==null?"":p.h;$("rM").value=p.m==null?"":p.m;$("rC").value="";
+$("rOpen").addEventListener("click",()=>{const d=diffs(C,S);const p=S.pt||{};$("rH").value=p.h==null?"":p.h;$("rM").value=p.m==null?"":p.m;$("rC").value="";$("rMemo").value="";
   $("rN").textContent=d.length+"件";$("rChg").innerHTML=d.slice(0,60).map(x=>`<li>${esc(x)}</li>`).join("")+(d.length>60?`<li>ほか ${d.length-60}件</li>`:"");
-  $("rStep1").hidden=false;$("rStep2").hidden=true;$("rdlg").showModal();$("rH").focus()});
+  $("rStep1").hidden=false;$("rStep2").hidden=true;updCnt();$("rdlg").showModal();$("rH").focus()});
 $("rCancel").addEventListener("click",()=>$("rdlg").close());
 $("rClose").addEventListener("click",()=>$("rdlg").close());
-$("rForm").addEventListener("submit",e=>{if(!$("rStep2").hidden){return}e.preventDefault();
+$("rForm").addEventListener("submit",e=>{if(!$("rStep2").hidden){return}e.preventDefault();if(xLen(xText(draftEnt()))>XMAX){updCnt();return}
   const h=Math.max(0,Math.round(+$("rH").value||0)),m=Math.min(59,Math.max(0,Math.round(+$("rM").value||0)));
   const ch=diffs(C,S);const {P,t}=calcP();const at=Date.now();
-  const ent={at,h,m,c:$("rC").value.trim().slice(0,100),t:Math.round(t*10)/10,p:P.map(v=>Math.round(v*10)/10),lv:+((S.st.hero||{}).lv)||1,ch:ch.slice(0,80)};
+  const ent={at,h,m,c:$("rC").value.trim().slice(0,30),n:$("rMemo").value.trim(),t:Math.round(t*10)/10,p:P.map(v=>Math.round(v*10)/10),lv:+((S.st.hero||{}).lv)||1,ch:ch.slice(0,80)};
   S.pt={h,m,at};S.log=(S.log||[]).concat(ent);persist();C=clone(S);updBar(0);renderAll();
   showDone(ent);if(!$("rdlg").open)$("rdlg").showModal()});
 let IMG=null;
-function showDone(ent){$("rDone").textContent=ent.t.toFixed(1)+"%";$("rDoneC").textContent=`${fmtD(ent.at)}・プレイ時間 ${fmtPT(ent.h,ent.m)}・変更 ${(ent.ch||[]).length}件${ent.c?"・"+ent.c:""}`;$("rX").href=xUrl(ent);
+function showDone(ent){$("rDone").textContent=ent.t.toFixed(1)+"%";$("rDoneC").textContent=`${fmtD(ent.at)}・プレイ時間 ${fmtPT(ent.h,ent.m)}・変更 ${(ent.ch||[]).length}件${ent.c?"・"+ent.c:""}${ent.n?"・"+ent.n:""}`;$("rX").href=xUrl(ent);
   $("rStep1").hidden=true;$("rStep2").hidden=false;$("rImg").hidden=true;$("rImgN").textContent="画像を作っています…";$("rDl").disabled=true;$("rShare").hidden=true;IMG=null;
   makeImage(ent).then(b=>{IMG={blob:b,name:`dq1-kansuto-${new Date(ent.at).toISOString().slice(0,10)}.png`,ent};const u=URL.createObjectURL(b);$("rImg").src=u;$("rImg").hidden=false;$("rDl").disabled=false;
     let sh=false;try{const f=new File([b],IMG.name,{type:"image/png"});sh=!!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}$("rShare").hidden=!sh;
@@ -763,7 +774,7 @@ async function makeImage(ent){try{await document.fonts.ready}catch(e){}
 let AX="d";
 $("prog").addEventListener("click",e=>{const sb=e.target.closest("[data-share]");if(sb){const L=S.log||[];if(L.length){showDone(L[L.length-1]);$("rdlg").showModal()}return}const b=e.target.closest("[data-ax]");if(!b)return;AX=b.dataset.ax;document.querySelectorAll("[data-ax]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.ax===AX));renderGraph()});
 function renderGraph(){const L=(S.log||[]);$("histN").textContent=L.length?L.length+"件":"";
-  $("histList").innerHTML=L.slice().reverse().map((e,k)=>`<div class="hi"><div class="t1"><b>${e.t.toFixed(1)}%</b><span>${fmtD(e.at)}</span><span class="mini">${fmtPT(e.h,e.m)}</span>${k===0?`<button class="btn sm" data-share="1">画像・Xに投稿</button>`:""}</div>${e.c?`<div class="c">${esc(e.c)}</div>`:""}<div class="ch">${esc((e.ch||[]).slice(0,8).join("、"))}${(e.ch||[]).length>8?` ほか${e.ch.length-8}件`:""}</div></div>`).join("")||`<div class="hi">まだ反映していません。</div>`;
+  $("histList").innerHTML=L.slice().reverse().map((e,k)=>`<div class="hi"><div class="t1"><b>${e.t.toFixed(1)}%</b><span>${fmtD(e.at)}</span><span class="mini">${fmtPT(e.h,e.m)}</span>${k===0?`<button class="btn sm" data-share="1">画像・Xに投稿</button>`:""}</div>${e.c?`<div class="c">${esc(e.c)}</div>`:""}${e.n?`<div class="c">${esc(e.n)}</div>`:""}<div class="ch">${esc((e.ch||[]).slice(0,8).join("、"))}${(e.ch||[]).length>8?` ほか${e.ch.length-8}件`:""}</div></div>`).join("")||`<div class="hi">まだ反映していません。</div>`;
   if(!L.length){$("graph").innerHTML=`<div class="em">記録を変えて「反映」を押すと、ここに進捗の推移が表示されます。</div>`;return}
   const W=340,H=130,l=30,r=10,t=8,b=22;const xs=L.map(e=>AX==="d"?e.at:(e.h*60+e.m));let x0=Math.min(...xs),x1=Math.max(...xs);if(x1===x0){x0-=1;x1+=1}
   const X=v=>l+(v-x0)/(x1-x0)*(W-l-r),Y=v=>t+(1-v/100)*(H-t-b);
