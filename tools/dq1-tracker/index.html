@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DQ1 ロトの勇者の記録</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="ドラクエ1（スマホ・PS4・Switch・3DS版）のレベル30・全呪文・全装備と道具・イベント・トロフィーを記録するトラッカーと攻略ガイド。">
+<meta name="description" content="ドラクエ1（スマホ・PS4・Switch・3DS版）のレベル30・全呪文・全装備と道具・イベント・ゴールドを記録するトラッカーと攻略ガイド。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Chakra+Petch:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -107,6 +107,9 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
 .ch.done .top .sc{color:var(--ok)}
 .st{display:grid;grid-template-columns:1fr;gap:5px}
 .sr{display:grid;grid-template-columns:4.6em 1fr 74px 40px;gap:8px;align-items:center}
+.sr.pmr{grid-template-columns:3em 1fr 40px 60px 40px 46px;gap:6px}
+.sr.pmr input{width:60px}
+.sr .sp{color:var(--ink);font-size:16px}
 .sr .l{font-size:14px;color:var(--mute)}
 .sr .bar{margin:0}
 .sr input{width:74px;text-align:right;font:500 15px var(--fn);min-height:36px;padding:3px 6px}
@@ -192,7 +195,7 @@ details.cl>summary .mini{margin-left:auto}
 .ck .q{margin-left:auto;font:500 12px var(--fn);color:var(--mute);white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .toast.show{opacity:1}
-@media (max-width:520px){.qty .pm{display:none}.goal{grid-template-columns:80px 1fr}.ring{width:80px}}
+@media (max-width:520px){.it .hd{flex-wrap:wrap}.qty{margin-left:auto}.qty input{width:52px}.qty .of{width:30px}.goal{grid-template-columns:80px 1fr}.ring{width:80px}}
 .pc{display:grid;gap:10px}
 .pc .card{padding:12px 14px}
 .pc h2{font-size:14px;margin:0 0 6px}
@@ -264,7 +267,7 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 <button role="tab" data-t="stats" aria-selected="false">レベル</button>
 <button role="tab" data-t="magic" aria-selected="false">呪文</button>
 <button role="tab" data-t="items" aria-selected="false">アイテム</button>
-<button role="tab" data-t="extra" aria-selected="false">ゴールド・トロフィー</button>
+<button role="tab" data-t="extra" aria-selected="false">ゴールド</button>
 <button role="tab" data-t="guide" aria-selected="false">攻略ガイド</button>
 <button role="tab" data-t="data" aria-selected="false">データ</button>
 </div></nav>
@@ -346,13 +349,12 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 </section>
 
 <section id="extra" hidden>
-<div class="xsec"><h2>ゴールド・トロフィー</h2></div>
+<div class="xsec"><h2>ゴールド</h2></div>
 <div class="card" style="margin-bottom:14px"><div class="kv">
 <label for="xGil">所持ゴールド</label><div><input type="number" inputmode="numeric" min="0" id="xGil" placeholder="0"> <span class="mini" id="xGilP"></span></div>
 <label for="xGilT">ゴールドの目標</label><input type="number" inputmode="numeric" min="1" id="xGilT">
-<label for="xAch">トロフィー（PS4）</label><div style="display:flex;gap:6px;align-items:center"><input type="number" inputmode="numeric" min="0" id="xAch" placeholder="取得数" style="max-width:100px"> / <input type="number" inputmode="numeric" min="0" id="xAchT" placeholder="総数" style="max-width:100px"></div>
 </div>
-<p class="note" style="margin:8px 0 10px">ゴールドの目標は 65535 を初期値にしています（版ごとの上限は未確認なので、変更できます）。トロフィーは PS4 版の全7種を初期値にしています。総数を空欄か 0 にすると集計に含めません。</p>
+<p class="note" style="margin:8px 0 10px">ゴールドの目標は 65535 を初期値にしています（版ごとの上限は未確認なので、変更できます）。</p>
 <div class="tg" id="chList" hidden></div>
 </div>
 </section>
@@ -365,7 +367,7 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 <tr><td>レベル</td><td>レベル30（スマホ版以降の上限）</td></tr>
 <tr><td>呪文</td><td>全10種（ホイミ〜ベギラマ）</td></tr>
 <tr><td>アイテム</td><td>持てる上限まで集める：やくそう・かぎは6個、ほかの装備・道具は1個ずつ</td></tr>
-<tr><td>イベント・そのほか</td><td>ローラ姫、にじのしずく、りゅうおう、ゴールド、トロフィー（PS4）</td></tr>
+<tr><td>イベント・そのほか</td><td>ローラ姫、にじのしずく、りゅうおう、ゴールド</td></tr>
 </table></div>
 <p class="note">スマホ・PS4・Switch・3DS版を前提にしています。アイテムの一覧と入手場所は攻略サイトの検索結果から確認できた範囲で、版によって違う場合があります。足りないものは「アイテムを追加」で登録でき、行を開くと名前の修正もできます。</p>
 </div></details>
@@ -382,10 +384,10 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 <li>たいようのいし（ラダトームの城）、あまぐものつえ（ほこら）、ロトのしるしをそろえてほこらへ行くと、にじのしずくがもらえます。</li>
 <li>ぎんのたてごとはガライの墓、ようせいのふえはマイラの村にあります。</li>
 </ul></div></details>
-<details class="gd"><summary>取り逃しとトロフィー</summary><div class="in"><ul>
+<details class="gd"><summary>取り逃しの注意</summary><div class="in"><ul>
 <li>たいようのいしの取り逃しと、1つしかない装備・道具の売却に注意します。</li>
 <li>ローラ姫は城へ送り届けると二度と連れ歩けません。</li>
-<li>りゅうおうの誘いに「はい」と答えても夢として宿屋に戻るだけです。PS4版ではトロフィー「セカイノハンブン」があります。</li>
+<li>りゅうおうの誘いに「はい」と答えても夢として宿屋に戻るだけです。</li>
 </ul></div></details>
 </div>
 </section>
@@ -461,7 +463,7 @@ const TODOS=[
 [1,"道具","たいようのいし","ラダトームの城で入手。にじのしずくを作るのに必要です。","取り逃さないうちに","i:たいようのいし"],
 [2,"イベント","おうじょのあい","ローラ姫を城へ送り届けると受け取れます。送り届けた後はローラ姫を連れ歩けません。","送り届けるとき","i:おうじょのあい"],
 [3,"注意","1つしか手に入らない装備・道具を売らない","ロトのつるぎ・ロトのよろい・みかがみのたて以外にも、1つしかない物を売ると取り戻せません。","クリアまで",""],
-[3,"トロフィー","りゅうおうの誘いに「はい」と答える","夢として宿屋に戻るだけで、ゲームオーバーにはなりません（トロフィー「セカイノハンブン」）。","りゅうおう戦の前",""]];
+[3,"イベント","りゅうおうの誘いに「はい」と答える","夢として宿屋に戻るだけで、ゲームオーバーにはなりません。","りゅうおう戦の前",""]];
 const TIPS=[
 [1,"レベル","序盤はラダトーム周辺でレベルを上げる","呪文はレベルアップで覚えます（ホイミは Lv3、ギラは Lv4）。","少しレベルを上げてから進むと楽になります。"],
 [2,"道具","特別な道具を集めながら進む","ぎんのたてごと（ガライの墓）、ようせいのふえ（マイラ）、たいようのいし（ラダトーム城）、あまぐものつえ（ほこら）をそろえると、にじのしずくが作れます。","にじのしずくで竜王の城への橋がかかります。"],
@@ -522,7 +524,6 @@ const magSum=()=>{const g={};MAGIC.forEach(([k,t])=>g[k]=[t,0,0]);MG.forEach(m=>
 const itemSum=()=>{let n=0,t=0,k=0;const grp={};ITEMS().forEach(it=>{const g=itgt(it),v=Math.min(g,S.items[it.id]||0);n+=v;t+=g;if(v>=g)k++;const G=grp[it.c]||(grp[it.c]=[0,0]);if(v>=g)G[0]++;G[1]++});return {n,t,k,len:ITEMS().length,grp}};
 function xSum(){const x=S.x||{};const parts=[];
   const pair=(l,a,b)=>{if(+b>0)parts.push([l,Math.min(+a||0,+b),+b])};
-  pair("トロフィー",x.ach,x.achT==null?7:x.achT);
   const gT=+x.gilT||65535;parts.push(["ゴールド",Math.min(+x.gil||0,gT),gT]);
   const p=parts.reduce((a,q)=>a+q[1]/q[2],0)/parts.length*100;return {parts,p}}
 function bar(label,a,b){return `<div><div class="row"><span>${esc(label)}</span><b>${a.toLocaleString()} / ${b.toLocaleString()}</b></div><div class="bar"><i style="width:${pct(a,b)}%"></i></div></div>`}
@@ -535,7 +536,7 @@ function renderProg(){
   $("totalPct").textContent=(P.reduce((a,b)=>a+b,0)/5).toFixed(1)+"%";
   const g=(p,t,n)=>`<div class="gt">${ring(p)}<div class="t">${t}</div><div class="n">${n}</div></div>`;
   const lv=+((S.st.hero||{}).lv)||1;
-  $("goals").innerHTML=g(P[0],"イベント",`${j.a}/${j.b}`)+g(P[1],"レベル",`Lv${lv}/30`)+g(P[2],"呪文",`${m.a}/${m.b}`)+g(P[3],"アイテム",`${i.k}/${i.len}種`)+g(P[4],"ゴールド他",`${Math.floor(x.p)}%`);
+  $("goals").innerHTML=g(P[0],"イベント",`${j.a}/${j.b}`)+g(P[1],"レベル",`Lv${lv}/30`)+g(P[2],"呪文",`${m.a}/${m.b}`)+g(P[3],"アイテム",`${i.k}/${i.len}種`)+g(P[4],"ゴールド",`${Math.floor(x.p)}%`);
   $("jobSum").innerHTML=CHARS.map(([k,n])=>bar(n,j.per[k],JOBS.length)).join("");
   $("magSum").innerHTML=MAGIC.map(([k])=>bar(m.g[k][0],m.g[k][1],m.g[k][2])).join("");
   $("xSum").innerHTML=x.parts.map(([l,a,b])=>bar(l,a,b)).join("");
@@ -611,11 +612,12 @@ $("jobList").addEventListener("click",e=>{const b=e.target.closest("button");if(
 /* ---------- ステータス ---------- */
 function renderStats(){
   $("chars").innerHTML=CHARS.map(([k,n])=>{const st=S.st[k]||{};let x=0;
-    const rows=STATS.map(([s,l,mx])=>{const v=st[s];const m=(+v||0)>=mx;if(m)x++;return `<div class="sr${m?" max":""}"><span class="l">${l}</span><div class="bar"><i style="width:${pct(Math.min(+v||0,mx),mx)}%"></i></div><input type="number" inputmode="numeric" min="0" max="${mx}" id="st_${k}_${s}" data-c="${k}" data-s="${s}" value="${v==null?"":v}" aria-label="${n} ${l}"><button data-mx="${k}|${s}" aria-label="${n}の${l}を上限に">MAX</button></div>`}).join("");
+    const rows=STATS.map(([s,l,mx])=>{const v=st[s];const m=(+v||0)>=mx;if(m)x++;return `<div class="sr pmr${m?" max":""}"><span class="l">${l}</span><div class="bar"><i style="width:${pct(Math.min(+v||0,mx),mx)}%"></i></div><button class="sp" data-sd="${k}|${s}|-1" aria-label="${n}の${l}を1下げる">−</button><input type="number" inputmode="numeric" min="0" max="${mx}" id="st_${k}_${s}" data-c="${k}" data-s="${s}" value="${v==null?"":v}" aria-label="${n} ${l}"><button class="sp" data-sd="${k}|${s}|1" aria-label="${n}の${l}を1上げる">＋</button><button data-mx="${k}|${s}" aria-label="${n}の${l}を上限に">MAX</button></div>`}).join("");
     return `<div class="card ch${x===STATS.length?" done":""}"><div class="top"><span class="name">${n}</span><span class="sc">${x} / ${STATS.length}</span></div><div class="st">${rows}</div><div style="margin-top:8px;display:flex;justify-content:flex-end"><button class="btn sm" data-all="${k}">すべてMAXにする</button></div></div>`}).join("")}
 $("chars").addEventListener("change",e=>{const t=e.target.closest("input[data-c]");if(!t)return;const mx=STATS.find(s=>s[0]===t.dataset.s)[2];const st=S.st[t.dataset.c]||(S.st[t.dataset.c]={});if(t.value==="")delete st[t.dataset.s];else st[t.dataset.s]=clamp(t.value,mx);save();renderStats();renderProg()});
-$("chars").addEventListener("click",e=>{const b=e.target.closest("[data-mx],[data-all]");if(!b)return;
-  if(b.dataset.mx){const [k,s]=b.dataset.mx.split("|");(S.st[k]||(S.st[k]={}))[s]=STATS.find(x=>x[0]===s)[2]}
+$("chars").addEventListener("click",e=>{const b=e.target.closest("[data-mx],[data-all],[data-sd]");if(!b)return;
+  if(b.dataset.sd){const [k,s,d]=b.dataset.sd.split("|");const mx=STATS.find(x=>x[0]===s)[2];const st=S.st[k]||(S.st[k]={});const cur=st[s]==null?(s==="lv"?1:0):+st[s];st[s]=Math.max(1,Math.min(mx,cur+(+d)))}
+  else if(b.dataset.mx){const [k,s]=b.dataset.mx.split("|");(S.st[k]||(S.st[k]={}))[s]=STATS.find(x=>x[0]===s)[2]}
   else{const st=S.st[b.dataset.all]||(S.st[b.dataset.all]={});STATS.forEach(([s,,mx])=>st[s]=mx);toast("すべて上限にしました")}
   save();renderStats();renderProg()});
 
@@ -660,7 +662,7 @@ $("hidBox").addEventListener("click",e=>{const b=e.target.closest("[data-unhide]
 $("addBtn").addEventListener("click",()=>{const n=$("addName").value.trim();if(!n){toast("アイテム名を入れてください");return}S.custom.push({id:"u"+Date.now().toString(36),g:$("addCat").value,c:"追加した項目",n});$("addName").value="";save();renderItems();renderProg();toast("追加しました：「"+n+"」")});
 
 /* ---------- 図鑑・そのほか ---------- */
-const XF=[["xGil","gil"],["xAch","ach"],["xAchT","achT"]];
+const XF=[["xGil","gil"]];
 function renderExtra(){const x=S.x||{};XF.forEach(([id,k])=>$(id).value=x[k]==null?"":x[k]);$("xGilT").value=x.gilT||65535;
   const gT=+x.gilT||65535;$("xGilP").textContent=(Math.min(+x.gil||0,gT)/gT*100).toFixed(1)+"%";
   $("chList").innerHTML=""}
@@ -690,7 +692,7 @@ function diffs(A,B){const o=[];const ja=(A.jobs||{}).hero||{},jb=(B.jobs||{}).he
   MG.forEach(m=>{if(!!(A.mg||{})[m.id]!==!!(B.mg||{})[m.id])o.push(`${m.n}：${(B.mg||{})[m.id]?"習得":"取り消し"}`)});
   const ids=new Set([...Object.keys(A.items||{}),...Object.keys(B.items||{})]);
   ids.forEach(id=>{const x=(A.items||{})[id]||0,y=(B.items||{})[id]||0;if(x!==y)o.push(`${nm(id)} ${x}→${y}`)});
-  const xa=A.x||{},xb=B.x||{};[["gil","ゴールド"],["ach","トロフィー"],["achT","トロフィー総数"],["gilT","ゴールド目標"]].forEach(([k,l])=>{if((xa[k]??null)!==(xb[k]??null))o.push(`${l} ${xa[k]??"-"}→${xb[k]??"-"}`)});
+  const xa=A.x||{},xb=B.x||{};[["gil","ゴールド"],["gilT","ゴールド目標"]].forEach(([k,l])=>{if((xa[k]??null)!==(xb[k]??null))o.push(`${l} ${xa[k]??"-"}→${xb[k]??"-"}`)});
   TODOS.forEach((t,i)=>{if(!!(A.td||{})[i]!==!!(B.td||{})[i])o.push(`TODO「${t[2]}」：${(B.td||{})[i]?"済み":"取り消し"}`)});
   TIPS.forEach((t,i)=>{if(!!(A.tp||{})[i]!==!!(B.tp||{})[i])o.push(`稼ぎ「${t[2]}」：${(B.tp||{})[i]?"済み":"取り消し"}`)});
   for(const [k,l] of [["tgt","目標の個数"],["ren","表示名"],["memo","入手先メモ"],["hid","一覧から外す"],["custom","追加したアイテム"]])if(JSON.stringify(A[k]||{})!==JSON.stringify(B[k]||{}))o.push(`${l}を変更`);
@@ -745,7 +747,7 @@ async function makeImage(ent){try{await document.fonts.ready}catch(e){}
     x.strokeStyle=ACC;x.lineWidth=4;x.lineJoin="round";x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();
     x.fillStyle=ACC;pts.forEach(q=>{x.beginPath();x.arc(q[0],q[1],6,0,Math.PI*2);x.fill()})}
   // rings
-  const names=["イベント","レベル","呪文","アイテム","ゴールド他"];
+  const names=["イベント","レベル","呪文","アイテム","ゴールド"];
   names.forEach((n,i)=>{const cx=148+i*226,cy=468,R=58,v=ent.p[i]||0;
     x.lineWidth=14;x.strokeStyle=LINE;x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.stroke();
     if(v>0){x.strokeStyle=ACC;x.lineCap="round";x.beginPath();x.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(v,100)/100);x.stroke();x.lineCap="butt"}
