@@ -525,7 +525,8 @@ const unwrap=s=>{if(!s)return null;if(typeof s.data==="function")return s.data()
 
 /* ---------- 集計 ---------- */
 const jobSum=()=>{let a=0;const per={};CHARS.forEach(([k])=>{const n=JOBS.filter((_,i)=>(S.jobs[k]||{})[i]).length;per[k]=n;a+=n});return {a,b:CHARS.length*JOBS.length,per}};
-const statSum=()=>{let a=0;CHARS.forEach(([k])=>{const st=S.st[k]||{};STATS.forEach(([s,,mx])=>{if((+st[s]||0)>=mx)a++})});return {a,b:CHARS.length*STATS.length}};
+/* レベルは上限に届いていなくても、Lv1→0%・上限→100% の割合で進捗に入れる */
+const statSum=()=>{let a=0;CHARS.forEach(([k])=>{const st=S.st[k]||{};STATS.forEach(([s,,mx])=>{const v=Math.min(mx,+st[s]||0);a+=s==="lv"?Math.max(0,v-1)/(mx-1):v/mx})});return {a,b:CHARS.length*STATS.length}};
 const magSum=()=>{const g={};MAGIC.forEach(([k,t])=>g[k]=[t,0,0]);MG.forEach(m=>{g[m.k][2]++;if(S.mg[m.id])g[m.k][1]++});const a=MG.filter(m=>S.mg[m.id]).length;return {a,b:MG.length,g}};
 const itemSum=()=>{let n=0,t=0,k=0;const grp={};ITEMS().forEach(it=>{const g=itgt(it),v=Math.min(g,S.items[it.id]||0);n+=v;t+=g;if(v>=g)k++;const G=grp[it.c]||(grp[it.c]=[0,0]);if(v>=g)G[0]++;G[1]++});return {n,t,k,len:ITEMS().length,grp}};
 function xSum(){const x=S.x||{};const parts=[];
