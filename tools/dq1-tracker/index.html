@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DQ1 ロトの勇者の記録</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="ドラクエ1（スマホ・PS4・Switch・3DS版）のレベル30・全呪文・全装備と道具・イベント・ゴールドを記録するトラッカーと攻略ガイド。">
+<meta name="description" content="ドラクエ1（スマホ版）のレベル30・全呪文・全装備と道具・イベント・ゴールドを記録するトラッカーと攻略ガイド。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Chakra+Petch:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -256,9 +256,9 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 <body>
 <header class="wrap">
 <a class="back" href="../game-guides/">‹ ゲーム攻略</a>
-<div class="eyebrow">DRAGON QUEST · SMARTPHONE / PS4 / SWITCH / 3DS · COMPLETION LOG</div>
+<div class="eyebrow">DRAGON QUEST · SMARTPHONE · COMPLETION LOG</div>
 <h1>DQ1 ロトの勇者の記録</h1>
-<div class="sub">レベル30・全呪文・全装備と道具・イベントの進み具合を記録します（スマホ・PS4・Switch・3DS版）。<span id="sync">保存先：確認中…</span></div>
+<div class="sub">レベル30・全呪文・全装備と道具・イベントの進み具合を記録します（スマホ版）。<span id="sync">保存先：確認中…</span></div>
 </header>
 <nav><div class="wrap" role="tablist">
 <button role="tab" data-t="prog" aria-selected="true">進捗</button>
@@ -299,7 +299,7 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 
 <section id="farm" hidden>
 <p class="note" style="margin:0 0 6px">「ここでやっておくと後が楽」になる稼ぎと準備を、ストーリー順に並べました。青字は「なぜ今やるのか」です。</p>
-<div class="callout">スマホ版以降は難易度の変更や中断セーブができます。レベル上げは竜王の城周辺の強い敵が効率的です。</div>
+<div class="callout">スマホ版は難易度の変更や中断セーブができます。レベル上げは竜王の城周辺の強い敵が効率的です。</div>
 <div class="opts"><label><input type="checkbox" id="fpHide"> 済んだ項目を隠す</label></div>
 <div id="fpList"></div>
 </section>
@@ -366,12 +366,12 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 <details class="gd" open><summary>はじめに：目標</summary><div class="in">
 <div class="tbl"><table>
 <tr><th>目標</th><th>上限・条件</th></tr>
-<tr><td>レベル</td><td>レベル30（スマホ版以降の上限）</td></tr>
+<tr><td>レベル</td><td>レベル30（スマホ版の上限）</td></tr>
 <tr><td>呪文</td><td>全10種（ホイミ〜ベギラマ）</td></tr>
 <tr><td>アイテム</td><td>持てる上限まで集める：やくそう・かぎは6個、ほかの装備・道具は1個ずつ</td></tr>
 <tr><td>イベント・そのほか</td><td>ローラ姫、にじのしずく、りゅうおう、ゴールド</td></tr>
 </table></div>
-<p class="note">スマホ・PS4・Switch・3DS版を前提にしています。アイテムの一覧と入手場所は攻略サイトの検索結果から確認できた範囲で、版によって違う場合があります。足りないものは「アイテムを追加」で登録でき、行を開くと名前の修正もできます。</p>
+<p class="note">スマホ版を前提にしています。アイテムの一覧と入手場所は攻略サイトの検索結果から確認できた範囲で、版によって違う場合があります。足りないものは「アイテムを追加」で登録でき、行を開くと名前の修正もできます。</p>
 </div></details>
 <details class="gd"><summary>レベルと呪文</summary><div class="in"><ul>
 <li>レベル上限は30です（ガラケー版の一時期は50でしたが、スマホ版以降は30に戻っています）。</li>
@@ -379,7 +379,7 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 <li>能力値の伸び方は主人公の名前で決まるタイプによって変わります。</li>
 </ul></div></details>
 <details class="gd"><summary>アイテムの持てる数</summary><div class="in"><ul>
-<li>持ち物は装備やイベントアイテムを含めて10個まで。やくそうとかぎだけは1枠にまとまり、それぞれ6個まで持てます（スマホ版以降、まほうのカギは「かぎ」という名前です）。</li>
+<li>持ち物は装備やイベントアイテムを含めて10個まで。やくそうとかぎだけは1枠にまとまり、それぞれ6個まで持てます（スマホ版では、まほうのカギは「かぎ」という名前です）。</li>
 <li>ほかの道具は1個ずつ枠を使うので、目標は1個にしています。入りきらない物はラダトーム・メルキドなどの預かり所に預けられます。</li>
 </ul></div></details>
 <details class="gd"><summary>にじのしずくと特別な道具</summary><div class="in"><ul>
@@ -707,7 +707,7 @@ function updBar(n){n=n==null?diffs(C,S).length:n;$("rbar").hidden=!n;$("rbarT").
 window.addEventListener("beforeunload",e=>{if(diffs(C,S).length){e.preventDefault();e.returnValue=""}});
 $("rUndo").addEventListener("click",()=>{S=clone(C);renderAll();updBar(0);toast("変更を取り消しました")});
 function calcP(){const j=jobSum(),s=statSum(),m=magSum(),i=itemSum(),x=xSum();const P=[pct(j.a,j.b),pct(s.a,s.b),pct(m.a,m.b),pct(i.n,i.t),x.p];return {P,t:P.reduce((a,b)=>a+b,0)/5}}
-const xText=e=>`ドラクエ1 カンスト進捗 ${e.t.toFixed(1)}%（プレイ時間 ${fmtPT(e.h,e.m)}）\n${e.c?e.c+"\n":""}${e.n?e.n+"\n":""}#dq1カンスト`;
+const xText=e=>`ドラクエ1（スマホ版）カンスト進捗 ${e.t.toFixed(1)}%（プレイ時間 ${fmtPT(e.h,e.m)}）\n${e.c?e.c+"\n":""}${e.n?e.n+"\n":""}#dq1カンスト`;
 /* Xの文字数：全角は2、半角は1として280まで（全角なら140文字） */
 const XMAX=280;const xLen=t=>[...t].reduce((a,ch)=>{const c=ch.codePointAt(0);return a+((c<=0x10FF)||(c>=0x2000&&c<=0x200D)||(c>=0x2010&&c<=0x201F)||(c>=0x2032&&c<=0x2037)?1:2)},0);
 function addPT(){const ah=Math.max(0,Math.round(+$("rH").value||0)),am=Math.max(0,Math.round(+$("rM").value||0));const p=S.pt||{};const tot=(+p.h||0)*60+(+p.m||0)+ah*60+am;return {h:Math.floor(tot/60),m:tot%60,add:ah*60+am}}
@@ -745,7 +745,7 @@ async function makeImage(ent){try{await document.fonts.ready}catch(e){}
   const FJ='"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif',FN='"Chakra Petch","Zen Kaku Gothic New",monospace',FD='"Cinzel","Times New Roman",serif';
   const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#121a33");bg.addColorStop(1,"#0b1022");x.fillStyle=bg;x.fillRect(0,0,W,H);
   const ACC="#8ec0ff",GOLD="#e6be62",INK="#e8ecf8",MUTE="#9aa3c4",LINE="#2a3354";
-  x.fillStyle=GOLD;x.font=`700 20px ${FD}`;x.fillText("DRAGON QUEST · COMPLETION LOG",56,62);
+  x.fillStyle=GOLD;x.font=`700 20px ${FD}`;x.fillText("DRAGON QUEST · SMARTPHONE · COMPLETION LOG",56,62);
   x.fillStyle=INK;x.font=`700 40px ${FJ}`;x.fillText("DQ1 ロトの勇者の記録",56,112);
   x.fillStyle=MUTE;x.font=`400 22px ${FJ}`;x.fillText(new Date(ent.at).toLocaleDateString("ja-JP",{year:"numeric",month:"long",day:"numeric"})+" 時点",56,148);
   rr(x,"rgba(255,255,255,.05)",40,172,520,200,18);
