@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>討鬼伝 極 モノノフ収集録</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="討鬼伝 極（PS Vita）の全ミタマ極・全武器と全防具の入手と最大鍛錬を記録する収集トラッカー。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700&family=Chakra+Petch:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: モノノフの討伐帳。静かで、残りがひと目でわかる
+   IDEA: 墨と金。ミタマは魂の灯、極に達すると金に光る
+   LAYOUT: 上部タブ（進捗/ミタマ/武器/防具/攻略/データ）。各一覧は絞り込み＋ワンタップ記録 */
+:root{
+--bg:#eef0ec;--panel:#fafbf8;--line:#d3d8cf;--ink:#1c231f;--mute:#5d685f;
+--acc:#2f5d4a;--acc2:#4f8a6f;--gold:#a3701b;--ok:#2f7a4f;--warn:#b0402c;--chip:#e2e7df;
+--fd:"Shippori Mincho","Hiragino Mincho ProN",serif;--fj:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;--fn:"Chakra Petch","Zen Kaku Gothic New",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--bg:#101512;--panel:#18201b;--line:#2b372f;--ink:#e3eae4;--mute:#97a59b;
+--acc:#7cc6a2;--acc2:#b2e3c8;--gold:#e3bb5c;--ok:#7bd89f;--warn:#ff8a6b;--chip:#1f2a23;color-scheme:dark}}
+:root[data-theme="dark"]{
+--bg:#101512;--panel:#18201b;--line:#2b372f;--ink:#e3eae4;--mute:#97a59b;
+--acc:#7cc6a2;--acc2:#b2e3c8;--gold:#e3bb5c;--ok:#7bd89f;--warn:#ff8a6b;--chip:#1f2a23;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--fj);overflow-x:clip}
+.wrap{max-width:1080px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.wrap{padding-block:18px 6px}
+.back{color:var(--mute);text-decoration:none;font-size:13px}
+.eyebrow{font:700 12px var(--fd);letter-spacing:.22em;color:var(--gold);margin-top:6px}
+h1{margin:2px 0 0;font:700 clamp(24px,5.6vw,36px)/1.15 var(--fj);text-wrap:balance}
+h2{margin:0 0 10px;font:700 19px/1.3 var(--fj);text-wrap:balance}
+h3{margin:0 0 6px;font:700 16px/1.35 var(--fj)}
+.sub{color:var(--mute);font-size:13px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;padding-block:8px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:1 0 auto;min-height:42px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--mute);font:700 14px var(--fj);cursor:pointer}
+nav button[aria-selected="true"]{background:var(--chip);color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+main.wrap{padding-block:16px 90px}
+section[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.goal{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
+.ring{position:relative;width:96px;aspect-ratio:1;max-width:100%}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;font:700 22px var(--fn);color:var(--acc)}
+.goal .k{font:700 11px var(--fd);letter-spacing:.18em;color:var(--mute)}
+.goal .t{font-weight:700;font-size:17px}
+.goal .n{font:500 14px var(--fn);color:var(--mute);font-variant-numeric:tabular-nums}
+.total{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:14px}
+.total .big{font:700 clamp(34px,9vw,52px)/1 var(--fn);color:var(--acc)}
+.bar{height:7px;border-radius:4px;background:var(--chip);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:4px;transition:width .4s}
+.bar.g i{background:linear-gradient(90deg,var(--gold),var(--acc2))}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.row b{font:500 14px var(--fn);white-space:nowrap;font-variant-numeric:tabular-nums}
+.stack{display:grid;gap:9px}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.todo li{display:flex;gap:8px;align-items:baseline;font-size:14px}
+.todo li span:first-child{flex:1}
+.pill{display:inline-block;font:700 11px var(--fj);padding:1px 8px;border-radius:999px;background:var(--chip);color:var(--mute);white-space:nowrap}
+.pill.w{color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn);background:transparent}
+.pill.ok{color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok);background:transparent}
+.pill.r{color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:transparent}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.controls input[type=search]{flex:1 1 220px}
+.controls select{flex:1 1 140px}
+input,select,textarea{font:16px var(--fj);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:42px}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{min-height:42px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:700 14px var(--fj);cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:700 13px var(--fn);cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+.count{font-size:13px;color:var(--mute);margin:2px 2px 8px}
+.list{display:grid;gap:6px}
+.it{background:var(--panel);border:1px solid var(--line);border-radius:11px}
+.it.done{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.it .hd{display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:54px}
+.lv{flex:none;width:38px;height:38px;border-radius:8px;display:grid;place-content:center;font:700 13px var(--fn);background:var(--chip);color:var(--mute);text-align:center;line-height:1}
+.lv small{display:block;font-size:9px;letter-spacing:.08em}
+.lv.rare{background:transparent;box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold)}
+.nm{flex:1;cursor:pointer}
+.nm .j{font-weight:700;line-height:1.3}
+.nm .e{font-size:12.5px;color:var(--mute);line-height:1.35}
+.qty{flex:none;display:flex;align-items:center;gap:4px}
+.qty input{width:64px;text-align:right;font:500 16px var(--fn);min-height:38px;padding:4px 6px}
+.qty .of{font:500 13px var(--fn);color:var(--mute);width:38px}
+.qty button{min-width:34px;min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:700 14px var(--fn);cursor:pointer;padding:0 6px}
+.qty button.mx{color:var(--acc)}
+.it.done .qty .of{color:var(--ok);font-weight:700}
+.body{border-top:1px solid var(--line);padding:10px 12px;display:grid;gap:8px;font-size:14px}
+.body label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.body label input{width:110px}
+.body label input.wide{flex:1 1 180px;width:auto}
+.more{display:flex;justify-content:center;margin-top:10px}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ch .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.ch .top .name{font-weight:700;font-size:18px}
+.ch .top .sc{font:700 14px var(--fn);color:var(--mute)}
+.ch.done .top .sc{color:var(--ok)}
+.st{display:grid;grid-template-columns:1fr;gap:5px}
+.sr{display:grid;grid-template-columns:4.6em 1fr 74px 40px;gap:8px;align-items:center}
+.sr .l{font-size:14px;color:var(--mute)}
+.sr .bar{margin:0}
+.sr input{width:74px;text-align:right;font:500 15px var(--fn);min-height:36px;padding:3px 6px}
+.sr button{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--acc);font:700 11px var(--fn);cursor:pointer;padding:0}
+.sr.max .l{color:var(--ok);font-weight:700}
+.sr.max input{color:var(--ok)}
+.opts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:12px;font-size:14px}
+.opts label{display:flex;gap:6px;align-items:center}
+.opts input{min-height:auto;width:18px;height:18px}
+.guide{display:grid;gap:10px;max-width:820px}
+details.gd{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+details.gd>summary{cursor:pointer;padding:13px 16px;font-weight:700;font-size:16px;list-style:none;display:flex;gap:10px;align-items:baseline}
+details.gd>summary::-webkit-details-marker{display:none}
+details.gd>summary::before{content:"▸";color:var(--acc);transition:transform .15s}
+details.gd[open]>summary::before{transform:rotate(90deg)}
+details.gd .in{padding:0 16px 14px;font-size:15px}
+details.gd .in p{margin:0 0 10px}
+details.gd .in ul,details.gd .in ol{margin:0 0 10px;padding-left:1.3em}
+details.gd .in li{margin-bottom:4px}
+.tbl{overflow-x:auto;margin:0 0 10px}
+.tbl table{border-collapse:collapse;font-size:14px;min-width:460px;width:100%}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tbl th{color:var(--mute);font-weight:700;font-size:13px}
+.note{font-size:13px;color:var(--mute)}
+.callout{border-left:3px solid var(--warn);padding:6px 12px;background:var(--chip);border-radius:0 8px 8px 0;font-size:14px;margin:0 0 10px}
+kbd,.mono{font-family:var(--fn)}
+.form{display:grid;gap:10px}
+textarea{width:100%;min-height:120px;font:13px var(--fn)}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:14px}
+.xsec{margin:4px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.xsec h2{margin:0}
+.xsec b{font:700 14px var(--fn);color:var(--mute)}
+.gf .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.gf .top .name{flex:1;font-weight:700;font-size:16px}
+.gf .top input{width:70px;text-align:right;font:500 15px var(--fn);min-height:36px;padding:3px 6px}
+.tg{display:flex;flex-wrap:wrap;gap:5px}
+.tg button{min-height:32px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:700 12.5px var(--fj);cursor:pointer}
+.tg button[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.tg button:disabled{opacity:.4;cursor:default}
+.tg button.big{min-height:40px;padding:0 13px;font-size:14px}
+.gf.done{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:14px}
+.kv input,.kv select{width:100%;max-width:220px;font:500 16px var(--fn)}
+.mini{font:500 12px var(--fn);color:var(--mute)}
+.disc{margin:18px 0 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.disc:first-of-type{margin-top:0}
+.disc h2{margin:0;font-family:var(--fd);letter-spacing:.08em}
+.disc .mini{font-size:13px}
+.td{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer}
+.td .chk{flex:none;width:26px;height:26px;margin-top:2px;border-radius:7px;border:2px solid var(--line);display:grid;place-content:center;color:transparent;font-size:15px;background:transparent}
+.it.done .td .chk{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.it.done .td .j{text-decoration:line-through;text-decoration-color:var(--mute)}
+.td .j{font-weight:700;line-height:1.35}
+.td .e{font-size:13px;color:var(--mute);line-height:1.45;margin-top:2px}
+.td .dl{font-size:12.5px;color:var(--warn);margin-top:3px}
+.it.done .td .dl{color:var(--mute)}
+.td .why{font-size:12.5px;color:var(--acc);margin-top:3px}
+.it.done .td .why{color:var(--mute)}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.fchips button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:700 13px var(--fj);cursor:pointer}
+.fchips button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+details.cl{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+details.cl>summary{cursor:pointer;padding:12px 14px;font-weight:700;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;list-style:none}
+details.cl>summary::-webkit-details-marker{display:none}
+details.cl>summary::before{content:"▸";color:var(--acc);transition:transform .15s}
+details.cl[open]>summary::before{transform:rotate(90deg)}
+details.cl>summary .mini{margin-left:auto}
+.cr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 14px;border-top:1px solid var(--line);font-size:14px}
+.cr .n{font-weight:700}
+.cr .h{grid-column:1/-1;font-size:12.5px;color:var(--mute);line-height:1.45}
+.cr .c{font:500 13px var(--fn);color:var(--mute);white-space:nowrap}
+.cr.ok .c{color:var(--ok);font-weight:700}
+.cr.ok .n{color:var(--mute)}
+.e .src{color:var(--acc)}
+.sec-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.sec-h .mini{margin-left:auto}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:9px 14px;border-top:1px solid var(--line);cursor:pointer}
+.ck .chk{flex:none;width:24px;height:24px;margin-top:1px;border-radius:7px;border:2px solid var(--line);display:grid;place-content:center;color:transparent;font-size:14px}
+.ck.on .chk{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.ck .j{font-weight:700;font-size:14.5px;line-height:1.35}
+.ck.on .j{color:var(--mute);text-decoration:line-through}
+.ck .h{font-size:12.5px;color:var(--mute);line-height:1.45}
+.ck .q{margin-left:auto;font:500 12px var(--fn);color:var(--mute);white-space:nowrap}
+.lvl{display:flex;align-items:center;gap:4px;flex:none}
+.lvl select{min-height:38px;padding:2px 6px;font:500 15px var(--fn);width:78px}
+.lvl button{min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:700 12px var(--fj);cursor:pointer;padding:0 8px}
+.lvl button.gold{color:var(--gold)}
+.it.kiwami{border-color:color-mix(in srgb,var(--gold) 60%,var(--line))}
+.sty{flex:none;width:36px;height:36px;border-radius:8px;display:grid;place-content:center;font:700 16px var(--fd);background:var(--chip);color:var(--acc)}
+.tg2{display:flex;gap:4px;flex:none}
+.tg2 button{min-height:38px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:700 12.5px var(--fj);cursor:pointer}
+.tg2 button[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.tg2 button.mx[aria-pressed="true"]{background:var(--gold);border-color:var(--gold)}
+.empty b{display:block;color:var(--ink);margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.show{opacity:1}
+@media (max-width:520px){.qty .pm{display:none}.goal{grid-template-columns:80px 1fr}.ring{width:80px}}
+</style>
+</head>
+<body>
+<header class="wrap">
+<a class="back" href="../game-guides/">‹ ゲーム攻略</a>
+<div class="eyebrow">TOUKIDEN KIWAMI · PS VITA · 収集録</div>
+<h1>討鬼伝 極 モノノフ収集録</h1>
+<div class="sub">全ミタマの入手と極（Lv12）、全武器・全防具の入手と最大鍛錬を記録します。<span id="sync">保存先：確認中…</span></div>
+</header>
+<nav><div class="wrap" role="tablist">
+<button role="tab" data-t="prog" aria-selected="true">進捗</button>
+<button role="tab" data-t="mitama" aria-selected="false">ミタマ</button>
+<button role="tab" data-t="weapon" aria-selected="false">武器</button>
+<button role="tab" data-t="armor" aria-selected="false">防具</button>
+<button role="tab" data-t="guide" aria-selected="false">攻略ガイド</button>
+<button role="tab" data-t="data" aria-selected="false">データ・一括追加</button>
+</div></nav>
+
+<main class="wrap">
+<section id="prog">
+<div class="card" id="ptCard" style="margin-bottom:14px">
+<h2 style="margin:0 0 8px">プレイ時間</h2>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+<input type="number" inputmode="numeric" min="0" id="ptH" aria-label="プレイ時間（時間）" style="width:110px"><span>時間</span>
+<input type="number" inputmode="numeric" min="0" max="59" id="ptM" aria-label="プレイ時間（分）" style="width:80px"><span>分</span>
+<button class="btn sm" id="ptSave">記録</button>
+</div>
+<p id="ptInfo" style="margin:8px 0 0;font-size:13px;color:var(--mute)"></p>
+</div>
+<div class="card" style="margin-bottom:14px">
+<div class="total"><span class="big" id="totalPct">0%</span><span class="sub">ミタマ・武器・防具の平均達成率</span></div>
+<div class="grid g3" id="goals"></div>
+</div>
+<div class="grid g2">
+<div class="card"><h2>ミタマのスタイル別（極に到達）</h2><div class="stack" id="mtSum"></div></div>
+<div class="card"><h2>武器の種類別（最大鍛錬）</h2><div class="stack" id="wpSum"></div></div>
+<div class="card"><h2>防具の部位別（最大鍛錬）</h2><div class="stack" id="arSum"></div></div>
+<div class="card"><h2>全体の目標数</h2><p class="note" style="margin:0 0 8px">一覧に登録した数ではなく、ゲーム全体の数です。登録がまだ途中でも、ここを基準に達成率を出します。空欄なら登録数を使います。</p><div class="kv" id="totals"></div></div>
+</div>
+</section>
+
+<section id="mitama" hidden>
+<div class="controls">
+<input type="search" id="mq" placeholder="ミタマ名で検索" autocomplete="off">
+<select id="ms"><option value="">すべてのスタイル</option></select>
+<select id="mf"><option value="">すべての状態</option><option value="none">未入手</option><option value="grow">育成中（Lv1〜11）</option><option value="max">極（Lv12）</option><option value="todo">未完了</option></select>
+</div>
+<div class="count" id="mCnt"></div>
+<div class="list" id="mList"></div>
+<div class="more"><button class="btn" id="mMore" hidden>さらに表示</button></div>
+</section>
+
+<section id="weapon" hidden>
+<div class="controls">
+<input type="search" id="wq" placeholder="武器名で検索" autocomplete="off">
+<select id="ws"><option value="">すべての種類</option></select>
+<select id="wf"><option value="">すべての状態</option><option value="none">未入手</option><option value="got">入手済み・未鍛錬</option><option value="max">最大鍛錬済み</option><option value="todo">未完了</option></select>
+</div>
+<div class="count" id="wCnt"></div>
+<div class="list" id="wList"></div>
+<div class="more"><button class="btn" id="wMore" hidden>さらに表示</button></div>
+</section>
+
+<section id="armor" hidden>
+<div class="controls">
+<input type="search" id="aq" placeholder="防具名で検索" autocomplete="off">
+<select id="as"><option value="">すべての部位</option></select>
+<select id="af"><option value="">すべての状態</option><option value="none">未入手</option><option value="got">入手済み・未鍛錬</option><option value="max">最大鍛錬済み</option><option value="todo">未完了</option></select>
+</div>
+<div class="count" id="aCnt"></div>
+<div class="list" id="aList"></div>
+<div class="more"><button class="btn" id="aMore" hidden>さらに表示</button></div>
+</section>
+
+<section id="guide" hidden>
+<div class="guide">
+<details class="gd" open><summary>目標とこのアプリの使い方</summary><div class="in">
+<div class="tbl"><table>
+<tr><th>目標</th><th>達成の条件</th></tr>
+<tr><td>ミタマ</td><td>全ミタマ（300体以上、攻略wikiでは314種類＋α）を入手し、すべてレベル12（レベル極）にする</td></tr>
+<tr><td>武器</td><td>9種類（太刀・双刀・槍・手甲・鎖鎌・弓・金砕棒・薙刀・銃）の全武器を入手し、最大まで鍛錬する</td></tr>
+<tr><td>防具</td><td>頭・胸・腕・足の全防具を入手し、最大まで鍛錬する</td></tr>
+</table></div>
+<p><b>最初に一覧を登録します。</b>「データ・一括追加」タブに、攻略wikiなどの一覧をコピーして貼り付けると、まとめて登録できます。1行に1件、「名前」か「名前,分類」の形です（分類はミタマならスタイル、武器なら種類、防具なら部位）。</p>
+<p>ミタマはレベル（0＝未入手、1〜12）を、武器・防具は「入手」と「最大鍛錬」を押して記録します。</p>
+</div></details>
+<details class="gd"><summary>ミタマを極（レベル12）にする</summary><div class="in">
+<ul>
+<li>ミタマのレベル上限は前作の10から2つ上がって12です。12に達すると「レベル極」になり、そのミタマ固有の特殊スキルを1つ覚えます（常時発動）。</li>
+<li>レベル11以上に上げられるのは十章以降です。それまでは上限の手前で止まります。</li>
+<li>レベル極になると、特殊スキル以外のスキルを自由に付け替えられます（自由枠3＋固定枠1）。それまではスキルを入れ替えられないので、育て方は慎重に。</li>
+<li>レベルは任務で経験値を稼ぐか、樒（しきみ）に話しかけてハクを渡して上げます。</li>
+<li>入手はストーリーで必ず手に入るものと、鬼を倒したときに確率で手に入るものがあります。</li>
+</ul>
+</div></details>
+<details class="gd"><summary>武器・防具を最大まで鍛錬する</summary><div class="in">
+<ul>
+<li>武器・防具を使い込むと「馴染み度」が上がり、最大になると鍛錬で一段階強くできます。</li>
+<li>「魂鋼」を1つ使うと、馴染み度に関係なく鍛錬できます。魂鋼・純魂鋼・神仙魂鋼の3種類があり、種類ごとに鍛錬できるレベルが違います。</li>
+<li>魂鋼は主に無限討伐任務のクリア報酬として秋水から受け取ります。神木に要求された素材と交換してもらえることもあります。</li>
+<li>武器・防具を1つ最大まで鍛錬するとトロフィーがあります。</li>
+<li>祭祀堂では、特定の武器と特定のミタマから「ミタマ武器（合成武器）」を作れます。武器種ごとにランク1〜9があります。</li>
+</ul>
+</div></details>
+<p class="note">情報は攻略サイトの検索結果から集めたもので、細部が違う場合があります。</p>
+</div>
+</section>
+
+<section id="data" hidden>
+<div class="grid g2">
+<div class="card form">
+<h2>一覧を一括追加</h2>
+<p class="note" style="margin:0">攻略wikiの一覧などを貼り付けてください。1行に1件、「名前」か「名前,分類」の形です。区切りはカンマ・タブ・「|」が使えます。すでに登録済みの名前は追加しません。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><select id="impKind" style="flex:1 1 160px"><option value="mitama">ミタマ（分類＝スタイル）</option><option value="weapon">武器（分類＝武器の種類）</option><option value="armor">防具（分類＝部位）</option></select><input id="impCat" placeholder="分類を一括指定（任意）" style="flex:1 1 160px"></div>
+<textarea id="impText" placeholder="例）&#10;沖田総司,攻&#10;安倍晴明,魂&#10;明智光秀,賭"></textarea>
+<div><button class="btn pri" id="impAdd">追加する</button></div>
+</div>
+<div class="card form">
+<h2>1件ずつ追加</h2>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><select id="oneKind" style="flex:1 1 120px"><option value="mitama">ミタマ</option><option value="weapon">武器</option><option value="armor">防具</option></select><input id="oneName" placeholder="名前" style="flex:2 1 160px"><input id="oneCat" placeholder="分類" style="flex:1 1 100px"><button class="btn pri" id="oneAdd">追加</button></div>
+<p class="note" style="margin:0">登録した項目は、各一覧の行を開くと名前・分類の変更や削除ができます。</p>
+</div>
+<div class="card form">
+<h2>バックアップ</h2>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="expBtn">書き出してコピー</button><button class="btn" id="impBtn">下の欄から読み込む</button></div>
+<textarea id="io" placeholder="ここにJSONが入ります" aria-label="バックアップのJSON"></textarea>
+</div>
+<div class="card form">
+<h2>リセット</h2>
+<p class="note" style="margin:0">登録した一覧と記録をすべて消します。元に戻せません。</p>
+<div><button class="btn" id="resetBtn">すべてリセット</button></div>
+<p class="note" style="margin:0">このツールは非公式のファン製ツールです。株式会社コーエーテクモゲームスとは関係ありません。</p>
+</div>
+</div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1800)}
+const pct=(a,b)=>b?a/b*100:0;
+const MAXLV=12;
+const STYLES=["攻","防","迅","癒","魂","空","隠","賭","壊","献"];
+const WTYPES=["太刀","双刀","槍","手甲","鎖鎌","弓","金砕棒","薙刀","銃"];
+const PARTS=["頭","胸","腕","足"];
+const KIND={mitama:{label:"ミタマ",cats:STYLES,key:"mt"},weapon:{label:"武器",cats:WTYPES,key:"wp"},armor:{label:"防具",cats:PARTS,key:"ar"}};
+
+/* ---------- 状態 ---------- */
+const LSK="toukiden-kiwami-v1";
+const blank=()=>({mt:[],wp:[],ar:[],tot:{mt:314,wp:null,ar:null},ts:0});
+let S=blank();
+try{const x=JSON.parse(localStorage.getItem(LSK)||"null");if(x)S=Object.assign(blank(),x)}catch(e){}
+let docRef=null,saveTimer=null;
+function save(){S.ts=Date.now();try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}
+  clearTimeout(saveTimer);if(docRef)saveTimer=setTimeout(()=>{docRef.set({state:JSON.stringify(S)}).then(()=>$("sync").textContent="保存先：アカウント（同期済み）").catch(()=>$("sync").textContent="保存先：この端末（同期に失敗）")},700)}
+const unwrap=s=>{if(!s)return null;if(typeof s.data==="function")return s.data();if(s.data&&typeof s.data==="object")return s.data;return s};
+(async()=>{try{
+  if(!window.claude||!claude.use){$("sync").textContent="保存先：この端末";return}
+  const timer=setTimeout(()=>{if(!docRef)$("sync").textContent="保存先：この端末"},10000);
+  const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+  if(!d||!u){clearTimeout(timer);$("sync").textContent="保存先：この端末";return}
+  const id=await u.id();const ref=d.collection("data/users/"+id).doc("progress");
+  const v=unwrap(await ref.get());clearTimeout(timer);docRef=ref;
+  if(v&&v.state){const r=JSON.parse(v.state);if((r.ts||0)>(S.ts||0)){S=Object.assign(blank(),r);try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}renderAll()}else if((S.ts||0)>(r.ts||0))save()}
+  else if(S.ts)save();
+  $("sync").textContent="保存先：アカウント（同期済み）";
+}catch(e){$("sync").textContent="保存先：この端末"}})();
+
+/* ---------- 集計 ---------- */
+const denom=(k,n)=>Math.max(+S.tot[k]||0,n);
+function sums(){
+  const mt=S.mt,wp=S.wp,ar=S.ar;
+  const mGot=mt.filter(x=>(x.lv||0)>0).length,mMax=mt.filter(x=>(x.lv||0)>=MAXLV).length,mD=denom("mt",mt.length);
+  const wGot=wp.filter(x=>x.got).length,wMax=wp.filter(x=>x.max).length,wD=denom("wp",wp.length);
+  const aGot=ar.filter(x=>x.got).length,aMax=ar.filter(x=>x.max).length,aD=denom("ar",ar.length);
+  return {mGot,mMax,mD,wGot,wMax,wD,aGot,aMax,aD}}
+function bar(label,a,b){return `<div><div class="row"><span>${esc(label)}</span><b>${a.toLocaleString()} / ${b.toLocaleString()}</b></div><div class="bar"><i style="width:${pct(a,b)}%"></i></div></div>`}
+function ring(p){const R=40,C=2*Math.PI*R;return `<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--chip)" stroke-width="9"/>${p>0?`<circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--acc)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}"/>`:""}</svg><b>${Math.floor(p)}%</b></div>`}
+
+function renderProg(){
+  const s=sums();
+  /* 入手と最大強化を半分ずつで達成率にする */
+  const pm=(pct(s.mGot,s.mD)+pct(s.mMax,s.mD))/2,pw=(pct(s.wGot,s.wD)+pct(s.wMax,s.wD))/2,pa=(pct(s.aGot,s.aD)+pct(s.aMax,s.aD))/2;
+  $("totalPct").textContent=((pm+pw+pa)/3).toFixed(1)+"%";
+  const g=(p,k,t,n)=>`<div class="goal">${ring(p)}<div><div class="k">${k}</div><div class="t">${t}</div><div class="n">${n}</div></div></div>`;
+  $("goals").innerHTML=g(pm,"MITAMA","ミタマ",`入手 ${s.mGot} / ${s.mD}<br>極 ${s.mMax} / ${s.mD}`)+g(pw,"WEAPONS","武器",`入手 ${s.wGot} / ${s.wD}<br>最大鍛錬 ${s.wMax} / ${s.wD}`)+g(pa,"ARMOR","防具",`入手 ${s.aGot} / ${s.aD}<br>最大鍛錬 ${s.aMax} / ${s.aD}`);
+  const by=(arr,cats,fn)=>{const all=cats.concat([...new Set(arr.map(x=>x.c||"未分類"))].filter(c=>!cats.includes(c)));return all.map(c=>{const l=arr.filter(x=>(x.c||"未分類")===c);return l.length?bar(c,l.filter(fn).length,l.length):""}).join("")||`<p class="note" style="margin:0">まだ登録がありません。</p>`};
+  $("mtSum").innerHTML=by(S.mt,STYLES,x=>(x.lv||0)>=MAXLV);
+  $("wpSum").innerHTML=by(S.wp,WTYPES,x=>x.max);
+  $("arSum").innerHTML=by(S.ar,PARTS,x=>x.max);
+  $("totals").innerHTML=[["mt","ミタマの総数"],["wp","武器の総数"],["ar","防具の総数"]].map(([k,l])=>`<label for="tot_${k}">${l}</label><div style="display:flex;gap:6px;align-items:center"><input type="number" inputmode="numeric" min="0" id="tot_${k}" data-tot="${k}" value="${S.tot[k]==null?"":S.tot[k]}" placeholder="登録数" style="max-width:110px"><span class="mini">登録 ${S[k].length}</span></div>`).join("");
+}
+$("totals").addEventListener("change",e=>{const t=e.target.closest("[data-tot]");if(!t)return;S.tot[t.dataset.tot]=t.value===""?null:Math.max(0,Math.round(+t.value));save();renderProg()});
+
+/* ---------- 一覧（共通） ---------- */
+const shown={mitama:80,weapon:80,armor:80};const open=new Set();
+const F={mitama:["mq","ms","mf","mCnt","mList","mMore"],weapon:["wq","ws","wf","wCnt","wList","wMore"],armor:["aq","as","af","aCnt","aList","aMore"]};
+function catsOf(kind){const K=KIND[kind];return K.cats.concat([...new Set(S[K.key].map(x=>x.c).filter(Boolean))].filter(c=>!K.cats.includes(c)))}
+function fillSelects(){for(const kind in F){const sel=$(F[kind][1]),cur=sel.value;sel.innerHTML=`<option value="">${kind==="mitama"?"すべてのスタイル":kind==="weapon"?"すべての種類":"すべての部位"}</option>`+catsOf(kind).map(c=>`<option${c===cur?" selected":""}>${esc(c)}</option>`).join("")}}
+function emptyHTML(kind){return `<div class="empty"><b>${KIND[kind].label}がまだ登録されていません</b>「データ・一括追加」タブに、攻略wikiの一覧を貼り付けて登録してください。</div>`}
+function renderList(kind){
+  const [q,c,f,cnt,list,more]=F[kind].map($);const K=KIND[kind];const arr=S[K.key];
+  if(!arr.length){cnt.textContent="";list.innerHTML=emptyHTML(kind);more.hidden=true;return}
+  const qq=q.value.trim(),cc=c.value,ff=f.value;
+  const res=arr.filter(x=>{if(cc&&x.c!==cc)return false;if(qq&&!x.n.includes(qq))return false;
+    if(kind==="mitama"){const lv=x.lv||0;if(ff==="none"&&lv>0)return false;if(ff==="grow"&&(lv===0||lv>=MAXLV))return false;if(ff==="max"&&lv<MAXLV)return false;if(ff==="todo"&&lv>=MAXLV)return false}
+    else{if(ff==="none"&&x.got)return false;if(ff==="got"&&(!x.got||x.max))return false;if(ff==="max"&&!x.max)return false;if(ff==="todo"&&x.max)return false}
+    return true});
+  cnt.textContent=res.length+"件";
+  list.innerHTML=res.length?res.slice(0,shown[kind]).map(x=>rowHTML(kind,x)).join(""):`<div class="empty">条件に合う項目がありません</div>`;
+  more.hidden=res.length<=shown[kind]}
+function rowHTML(kind,x){
+  const op=open.has(x.id);
+  const body=op?`<div class="body"><label>名前 <input class="wide" id="en_${x.id}" data-en="${x.id}" value="${esc(x.n)}"></label><label>${kind==="mitama"?"スタイル":kind==="weapon"?"種類":"部位"} <input id="ec_${x.id}" data-ec="${x.id}" value="${esc(x.c||"")}"></label><label>メモ <input class="wide" id="em_${x.id}" data-em="${x.id}" value="${esc(x.m||"")}" placeholder="入手方法など"></label><div><button class="btn sm" data-del="${x.id}">この項目を削除</button></div></div>`:"";
+  if(kind==="mitama"){const lv=x.lv||0;
+    return `<div class="it${lv>=MAXLV?" done kiwami":""}"><div class="hd"><span class="sty">${esc((x.c||"？").slice(0,1))}</span><div class="nm" data-open="${x.id}" role="button" tabindex="0" aria-expanded="${op}"><div class="j">${esc(x.n)}${lv>=MAXLV?' <span class="pill r">極</span>':""}</div><div class="e">${esc(x.c||"スタイル未設定")}${x.m?"・"+esc(x.m):""}</div></div><div class="lvl"><select id="lv_${x.id}" data-lv="${x.id}" aria-label="レベル">${Array.from({length:MAXLV+1},(_,i)=>`<option value="${i}"${i===lv?" selected":""}>${i===0?"未入手":i===MAXLV?"Lv12極":"Lv"+i}</option>`).join("")}</select><button class="gold" data-mx="${x.id}">極</button></div></div>${body}</div>`}
+  return `<div class="it${x.max?" done":""}"><div class="hd"><div class="nm" data-open="${x.id}" role="button" tabindex="0" aria-expanded="${op}"><div class="j">${esc(x.n)}</div><div class="e">${esc(x.c||"分類未設定")}${x.m?"・"+esc(x.m):""}</div></div><div class="tg2"><button data-got="${x.id}" aria-pressed="${!!x.got}">入手</button><button class="mx" data-max="${x.id}" aria-pressed="${!!x.max}">最大鍛錬</button></div></div>${body}</div>`}
+const findX=id=>S.mt.find(x=>x.id===id)||S.wp.find(x=>x.id===id)||S.ar.find(x=>x.id===id);
+const kindOf=id=>S.mt.some(x=>x.id===id)?"mitama":S.wp.some(x=>x.id===id)?"weapon":"armor";
+for(const kind in F){const [q,c,f,cnt,list,more]=F[kind].map($);
+  q.addEventListener("input",()=>{shown[kind]=80;renderList(kind)});c.addEventListener("change",()=>{shown[kind]=80;renderList(kind)});f.addEventListener("change",()=>{shown[kind]=80;renderList(kind)});
+  more.addEventListener("click",()=>{shown[kind]+=80;renderList(kind)});
+  list.addEventListener("click",e=>{const t=e.target;
+    const o=t.closest("[data-open]");if(o){open.has(o.dataset.open)?open.delete(o.dataset.open):open.add(o.dataset.open);renderList(kind);return}
+    const b=t.closest("button");if(!b)return;const d=b.dataset;
+    if(d.mx){findX(d.mx).lv=MAXLV}
+    else if(d.got){const x=findX(d.got);x.got=!x.got;if(!x.got)x.max=false}
+    else if(d.max){const x=findX(d.max);x.max=!x.max;if(x.max)x.got=true}
+    else if(d.del){const K=KIND[kind].key;S[K]=S[K].filter(x=>x.id!==d.del);toast("削除しました")}
+    else return;save();renderList(kind);renderProg()});
+  list.addEventListener("keydown",e=>{const o=e.target.closest("[data-open]");if(o&&(e.key==="Enter"||e.key===" ")){e.preventDefault();open.has(o.dataset.open)?open.delete(o.dataset.open):open.add(o.dataset.open);renderList(kind)}});
+  list.addEventListener("change",e=>{const t=e.target,d=t.dataset;
+    if(d.lv){findX(d.lv).lv=+t.value}
+    else if(d.en){const v=t.value.trim();if(v)findX(d.en).n=v}
+    else if(d.ec){findX(d.ec).c=t.value.trim();fillSelects()}
+    else if(d.em){findX(d.em).m=t.value.trim()}
+    else return;save();renderList(kind);renderProg()})}
+
+/* ---------- 一括追加 ---------- */
+let seq=0;const newId=p=>p+Date.now().toString(36)+(seq++).toString(36);
+function addItems(kind,lines,fixedCat){const K=KIND[kind];const have=new Set(S[K.key].map(x=>x.n));let n=0;
+  lines.forEach(line=>{const parts=line.split(/[,\t|，、]/).map(x=>x.trim()).filter(Boolean);if(!parts.length)return;const name=parts[0];if(have.has(name))return;
+    const cat=fixedCat||parts[1]||"";const o={id:newId(kind[0]),n:name,c:cat};if(parts.length>2)o.m=parts.slice(2).join(" ");if(kind==="mitama")o.lv=0;else{o.got=false;o.max=false}
+    S[K.key].push(o);have.add(name);n++});
+  return n}
+$("impAdd").addEventListener("click",()=>{const kind=$("impKind").value;const lines=$("impText").value.split(/\r?\n/);const n=addItems(kind,lines,$("impCat").value.trim());
+  if(!n){toast("追加できる新しい項目がありませんでした");return}save();fillSelects();renderAll();$("impText").value="";toast(KIND[kind].label+"を"+n+"件追加しました")});
+$("oneAdd").addEventListener("click",()=>{const kind=$("oneKind").value,name=$("oneName").value.trim();if(!name){toast("名前を入れてください");return}
+  const n=addItems(kind,[name],$("oneCat").value.trim());if(!n){toast("同じ名前がすでに登録されています");return}save();fillSelects();renderAll();$("oneName").value="";toast("追加しました：「"+name+"」")});
+
+/* ---------- データ ---------- */
+$("expBtn").addEventListener("click",async()=>{const t=JSON.stringify(S);$("io").value=t;try{await navigator.clipboard.writeText(t);toast("コピーしました")}catch(e){$("io").select();toast("欄の中のテキストを手動でコピーしてください")}});
+$("impBtn").addEventListener("click",()=>{try{const r=JSON.parse($("io").value);if(!r||typeof r!=="object"||!Array.isArray(r.mt))throw 0;S=Object.assign(blank(),r);save();fillSelects();renderAll();toast("読み込みました")}catch(e){toast("JSONの形式が正しくありません。書き出したテキストをそのまま貼ってください")}});
+let arm=0;$("resetBtn").addEventListener("click",()=>{if(Date.now()-arm>3000){arm=Date.now();$("resetBtn").textContent="もう一度押すとリセット";setTimeout(()=>$("resetBtn").textContent="すべてリセット",3000);return}S=blank();save();fillSelects();renderAll();$("resetBtn").textContent="すべてリセット";toast("リセットしました")});
+
+/* ---------- タブ ---------- */
+const TABS=["prog","mitama","weapon","armor","guide","data"];
+function tab(t){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));TABS.forEach(s=>$(s).hidden=s!==t)}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{tab(b.dataset.t);try{history.replaceState(null,"","#"+b.dataset.t)}catch(e){}}));
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.includes(h))tab(h)});
+/* ---------- プレイ時間 ---------- */
+function renderPT(){const p=S.pt||{};$("ptH").value=p.h==null?"":p.h;$("ptM").value=p.m==null?"":p.m;
+  $("ptInfo").textContent=p.at?`現在 ${p.h||0}時間${String(p.m||0).padStart(2,"0")}分（${new Date(p.at).toLocaleString("ja-JP",{year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})} に記録）`:"ゲーム内のプレイ時間を入力して「記録」を押してください。"}
+$("ptSave").addEventListener("click",()=>{const h=Math.max(0,Math.round(+$("ptH").value||0)),m=Math.min(59,Math.max(0,Math.round(+$("ptM").value||0)));S.pt={h,m,at:Date.now()};save();renderPT();toast("プレイ時間を記録しました")});
+function renderAll(){renderPT();renderProg();renderList("mitama");renderList("weapon");renderList("armor")}
+const h=location.hash.slice(1);if(TABS.includes(h))tab(h);
+fillSelects();renderAll();
+}
+</script>
+</body>
+</html>
