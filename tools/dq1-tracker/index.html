@@ -207,7 +207,7 @@ details.cl>summary .mini{margin-left:auto}
 .pc .pt input#ptM{width:48px}
 .pc .pt .btn{margin-left:4px}
 #ptInfo{margin:4px 0 10px;font-size:12px;color:var(--mute)}
-.gl{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center}
+.gl{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}
 .gl .gt .ring{width:54px;margin:auto}
 .gl .gt .ring b{font-size:13px}
 .gl .gt .t{font-weight:700;font-size:12px;margin-top:3px;white-space:nowrap}
@@ -356,7 +356,7 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 <label for="xGil">所持ゴールド</label><div><input type="number" inputmode="numeric" min="0" id="xGil" placeholder="0"> <span class="mini" id="xGilP"></span></div>
 <label for="xGilT">ゴールドの目標</label><input type="number" inputmode="numeric" min="1" id="xGilT">
 </div>
-<p class="note" style="margin:8px 0 10px">ゴールドの目標は 65535 を初期値にしています（版ごとの上限は未確認なので、変更できます）。</p>
+<p class="note" style="margin:8px 0 10px">ゴールドは記録用です。総合達成率には含めません。目標は 65535 を初期値にしています（変更できます）。</p>
 <div class="tg" id="chList" hidden></div>
 </div>
 </section>
@@ -369,7 +369,7 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 <tr><td>レベル</td><td>レベル30（スマホ版の上限）</td></tr>
 <tr><td>呪文</td><td>全10種（ホイミ〜ベギラマ）</td></tr>
 <tr><td>アイテム</td><td>持てる上限まで集める：やくそう・かぎは6個、ほかの装備・道具は1個ずつ</td></tr>
-<tr><td>イベント・そのほか</td><td>ローラ姫、にじのしずく、りゅうおう、ゴールド</td></tr>
+<tr><td>イベント・そのほか</td><td>ローラ姫、にじのしずく、りゅうおう（ゴールドは記録のみで、達成率には含めません）</td></tr>
 </table></div>
 <p class="note">スマホ版を前提にしています。アイテムの一覧と入手場所は攻略サイトの検索結果から確認できた範囲で、版によって違う場合があります。足りないものは「アイテムを追加」で登録でき、行を開くと名前の修正もできます。</p>
 </div></details>
@@ -539,11 +539,11 @@ function ring(p){const R=40,C=2*Math.PI*R;return `<div class="ring"><svg viewBox
 /* ---------- 進捗 ---------- */
 function renderProg(){
   const j=jobSum(),s=statSum(),m=magSum(),i=itemSum(),x=xSum();
-  const P=[pct(j.a,j.b),pct(s.a,s.b),pct(m.a,m.b),pct(i.n,i.t),x.p];
-  $("totalPct").textContent=(P.reduce((a,b)=>a+b,0)/5).toFixed(1)+"%";
+  const P=[pct(j.a,j.b),pct(s.a,s.b),pct(m.a,m.b),pct(i.n,i.t)];
+  $("totalPct").textContent=(P.reduce((a,b)=>a+b,0)/P.length).toFixed(1)+"%";
   const g=(p,t,n)=>`<div class="gt">${ring(p)}<div class="t">${t}</div><div class="n">${n}</div></div>`;
   const lv=+((S.st.hero||{}).lv)||1;
-  $("goals").innerHTML=g(P[0],"イベント",`${j.a}/${j.b}`)+g(P[1],"レベル",`Lv${lv}/30`)+g(P[2],"呪文",`${m.a}/${m.b}`)+g(P[3],"アイテム",`${i.k}/${i.len}種`)+g(P[4],"ゴールド",`${Math.floor(x.p)}%`);
+  $("goals").innerHTML=g(P[0],"イベント",`${j.a}/${j.b}`)+g(P[1],"レベル",`Lv${lv}/30`)+g(P[2],"呪文",`${m.a}/${m.b}`)+g(P[3],"アイテム",`${i.k}/${i.len}種`);
   $("jobSum").innerHTML=CHARS.map(([k,n])=>bar(n,j.per[k],JOBS.length)).join("");
   $("magSum").innerHTML=MAGIC.map(([k])=>bar(m.g[k][0],m.g[k][1],m.g[k][2])).join("");
   $("xSum").innerHTML=x.parts.map(([l,a,b])=>bar(l,a,b)).join("");
@@ -707,7 +707,7 @@ function diffs(A,B){const o=[];const ja=(A.jobs||{}).hero||{},jb=(B.jobs||{}).he
 function updBar(n){n=n==null?diffs(C,S).length:n;$("rbar").hidden=!n;$("rbarT").textContent=`未反映の変更 ${n}件`}
 window.addEventListener("beforeunload",e=>{if(diffs(C,S).length){e.preventDefault();e.returnValue=""}});
 $("rUndo").addEventListener("click",()=>{S=clone(C);renderAll();updBar(0);toast("変更を取り消しました")});
-function calcP(){const j=jobSum(),s=statSum(),m=magSum(),i=itemSum(),x=xSum();const P=[pct(j.a,j.b),pct(s.a,s.b),pct(m.a,m.b),pct(i.n,i.t),x.p];return {P,t:P.reduce((a,b)=>a+b,0)/5}}
+function calcP(){const j=jobSum(),s=statSum(),m=magSum(),i=itemSum(),x=xSum();const P=[pct(j.a,j.b),pct(s.a,s.b),pct(m.a,m.b),pct(i.n,i.t)];return {P,t:P.reduce((a,b)=>a+b,0)/P.length}}
 const xText=e=>`ドラクエ1（スマホ版）カンスト進捗 ${e.t.toFixed(1)}%（プレイ時間 ${fmtPT(e.h,e.m)}）\n${e.c?e.c+"\n":""}${e.n?e.n+"\n":""}#dq1カンスト`;
 /* Xの文字数：全角は2、半角は1として280まで（全角なら140文字） */
 const XMAX=280;const xLen=t=>[...t].reduce((a,ch)=>{const c=ch.codePointAt(0);return a+((c<=0x10FF)||(c>=0x2000&&c<=0x200D)||(c>=0x2010&&c<=0x201F)||(c>=0x2032&&c<=0x2037)?1:2)},0);
@@ -762,8 +762,8 @@ async function makeImage(ent){try{await document.fonts.ready}catch(e){}
     x.strokeStyle=ACC;x.lineWidth=4;x.lineJoin="round";x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();
     x.fillStyle=ACC;pts.forEach(q=>{x.beginPath();x.arc(q[0],q[1],6,0,Math.PI*2);x.fill()})}
   // rings
-  const names=["イベント","レベル","呪文","アイテム","ゴールド"];
-  names.forEach((n,i)=>{const cx=148+i*226,cy=468,R=58,v=ent.p[i]||0;
+  const names=["イベント","レベル","呪文","アイテム"];
+  names.forEach((n,i)=>{const cx=180+i*280,cy=468,R=58,v=ent.p[i]||0;
     x.lineWidth=14;x.strokeStyle=LINE;x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.stroke();
     if(v>0){x.strokeStyle=ACC;x.lineCap="round";x.beginPath();x.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(v,100)/100);x.stroke();x.lineCap="butt"}
     x.fillStyle=INK;x.textAlign="center";x.font=`700 30px ${FN}`;x.fillText(Math.floor(v)+"%",cx,cy+11);
