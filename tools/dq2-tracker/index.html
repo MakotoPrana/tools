@@ -265,7 +265,9 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 .mt-sum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:10px 0 0}
 .mt-sum b{font:700 15px var(--fn);color:var(--ink)}
 .mt-add{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 8px}
-.mt-add .btn.pri{min-height:52px;padding:0 22px;font-size:17px;flex:1 1 200px}
+.mt-add .btn.pri{min-height:52px;padding:0 22px;font-size:17px;flex:1 1 120px}
+.mt-n{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.mt-n input{width:72px;min-height:52px;text-align:right;font:500 18px var(--fn);padding:4px 8px}
 .mrow{display:grid;grid-template-columns:3.4em 1fr;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}
 .mrow:first-child{border-top:0}
 .mrow .no{font:700 16px var(--fn);color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
@@ -318,7 +320,7 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 </section>
 
 <section id="micro" hidden>
-<p class="note" style="margin:0 0 8px">戦闘を1回するごとに、現実の小さなタスクを1つこなします。戦闘をしたら「戦闘した！」を押すと下に1行増えます。こなしたタスクをその行のリストから選ぶと完了です。この記録は総合達成率には含めず、押した時点ですぐ保存されます。</p>
+<p class="note" style="margin:0 0 8px">戦闘を1回するごとに、現実の小さなタスクを1つこなします。戦闘の数だけ先に行を追加しておきます（「追加」で一度に何行でも増やせます）。こなしたタスクをその行のリストから選ぶと完了です。この記録は総合達成率には含めず、押した時点ですぐ保存されます。</p>
 <div class="card">
 <h2>目標（3つまで）</h2>
 <div class="mt-goals">
@@ -328,7 +330,8 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 </div>
 <div class="mt-sum" id="mtSum"></div>
 </div>
-<div class="mt-add"><button class="btn pri" id="mtAdd">戦闘した！（＋1行）</button><button class="btn sm" id="mtUndo">最後の行を消す</button></div>
+<div class="mt-add"><label class="mt-n" for="mtN"><input type="number" inputmode="numeric" min="1" max="100" id="mtN" value="5" aria-label="追加する行数"> 行</label><button class="btn pri" id="mtAdd">追加</button><button class="btn sm" id="mtUndo">最後の行を消す</button></div>
+<div class="opts"><label><input type="checkbox" id="mtShow"> 完了したタスクも表示する</label><span class="mini" id="mtHid"></span></div>
 <div class="card" id="mtList"></div>
 </section>
 
@@ -736,22 +739,27 @@ let arm=0;$("resetBtn").addEventListener("click",()=>{if(Date.now()-arm>3000){ar
 const MT=()=>{const m=S.mt||(S.mt={goals:["","",""],rows:[]});if(!Array.isArray(m.goals))m.goals=["","",""];if(!Array.isArray(m.tg))m.tg=[null,null,null];if(!Array.isArray(m.rows))m.rows=[];return m};
 function saveMicro(){C.mt=clone(MT());C.ts=S.ts=Date.now();try{localStorage.setItem(LSK,JSON.stringify(C))}catch(e){}
   clearTimeout(saveTimer);if(docRef){const snap=JSON.stringify(C);saveTimer=setTimeout(()=>{docRef.set({state:snap}).then(()=>$("sync").textContent="保存先：アカウント（同期済み）").catch(()=>$("sync").textContent="保存先：この端末（同期に失敗）")},700)}}
-let mtNew=null;
+let mtNew=new Set();
+/* 描画の前後で「追加」ボタンの画面上の位置が変わらないようにスクロールを補正する */
+function keepPos(fn){const b=$("mtAdd");const vis=!$("micro").hidden;const y0=vis?b.getBoundingClientRect().top:0;fn();if(vis){const d=b.getBoundingClientRect().top-y0;if(d)window.scrollBy(0,d)}}
 function renderMicro(){const m=MT();const g=m.goals.map(x=>(x||"").trim());
   g.forEach((v,i)=>{const el=$("mtG"+i);if(document.activeElement!==el)el.value=m.goals[i]||"";const t=$("mtT"+i);if(document.activeElement!==t)t.value=m.tg[i]==null?"":m.tg[i];
     const a=v?m.rows.filter(r=>r.sel===v).length:0,T=+m.tg[i]||0;$("mtA"+i).textContent=T?`${a} / ${T}`:a;$("mtB"+i).style.width=(T?Math.min(100,a/T*100):0)+"%";$("mtA"+i).closest(".mtg").classList.toggle("ok",T>0&&a>=T)});
   const opts=g.filter(Boolean);const done=m.rows.filter(r=>r.sel).length;
-  $("mtSum").innerHTML=`<span>戦闘 <b>${m.rows.length}</b> 回</span><span>完了 <b>${done}</b></span><span>未完了 <b>${m.rows.length-done}</b></span>`;
+  $("mtSum").innerHTML=`<span>行数 <b>${m.rows.length}</b></span><span>完了 <b>${done}</b></span><span>未完了 <b>${m.rows.length-done}</b></span>`;
   $("mtUndo").disabled=!m.rows.length;
-  $("mtList").innerHTML=m.rows.length?m.rows.map((r,i)=>{const list=opts.slice();if(r.sel&&!list.includes(r.sel))list.push(r.sel);
-    return `<div class="mrow${r.sel?" done":""}${r.no===mtNew?" new":""}"><span class="no">${r.no}</span><select data-mt="${i}" aria-label="${r.no}行目のタスク"><option value="">${opts.length?"こなしたタスクを選ぶ":"先に目標を入力してください"}</option>${list.map(o=>`<option${o===r.sel?" selected":""}>${esc(o)}</option>`).join("")}</select></div>`}).join(""):`<div class="empty">まだ行がありません。戦闘をしたら「戦闘した！」を押してください。</div>`;
-  mtNew=null}
+  const show=!!m.show;$("mtShow").checked=show;const hid=show?0:done;$("mtHid").textContent=hid?`（完了 ${hid}件を非表示中）`:"";
+  const vis=m.rows.map((r,i)=>[r,i]).filter(([r])=>show||!r.sel);
+  $("mtList").innerHTML=vis.length?vis.map(([r,i])=>{const list=opts.slice();if(r.sel&&!list.includes(r.sel))list.push(r.sel);
+    return `<div class="mrow${r.sel?" done":""}${mtNew.has(r.no)?" new":""}"><span class="no">${r.no}</span><select data-mt="${i}" aria-label="${r.no}行目のタスク"><option value="">${opts.length?"こなしたタスクを選ぶ":"先に目標を入力してください"}</option>${list.map(o=>`<option${o===r.sel?" selected":""}>${esc(o)}</option>`).join("")}</select></div>`}).join(""):`<div class="empty">${m.rows.length?"未完了の行はありません。「追加」で行を増やしてください。":"まだ行がありません。「追加」で行を増やしてください。"}</div>`;
+  mtNew=new Set()}
 [0,1,2].forEach(i=>$("mtT"+i).addEventListener("change",e=>{const v=e.target.value;MT().tg[i]=v===""?null:clamp(v,99999);saveMicro();renderMicro()}));
 [0,1,2].forEach(i=>$("mtG"+i).addEventListener("change",e=>{MT().goals[i]=e.target.value.trim().slice(0,30);saveMicro();renderMicro()}));
-$("mtAdd").addEventListener("click",()=>{const m=MT();const no=(m.rows.length?Math.max(...m.rows.map(r=>r.no||0)):0)+1;m.rows.push({no,sel:"",at:Date.now()});mtNew=no;saveMicro();renderMicro();
-  const sel=$("mtList").querySelector(`[data-mt="${m.rows.length-1}"]`);if(sel)sel.scrollIntoView({block:"nearest",behavior:"smooth"});toast(`${no}行目を追加しました`)});
-$("mtUndo").addEventListener("click",()=>{const m=MT();if(!m.rows.length)return;const r=m.rows[m.rows.length-1];if(r.sel&&!confirm(`${r.no}行目は完了しています。消しますか？`))return;m.rows.pop();saveMicro();renderMicro();toast("最後の行を消しました")});
-$("mtList").addEventListener("change",e=>{const t=e.target.closest("[data-mt]");if(!t)return;const r=MT().rows[+t.dataset.mt];if(!r)return;r.sel=t.value;if(r.sel)r.done=Date.now();else delete r.done;saveMicro();renderMicro();if(r.sel)toast(`${r.no}行目：完了`)});
+$("mtAdd").addEventListener("click",()=>{const m=MT();const n=Math.max(1,Math.min(100,Math.round(+$("mtN").value||5)));$("mtN").value=n;let no=m.rows.length?Math.max(...m.rows.map(r=>r.no||0)):0;const at=Date.now(),first=no+1;
+  for(let k=0;k<n;k++){no++;m.rows.push({no,sel:"",at});mtNew.add(no)}saveMicro();keepPos(renderMicro);toast(n>1?`${first}〜${no}行目を追加しました`:`${no}行目を追加しました`)});
+$("mtShow").addEventListener("change",e=>{MT().show=e.target.checked;saveMicro();keepPos(renderMicro)});
+$("mtUndo").addEventListener("click",()=>{const m=MT();if(!m.rows.length)return;const r=m.rows[m.rows.length-1];if(r.sel&&!confirm(`${r.no}行目は完了しています。消しますか？`))return;m.rows.pop();saveMicro();keepPos(renderMicro);toast("最後の行を消しました")});
+$("mtList").addEventListener("change",e=>{const t=e.target.closest("[data-mt]");if(!t)return;const r=MT().rows[+t.dataset.mt];if(!r)return;r.sel=t.value;if(r.sel)r.done=Date.now();else delete r.done;saveMicro();keepPos(renderMicro);if(r.sel)toast(`${r.no}行目：完了`)});
 
 /* ---------- タブ ---------- */
 const TABS=["prog","micro","todo","farm","story","jobs","stats","magic","items","extra","guide","data"];
