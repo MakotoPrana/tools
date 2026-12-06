@@ -251,6 +251,24 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 .xcnt.over{color:var(--warn);font-weight:700}
 .xbtn{display:inline-flex;align-items:center;text-decoration:none;background:#000;color:#fff;border-color:#000}
 .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.mt-goals{display:grid;gap:8px}
+.mt-goals label{display:grid;grid-template-columns:4.2em 1fr;gap:8px;align-items:center;font-size:13px;font-weight:700}
+.mt-goals input{width:100%}
+.mt-sum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:10px 0 0}
+.mt-sum b{font:700 15px var(--fn);color:var(--ink)}
+.mt-add{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 8px}
+.mt-add .btn.pri{min-height:52px;padding:0 22px;font-size:17px;flex:1 1 200px}
+.mrow{display:grid;grid-template-columns:3.4em 1fr;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}
+.mrow .no{font:700 16px var(--fn);color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.mrow select{width:100%;min-height:42px}
+.mrow.done .no{color:var(--ok)}
+.mrow.done select{border-color:var(--ok);color:var(--ok);font-weight:700}
+.mrow.new{animation:mtnew .8s ease-out}
+@keyframes mtnew{from{background:color-mix(in srgb,var(--acc) 18%,transparent)}to{background:transparent}}
+@media (prefers-reduced-motion:reduce){.mrow.new{animation:none}}
+#mtList{padding:0}
+#mtList .empty{padding:14px}
 </style>
 </head>
 <body>
@@ -262,6 +280,7 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 </header>
 <nav><div class="wrap" role="tablist">
 <button role="tab" data-t="prog" aria-selected="true">進捗</button>
+<button role="tab" data-t="micro" aria-selected="false">マイクロタスク</button>
 <button role="tab" data-t="todo" aria-selected="false">時限TODO</button>
 <button role="tab" data-t="farm" aria-selected="false">稼ぎどころ</button>
 <button role="tab" data-t="story" aria-selected="false">ストーリー別</button>
@@ -288,6 +307,21 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 <div class="card"><h2>次の取り逃し注意</h2><ul class="todo" id="todoNext"></ul></div>
 <div class="card"><h2>アイテム（目標到達の種類）</h2><div class="cats" id="itemCat"></div></div>
 <div hidden><div id="jobSum"></div><div id="magSum"></div><div id="xSum"></div></div>
+</section>
+
+<section id="micro" hidden>
+<p class="note" style="margin:0 0 8px">戦闘を1回するごとに、現実の小さなタスクを1つこなします。戦闘をしたら「戦闘した！」を押すと下に1行増えます。こなしたタスクをその行のリストから選ぶと完了です。この記録は総合達成率には含めず、押した時点ですぐ保存されます。</p>
+<div class="card">
+<h2>目標（3つまで）</h2>
+<div class="mt-goals">
+<label for="mtG0">目標1<input id="mtG0" maxlength="30" placeholder="例：腕立て10回"></label>
+<label for="mtG1">目標2<input id="mtG1" maxlength="30" placeholder="例：英単語を1つ覚える"></label>
+<label for="mtG2">目標3<input id="mtG2" maxlength="30" placeholder="例：机の上を1か所片付ける"></label>
+</div>
+<div class="mt-sum" id="mtSum"></div>
+</div>
+<div class="mt-add"><button class="btn pri" id="mtAdd">戦闘した！（＋1行）</button><button class="btn sm" id="mtUndo">最後の行を消す</button></div>
+<div class="card" id="mtList"></div>
 </section>
 
 <section id="todo" hidden>
@@ -484,7 +518,7 @@ const MSRC={s0:"Lv1で覚える",s1:"Lv3で覚える",s2:"Lv6で覚える",s3:"L
 const MDEF={s:"レベルアップで覚える",m:"レベルアップで覚える"};
 /* ---------- 状態 ---------- */
 const LSK="dq2-tracker-v1";
-const blank=()=>({log:[],jobs:{},st:{},mg:{},items:{},tgt:{},ren:{},custom:[],hid:{},td:{},tp:{},x:{},opt:{},ts:0});
+const blank=()=>({log:[],jobs:{},st:{},mg:{},items:{},tgt:{},ren:{},custom:[],hid:{},td:{},tp:{},x:{},opt:{},mt:{goals:["","",""],rows:[]},ts:0});
 let S=blank();
 try{const x=JSON.parse(localStorage.getItem(LSK)||"null");if(x)S=Object.assign(blank(),x)}catch(e){}
 /* 旧版（道具27種・番号のID）の記録を引き継ぐ */
@@ -682,8 +716,28 @@ $("expBtn").addEventListener("click",async()=>{const t=JSON.stringify(S);$("io")
 $("impBtn").addEventListener("click",()=>{try{const r=JSON.parse($("io").value);if(!r||typeof r!=="object"||!r.jobs||!r.items)throw 0;S=Object.assign(blank(),r);migrate();save();renderAll();toast("読み込みました")}catch(e){toast("JSONの形式が正しくありません。書き出したテキストをそのまま貼ってください")}});
 let arm=0;$("resetBtn").addEventListener("click",()=>{if(Date.now()-arm>3000){arm=Date.now();$("resetBtn").textContent="もう一度押すとリセット";setTimeout(()=>$("resetBtn").textContent="記録をすべてリセット",3000);return}S=blank();save();renderAll();$("resetBtn").textContent="記録をすべてリセット";toast("リセットしました")});
 
+/* ---------- マイクロタスク ---------- */
+/* 反映ボタンを待たずにすぐ保存する（確定済みの記録 C に書き込み、未反映の変更は残す） */
+const MT=()=>{const m=S.mt||(S.mt={goals:["","",""],rows:[]});if(!Array.isArray(m.goals))m.goals=["","",""];if(!Array.isArray(m.rows))m.rows=[];return m};
+function saveMicro(){C.mt=clone(MT());C.ts=S.ts=Date.now();try{localStorage.setItem(LSK,JSON.stringify(C))}catch(e){}
+  clearTimeout(saveTimer);if(docRef){const snap=JSON.stringify(C);saveTimer=setTimeout(()=>{docRef.set({state:snap}).then(()=>$("sync").textContent="保存先：アカウント（同期済み）").catch(()=>$("sync").textContent="保存先：この端末（同期に失敗）")},700)}}
+let mtNew=null;
+function renderMicro(){const m=MT();const g=m.goals.map(x=>(x||"").trim());
+  g.forEach((v,i)=>{const el=$("mtG"+i);if(document.activeElement!==el)el.value=m.goals[i]||""});
+  const opts=g.filter(Boolean);const done=m.rows.filter(r=>r.sel).length;
+  $("mtSum").innerHTML=`<span>戦闘 <b>${m.rows.length}</b> 回</span><span>完了 <b>${done}</b></span><span>未完了 <b>${m.rows.length-done}</b></span>`+opts.map(o=>`<span>${esc(o)} <b>${m.rows.filter(r=>r.sel===o).length}</b></span>`).join("");
+  $("mtUndo").disabled=!m.rows.length;
+  $("mtList").innerHTML=m.rows.length?m.rows.map((r,i)=>{const list=opts.slice();if(r.sel&&!list.includes(r.sel))list.push(r.sel);
+    return `<div class="mrow${r.sel?" done":""}${r.no===mtNew?" new":""}"><span class="no">${r.no}</span><select data-mt="${i}" aria-label="${r.no}行目のタスク"><option value="">${opts.length?"こなしたタスクを選ぶ":"先に目標を入力してください"}</option>${list.map(o=>`<option${o===r.sel?" selected":""}>${esc(o)}</option>`).join("")}</select></div>`}).join(""):`<div class="empty">まだ行がありません。戦闘をしたら「戦闘した！」を押してください。</div>`;
+  mtNew=null}
+[0,1,2].forEach(i=>$("mtG"+i).addEventListener("change",e=>{MT().goals[i]=e.target.value.trim().slice(0,30);saveMicro();renderMicro()}));
+$("mtAdd").addEventListener("click",()=>{const m=MT();const no=(m.rows.length?Math.max(...m.rows.map(r=>r.no||0)):0)+1;m.rows.push({no,sel:"",at:Date.now()});mtNew=no;saveMicro();renderMicro();
+  const sel=$("mtList").querySelector(`[data-mt="${m.rows.length-1}"]`);if(sel)sel.scrollIntoView({block:"nearest",behavior:"smooth"});toast(`${no}行目を追加しました`)});
+$("mtUndo").addEventListener("click",()=>{const m=MT();if(!m.rows.length)return;const r=m.rows[m.rows.length-1];if(r.sel&&!confirm(`${r.no}行目は完了しています。消しますか？`))return;m.rows.pop();saveMicro();renderMicro();toast("最後の行を消しました")});
+$("mtList").addEventListener("change",e=>{const t=e.target.closest("[data-mt]");if(!t)return;const r=MT().rows[+t.dataset.mt];if(!r)return;r.sel=t.value;if(r.sel)r.done=Date.now();else delete r.done;saveMicro();renderMicro();if(r.sel)toast(`${r.no}行目：完了`)});
+
 /* ---------- タブ ---------- */
-const TABS=["prog","todo","farm","story","jobs","stats","magic","items","extra","guide","data"];
+const TABS=["prog","micro","todo","farm","story","jobs","stats","magic","items","extra","guide","data"];
 function tab(t){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));TABS.forEach(s=>$(s).hidden=s!==t);if(t==="prog")renderProg()}
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{tab(b.dataset.t);try{history.replaceState(null,"","#"+b.dataset.t)}catch(e){}}));
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.includes(h))tab(h)});
@@ -790,7 +844,7 @@ function renderGraph(){const L=(S.log||[]);$("histN").textContent=L.length?L.len
   if(pts.length>1)g+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="2"/>`;
   g+=pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--acc)"><title>${fmtD(L[i].at)}・${fmtPT(L[i].h,L[i].m)}・${L[i].t.toFixed(1)}%</title></circle>`).join("");
   $("graph").innerHTML=g+"</svg>"}
-function renderAll(){renderPT();renderGraph();renderProg();renderTodo();renderFarm();renderStory();renderJobs();renderStats();renderMagic();renderItems();renderExtra()}
+function renderAll(){renderMicro();renderPT();renderGraph();renderProg();renderTodo();renderFarm();renderStory();renderJobs();renderStats();renderMagic();renderItems();renderExtra()}
 const h=location.hash.slice(1);if(TABS.includes(h))tab(h);
 renderAll();updBar();
 }
