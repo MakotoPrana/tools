@@ -45,6 +45,7 @@
           <button type="button" class="btn" id="btn-quick" data-mode="quick">10問チャレンジ<small>ランダムに10州</small></button>
         </div>
         <label class="opt" id="opt-row"><input type="checkbox" id="opt-italian" /> 問題をイタリア語で出す</label>
+        <label class="opt" id="opt-ov-row" hidden><input type="checkbox" id="opt-overview" checked /> 答えたら名所の概要を出す</label>
         <p class="best" id="best"></p>
       </div>
 
@@ -57,6 +58,7 @@
         <p class="q-name" id="q-name"></p>
         <p class="q-sub" id="q-sub"></p>
         <p class="q-feedback" id="q-feedback" aria-live="polite"></p>
+        <button type="button" class="btn primary next-btn" id="next-btn" hidden>次へ</button>
       </div>
 
       <div class="result" id="result" hidden>
@@ -70,6 +72,20 @@
           <button type="button" class="btn" id="miss-btn">まちがいだけ</button>
           <button type="button" class="btn" id="title-btn">モード選択へ</button>
         </div>
+      </div>
+
+      <!-- 名所の概要 (Wikipedia からその場で調べる) -->
+      <div class="overview" id="overview" hidden aria-live="polite">
+        <div class="ov-near" id="ov-near" hidden></div>
+        <div class="ov-main">
+          <img class="ov-img" id="ov-img" alt="" hidden />
+          <div class="ov-body">
+            <p class="ov-title"><span id="ov-title"></span> <small id="ov-where"></small></p>
+            <p class="ov-text" id="ov-text"></p>
+            <p class="ov-src"><a id="ov-link" target="_blank" rel="noopener">Wikipedia で続きを読む</a> <span id="ov-lic">(CC BY-SA)</span></p>
+          </div>
+        </div>
+        <button type="button" class="ov-close" id="ov-close" aria-label="概要を閉じる">×</button>
       </div>
     </section>
 

@@ -21,6 +21,7 @@
   const KIND_KEY = 'italy-quiz-kind';
   const SCOPE_KEY = 'italy-quiz-scope';
   const COM_SCOPE_KEY = 'italy-quiz-comune-scope';
+  const OV_KEY = 'italy-quiz-overview';
 
   const $ = (id) => document.getElementById(id);
   const svg = $('map');
@@ -156,10 +157,27 @@
     fitMarker(c);
   }
   function clearMarker() { gMarks.replaceChildren(); }
+  // タイトル画面の名所クイズでは、名所をぜんぶ印で出す。さわると概要を出す
+  function refreshBrowse() {
+    for (const c of gMarks.querySelectorAll('.browse')) c.remove();
+    if (screen !== 'title' || kind !== 'sight') return;
+    for (const s of SIGHTS) {
+      const c = document.createElementNS(SVG_NS, 'circle');
+      c.setAttribute('class', 'marker browse');
+      c.setAttribute('cx', s.x);
+      c.setAttribute('cy', s.y);
+      c.dataset.sight = s.id;
+      const t = document.createElementNS(SVG_NS, 'title');
+      t.textContent = s.ja;
+      c.append(t);
+      gMarks.append(c);
+      fitMarker(c);
+    }
+  }
   function fitMarker(c) {
     const rect = svg.getBoundingClientRect();
     const k = rect.width ? Math.max(view.w / rect.width, view.h / rect.height) : 1;
-    c.setAttribute('r', 7 * k);
+    c.setAttribute('r', (c.classList.contains('browse') ? 6 : 7) * k);
   }
 
   // ラベルは画面上でいつも同じ大きさ (LABEL_PX) に見えるよう、ズームに合わせて文字の大きさを変える
@@ -297,6 +315,16 @@
       const g = gesture;
       gesture = null;
       if (e.type === 'pointerup' && g && !g.moved) {
+        const mark = g.downTarget.closest && g.downTarget.closest('.marker.browse');
+        if (mark) {
+          // 近くに印がいくつも重なっていたら、どれを見るか選べるようにする
+          const near = SIGHTS.map((s) => {
+            const c = gMarks.querySelector(`[data-sight="${s.id}"]`).getBoundingClientRect();
+            return { s, d: Math.hypot(c.x + c.width / 2 - e.clientX, c.y + c.height / 2 - e.clientY) };
+          }).filter((n) => n.d <= 16).sort((a, b) => a.d - b.d).map((n) => n.s);
+          showOverview(near[0] || sightById.get(mark.dataset.sight), near);
+          return;
+        }
         const area = g.downTarget.closest && g.downTarget.closest('.region');
         if (area && inScope(area.dataset.id)) onTap(area.dataset.id);
       }
@@ -344,7 +372,9 @@
     $('btn-quick').hidden = n <= QUICK_COUNT;
     $('btn-quick').firstChild.textContent = `${QUICK_COUNT}問チャレンジ`;
     $('btn-quick').querySelector('small').textContent = `ランダムに${QUICK_COUNT}${counter()}`;
+    $('opt-ov-row').hidden = kind !== 'sight';
     showBest();
+    refreshBrowse();
   }
 
   function showBest() {
@@ -355,7 +385,8 @@
         const b = best[bestKey(m)];
         return `${m === 'all' ? '全問' : `${QUICK_COUNT}問`} ${b.correct}/${b.total}・${fmtTime(b.sec)}`;
       });
-    $('best').textContent = parts.length ? `ベスト: ${parts.join(' / ')}` : `地図の${mapNoun()}にさわると名前が出ます`;
+    const hint = kind === 'sight' ? '地図の青い印にさわると名所の概要が出ます' : `地図の${mapNoun()}にさわると名前が出ます`;
+    $('best').textContent = parts.length ? `ベスト: ${parts.join(' / ')}` : hint;
   }
 
   // 出題範囲の選択肢: 県は イタリア全土 + 州、コムーネは州ごとにまとめた県
@@ -495,7 +526,12 @@
   })();
   const fmtTime = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
 
+  let screen = 'title';
   function setScreen(name) {
+    screen = name;
+    hideOverview();
+    $('next-btn').hidden = true;
+    refreshBrowse();
     $('title-box').hidden = name !== 'title';
     $('question').hidden = name !== 'play';
     $('result').hidden = name !== 'result';
@@ -525,7 +561,8 @@
     if (!quiz) return;
     $('q-count').textContent = `${Math.min(quiz.index + 1, quiz.order.length)} / ${quiz.order.length}`;
     $('q-score').textContent = `正解 ${quiz.correct}`;
-    $('q-time').textContent = fmtTime((performance.now() - quiz.startAt) / 1000);
+    // 概要を読んでいるあいだは時間を止める
+    $('q-time').textContent = fmtTime(((quiz.pausedAt || performance.now()) - quiz.startAt) / 1000);
   }
 
   function ask() {
@@ -535,6 +572,7 @@
       const s = sightById.get(quiz.order[quiz.index]);
       $('q-name').textContent = italian ? s.it : s.ja;
       $('q-sub').textContent = italian ? '' : s.it;
+      if ($('opt-overview').checked) lookupSight(s).catch(() => {}); // 答えるまでに調べておく
       fb.textContent = 'どの州にある？';
       fb.className = 'q-feedback';
       quiz.locked = false;
@@ -639,14 +677,116 @@
       fb.className = 'q-feedback bad';
       delay = NEXT_DELAY_NG + 300;
     }
-    setTimeout(() => {
+    const done = () => {
       if (quiz !== q) return;
       p.setAttribute('class', baseClass(id));
       tp.setAttribute('class', baseClass(target));
       clearLabels();
       clearMarker();
+      hideOverview();
+      $('next-btn').hidden = true;
       next();
-    }, delay);
+    };
+    if ($('opt-overview').checked) {
+      // 概要を出して「次へ」を待つ。待っているあいだは時間を止める
+      quiz.pausedAt = performance.now();
+      showOverview(s);
+      $('next-btn').hidden = false;
+      nextAction = () => {
+        if (quiz !== q) return;
+        quiz.startAt += performance.now() - quiz.pausedAt;
+        quiz.pausedAt = 0;
+        done();
+      };
+    } else {
+      setTimeout(done, delay);
+    }
+  }
+  let nextAction = null;
+
+  // ---------- 名所の概要 (Wikipedia からその場で調べる) ----------
+  const wikiCache = new Map();
+  async function getJSON(url) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(String(r.status));
+    return r.json();
+  }
+  async function wikiSummary(lang, title) {
+    const d = await getJSON(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`);
+    if (d.type === 'disambiguation' || !d.extract) throw new Error('empty');
+    return { lang, text: d.extract, img: d.thumbnail && d.thumbnail.source, url: d.content_urls && d.content_urls.desktop && d.content_urls.desktop.page };
+  }
+  async function wikiSearch(lang, q) {
+    const d = await getJSON(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srlimit=1&format=json&origin=*&srsearch=${encodeURIComponent(q)}`);
+    const hit = d.query && d.query.search && d.query.search[0];
+    if (!hit) throw new Error('none');
+    return wikiSummary(lang, hit.title);
+  }
+  // 日本語版の記事 → 日本語版で検索 → イタリア語版の記事 → イタリア語版で検索 の順にためす
+  function lookupSight(s) {
+    if (!wikiCache.has(s.id)) {
+      const tries = [
+        () => wikiSummary('ja', s.wiki),
+        () => wikiSearch('ja', `${s.ja} ${s.place}`),
+        () => wikiSummary('it', s.itWiki),
+        () => wikiSearch('it', s.it),
+      ];
+      const p = (async () => {
+        for (const t of tries) {
+          try { return await t(); } catch { /* 次をためす */ }
+        }
+        throw new Error('notfound');
+      })();
+      wikiCache.set(s.id, p);
+      p.catch(() => wikiCache.delete(s.id)); // 見つからなかったら、次はまた調べる
+    }
+    return wikiCache.get(s.id);
+  }
+  let ovFor = null;
+  // near: 地図で近くにある名所 (2つ以上なら、切りかえるボタンを出す)
+  async function showOverview(s, near = []) {
+    ovFor = s.id;
+    $('overview').hidden = false;
+    const chips = $('ov-near');
+    chips.hidden = near.length < 2;
+    if (near.length >= 2) {
+      chips.replaceChildren(...near.map((n) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = n.ja;
+        b.setAttribute('aria-pressed', String(n.id === s.id));
+        b.addEventListener('click', () => showOverview(n, near));
+        return b;
+      }));
+    }
+    $('ov-title').textContent = s.ja;
+    $('ov-where').textContent = `${s.place}・${regionById.get(s.reg).ja}州`;
+    $('ov-text').textContent = 'Wikipedia で調べています…';
+    $('ov-img').hidden = true;
+    $('ov-img').removeAttribute('src');
+    const link = $('ov-link');
+    link.href = `https://ja.wikipedia.org/w/index.php?search=${encodeURIComponent(`${s.ja} ${s.place}`)}`;
+    link.textContent = 'Wikipedia で読む';
+    $('ov-lic').textContent = '';
+    try {
+      const d = await lookupSight(s);
+      if (ovFor !== s.id) return;
+      $('ov-text').textContent = d.text;
+      if (d.img) {
+        $('ov-img').src = d.img;
+        $('ov-img').hidden = false;
+      }
+      if (d.url) link.href = d.url;
+      link.textContent = 'Wikipedia で続きを読む';
+      $('ov-lic').textContent = d.lang === 'it' ? '(イタリア語版・CC BY-SA)' : '(CC BY-SA)';
+    } catch {
+      if (ovFor !== s.id) return;
+      $('ov-text').textContent = '概要を読みこめませんでした。下のリンクから Wikipedia で読めます。';
+    }
+  }
+  function hideOverview() {
+    ovFor = null;
+    $('overview').hidden = true;
   }
 
   function next() {
@@ -681,10 +821,23 @@
     $('r-new').hidden = !isNew;
     $('r-miss').replaceChildren(...lastMisses.map((id) => {
       const li = document.createElement('li');
-      li.textContent = nameOf(kind === 'sight' ? sightById.get(id) : byId.get(id));
+      if (kind === 'sight') {
+        // 名所はさわると場所と概要を出す
+        const s = sightById.get(id);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = s.ja;
+        b.addEventListener('click', () => {
+          showMarker(s);
+          showOverview(s);
+        });
+        li.append(b);
+      } else {
+        li.textContent = nameOf(byId.get(id));
+      }
       return li;
     }));
-    $('r-hint').textContent = `地図の${mapNoun()}にさわると名前が出ます`;
+    $('r-hint').textContent = kind === 'sight' && lastMisses.length ? 'まちがえた名所にさわると場所と概要が出ます' : `地図の${mapNoun()}にさわると名前が出ます`;
     $('miss-btn').disabled = !lastMisses.length;
     quiz = null;
     setScreen('result');
@@ -692,6 +845,7 @@
 
   function quit() {
     clearInterval(timerId);
+    nextAction = null;
     if (quiz) stageTrack.quit();
     quiz = null;
     resetMap();
@@ -711,6 +865,15 @@
   $('miss-btn').addEventListener('click', () => start('miss'));
   $('title-btn').addEventListener('click', quit);
   $('quit-btn').addEventListener('click', quit);
+  $('next-btn').addEventListener('click', () => {
+    const f = nextAction;
+    nextAction = null;
+    if (f) f();
+  });
+  $('ov-close').addEventListener('click', hideOverview);
+  const optOv = $('opt-overview');
+  optOv.checked = store.get(OV_KEY) !== '0';
+  optOv.addEventListener('change', () => store.set(OV_KEY, optOv.checked ? '1' : '0'));
 
   const opt = $('opt-italian');
   opt.checked = store.get(OPT_KEY) === '1';
