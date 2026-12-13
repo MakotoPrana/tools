@@ -45,6 +45,7 @@
           <button type="button" class="btn" id="btn-quick" data-mode="quick">10問チャレンジ<small>ランダムに10州</small></button>
         </div>
         <label class="opt" id="opt-row"><input type="checkbox" id="opt-italian" /> 問題をイタリア語で出す</label>
+        <label class="opt" id="opt-info-row" hidden><input type="checkbox" id="opt-info" checked /> 答えたら名所・名産・料理を出す</label>
         <label class="opt" id="opt-ov-row" hidden><input type="checkbox" id="opt-overview" checked /> 答えたら名所の概要を出す</label>
         <p class="best" id="best"></p>
       </div>
@@ -82,6 +83,7 @@
           <div class="ov-body">
             <p class="ov-title"><span id="ov-title"></span> <small id="ov-where"></small></p>
             <p class="ov-text" id="ov-text"></p>
+            <dl class="ov-info" id="ov-info" hidden></dl>
             <p class="ov-src"><a class="ov-google" id="ov-google" target="_blank" rel="noopener">Google で検索</a><span id="ov-wiki"> ・ <a id="ov-link" target="_blank" rel="noopener">Wikipedia で読む</a> <span id="ov-lic">(CC BY-SA)</span></span></p>
           </div>
         </div>
@@ -104,6 +106,7 @@
   <script src="regions.js"></script>
   <script src="provinces.js"></script>
   <script src="sights.js"></script>
+  <script src="info.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

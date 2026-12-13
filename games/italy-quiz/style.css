@@ -189,6 +189,14 @@ body {
   margin: 2px 0 2px; font-size: 0.85rem; line-height: 1.45;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
+.ov-info { display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; margin: 4px 0 4px; font-size: 0.84rem; line-height: 1.45; }
+.ov-info[hidden], .ov-text[hidden] { display: none; }
+.ov-info dt {
+  align-self: start; margin-top: 1px; padding: 0 6px; border-radius: 6px;
+  background: var(--accent); color: #fff; font-size: 0.72rem; font-weight: 700; line-height: 1.6;
+}
+.ov-info dd { margin: 0; min-width: 0; }
+.ov-info small { color: var(--muted); }
 .ov-src { margin: 0; font-size: 0.76rem; color: var(--muted); }
 .ov-src a { color: var(--accent); }
 .ov-google { font-weight: 700; }

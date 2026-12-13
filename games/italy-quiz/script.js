@@ -22,6 +22,7 @@
   const SCOPE_KEY = 'italy-quiz-scope';
   const COM_SCOPE_KEY = 'italy-quiz-comune-scope';
   const OV_KEY = 'italy-quiz-overview';
+  const INFO_KEY = 'italy-quiz-info';
 
   const $ = (id) => document.getElementById(id);
   const svg = $('map');
@@ -373,6 +374,7 @@
     $('btn-quick').firstChild.textContent = `${QUICK_COUNT}問チャレンジ`;
     $('btn-quick').querySelector('small').textContent = `ランダムに${QUICK_COUNT}${counter()}`;
     $('opt-ov-row').hidden = kind !== 'sight';
+    $('opt-info-row').hidden = kind !== 'region' && kind !== 'province';
     showBest();
     refreshBrowse();
   }
@@ -599,8 +601,14 @@
   function onTap(id) {
     // クイズ中でなければ、さわった州・県の名前を出したり消したりする (練習用)
     if (!quiz) {
-      if (labels.has(id)) hideLabel(id);
-      else showLabel(id);
+      const hasInfo = kind === 'region' || kind === 'province';
+      if (labels.has(id)) {
+        hideLabel(id);
+        if (hasInfo && ovFor === id) hideOverview();
+      } else {
+        showLabel(id);
+        if (hasInfo) showInfo(id); // 州・県は名所・名産・料理も出す
+      }
       return;
     }
     if (quiz.locked) return;
@@ -626,7 +634,7 @@
       fb.textContent = '正解！';
       fb.className = 'q-feedback good';
       updateMeta();
-      setTimeout(() => { if (quiz !== q) return; hideLabel(target); next(); }, NEXT_DELAY_OK);
+      afterAnswer(q, target, () => { if (quiz !== q) return; hideLabel(target); next(); }, NEXT_DELAY_OK);
     } else {
       quiz.misses.push(target);
       const wasClass = p.getAttribute('class');
@@ -637,7 +645,7 @@
       showLabel(target);
       fb.textContent = `ざんねん、そこは${nameOf(byId.get(id))}`;
       fb.className = 'q-feedback bad';
-      setTimeout(() => {
+      afterAnswer(q, target, () => {
         if (quiz !== q) return;
         p.setAttribute('class', wasClass);
         hideLabel(id);
@@ -645,6 +653,25 @@
         next();
       }, NEXT_DELAY_NG);
     }
+  }
+
+  // 州・県の答えのあと。「名所・名産・料理を出す」がオンなら、それを出して「次へ」を待つ (待つあいだは時間を止める)
+  function afterAnswer(q, target, go, delay) {
+    if (!$('opt-info').checked || (kind !== 'region' && kind !== 'province')) {
+      setTimeout(go, delay);
+      return;
+    }
+    quiz.pausedAt = performance.now();
+    showInfo(target);
+    $('next-btn').hidden = false;
+    nextAction = () => {
+      if (quiz !== q) return;
+      quiz.startAt += performance.now() - quiz.pausedAt;
+      quiz.pausedAt = 0;
+      hideOverview();
+      $('next-btn').hidden = true;
+      go();
+    };
   }
 
   // 名所: 州をタップして答える。答えたら名所の場所に印をつけ、少ししたら地図を元に戻す
@@ -757,6 +784,8 @@
     ovFor = s.id;
     if ($('overview').hidden) panelShiftAt = performance.now();
     $('overview').hidden = false;
+    $('ov-info').hidden = true;
+    $('ov-text').hidden = false;
     const chips = $('ov-near');
     chips.hidden = near.length < 2;
     if (near.length >= 2) {
@@ -795,6 +824,41 @@
       if (ovFor !== s.id) return;
       $('ov-text').textContent = '概要を読みこめませんでした。下の「Google で検索」から調べられます。';
     }
+  }
+  // 州・県の名所・名産・料理 (info.js)。県に書いていない項目は、その州のものを出す
+  function showInfo(id) {
+    const r = byId.get(id);
+    const own = INFO[id] || {};
+    const reg = kind === 'province' ? regionById.get(r.reg) : null;
+    const regInfo = reg ? INFO[reg.id] || {} : {};
+    ovFor = id;
+    if ($('overview').hidden) panelShiftAt = performance.now();
+    $('overview').hidden = false;
+    $('ov-near').hidden = true;
+    $('ov-img').hidden = true;
+    $('ov-text').hidden = true;
+    $('ov-wiki').hidden = true;
+    const noun = kind === 'province' ? '県' : '州';
+    $('ov-title').textContent = `${r.ja}${noun}`;
+    $('ov-where').textContent = reg ? `${r.it}・${reg.ja}州` : r.it;
+    const dl = $('ov-info');
+    dl.replaceChildren();
+    for (const [key, label] of [['s', '名所'], ['p', '名産'], ['d', '料理']]) {
+      const items = own[key] || regInfo[key];
+      if (!items) continue;
+      const dt = document.createElement('dt');
+      dt.textContent = label;
+      const dd = document.createElement('dd');
+      dd.textContent = items.join('、');
+      if (!own[key]) {
+        const sm = document.createElement('small');
+        sm.textContent = ` (${reg.ja}州)`;
+        dd.append(sm);
+      }
+      dl.append(dt, dd);
+    }
+    dl.hidden = false;
+    $('ov-google').href = `https://www.google.com/search?q=${encodeURIComponent(`${r.ja}${noun} イタリア 観光 名物`)}`;
   }
   function hideOverview() {
     ovFor = null;
@@ -883,6 +947,9 @@
     if (f) f();
   });
   $('ov-close').addEventListener('click', hideOverview);
+  const optInfo = $('opt-info');
+  optInfo.checked = store.get(INFO_KEY) !== '0';
+  optInfo.addEventListener('change', () => store.set(INFO_KEY, optInfo.checked ? '1' : '0'));
   const optOv = $('opt-overview');
   optOv.checked = store.get(OV_KEY) !== '0';
   optOv.addEventListener('change', () => store.set(OV_KEY, optOv.checked ? '1' : '0'));
