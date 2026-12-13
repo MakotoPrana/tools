@@ -743,9 +743,19 @@
     return wikiCache.get(s.id);
   }
   let ovFor = null;
+  // 概要や「次へ」が出ると、地図が下にずれる。地図をタップしたその指のクリックが、
+  // 出たばかりのボタンに当たらないよう、出てから少しのあいだはパネルのクリックを捨てる
+  let panelShiftAt = -Infinity;
+  $('panel').addEventListener('click', (e) => {
+    if (performance.now() - panelShiftAt < 450) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
   // near: 地図で近くにある名所 (2つ以上なら、切りかえるボタンを出す)
   async function showOverview(s, near = []) {
     ovFor = s.id;
+    if ($('overview').hidden) panelShiftAt = performance.now();
     $('overview').hidden = false;
     const chips = $('ov-near');
     chips.hidden = near.length < 2;
@@ -764,10 +774,10 @@
     $('ov-text').textContent = 'Wikipedia で調べています…';
     $('ov-img').hidden = true;
     $('ov-img').removeAttribute('src');
+    // 調べるときは Google 検索。ページの中に出す概要は Wikipedia から (Google の検索結果はページから読みこめないため)
+    $('ov-google').href = `https://www.google.com/search?q=${encodeURIComponent(`${s.ja} ${s.place} イタリア`)}`;
     const link = $('ov-link');
-    link.href = `https://ja.wikipedia.org/w/index.php?search=${encodeURIComponent(`${s.ja} ${s.place}`)}`;
-    link.textContent = 'Wikipedia で読む';
-    $('ov-lic').textContent = '';
+    $('ov-wiki').hidden = true;
     try {
       const d = await lookupSight(s);
       if (ovFor !== s.id) return;
@@ -776,12 +786,14 @@
         $('ov-img').src = d.img;
         $('ov-img').hidden = false;
       }
-      if (d.url) link.href = d.url;
-      link.textContent = 'Wikipedia で続きを読む';
+      if (d.url) {
+        link.href = d.url;
+        $('ov-wiki').hidden = false;
+      }
       $('ov-lic').textContent = d.lang === 'it' ? '(イタリア語版・CC BY-SA)' : '(CC BY-SA)';
     } catch {
       if (ovFor !== s.id) return;
-      $('ov-text').textContent = '概要を読みこめませんでした。下のリンクから Wikipedia で読めます。';
+      $('ov-text').textContent = '概要を読みこめませんでした。下の「Google で検索」から調べられます。';
     }
   }
   function hideOverview() {

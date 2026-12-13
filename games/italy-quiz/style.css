@@ -191,6 +191,9 @@ body {
 }
 .ov-src { margin: 0; font-size: 0.76rem; color: var(--muted); }
 .ov-src a { color: var(--accent); }
+.ov-google { font-weight: 700; }
+#ov-wiki[hidden] { display: none; }
+#ov-lic { white-space: nowrap; }
 .ov-near { display: flex; gap: 4px; margin: 0 0 6px; overflow-x: auto; scrollbar-width: none; }
 .ov-near[hidden] { display: none; }
 .ov-near button {
