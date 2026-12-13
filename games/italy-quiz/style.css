@@ -80,7 +80,7 @@ body {
 .seg { display: inline-flex; margin: 0 0 10px; border: 1px solid var(--border); border-radius: 999px; padding: 3px; background: var(--bg); }
 .seg button {
   border: 0; background: none; color: var(--muted); font: inherit; font-weight: 700;
-  padding: 6px 16px; border-radius: 999px; cursor: pointer; min-height: 36px;
+  padding: 6px 14px; border-radius: 999px; cursor: pointer; min-height: 36px;
 }
 .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 .scope-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px; font-size: 0.9rem; color: var(--muted); }
@@ -171,6 +171,14 @@ body {
   .region.ng { fill: #7a3530; }
 }
 @keyframes blink { from { opacity: 1; } to { opacity: 0.35; } }
+
+.marker {
+  fill: var(--bad);
+  stroke: #fff;
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
 
 .label {
   font-size: 15px;

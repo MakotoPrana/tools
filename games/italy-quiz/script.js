@@ -8,7 +8,11 @@
     region: { noun: '州', items: REGIONS, stage: 'region', minW: MAP_W / 16 },
     province: { noun: '県', items: PROVINCES, stage: 'prov', minW: MAP_W / 16 },
     comune: { noun: 'コムーネ', items: [], stage: 'com', minW: MAP_W / 250 },
+    // 名所は州の地図で答える。問題は SIGHTS
+    sight: { noun: '名所', counter: 'か所', items: REGIONS, questions: SIGHTS, stage: 'sight', minW: MAP_W / 16 },
   };
+  // 地図にあるものの呼び名 (名所のときは州)
+  const mapNoun = () => (kind === 'sight' ? '州' : KINDS[kind].noun);
   const QUICK_COUNT = 10;
   const NEXT_DELAY_OK = 650;
   const NEXT_DELAY_NG = 1700;
@@ -22,6 +26,7 @@
   const svg = $('map');
   const regionById = new Map(REGIONS.map((r) => [r.id, r]));
   const provinceById = new Map(PROVINCES.map((r) => [r.id, r]));
+  const sightById = new Map(SIGHTS.map((r) => [r.id, r]));
   const nameOf = (r) => r.ja || r.it;
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -62,8 +67,9 @@
   const gBack = document.createElementNS(SVG_NS, 'g'); // コムーネのときに後ろに敷く県 (さわれない)
   const gAreas = document.createElementNS(SVG_NS, 'g');
   const gOutline = document.createElementNS(SVG_NS, 'g');
+  const gMarks = document.createElementNS(SVG_NS, 'g'); // 名所の場所の印
   const gLabels = document.createElementNS(SVG_NS, 'g');
-  svg.append(gBack, gAreas, gOutline, gLabels);
+  svg.append(gBack, gAreas, gOutline, gMarks, gLabels);
 
   let kind = KINDS[store.get(KIND_KEY)] ? store.get(KIND_KEY) : 'region';
   // 出題範囲。州はいつも 'all'、県は 'all' か州の id、コムーネは県の id
@@ -105,25 +111,28 @@
     }) : []));
     svg.classList.toggle('provinces', kind === 'province');
     svg.classList.toggle('comuni', kind === 'comune');
-    svg.setAttribute('aria-label', `イタリアの${KINDS[kind].noun}の地図`);
+    svg.setAttribute('aria-label', `イタリアの${mapNoun()}の地図`);
     resetMap();
   }
 
   function resetMap() {
     for (const [id, p] of paths) p.setAttribute('class', baseClass(id));
     clearLabels();
+    clearMarker();
     homeView();
   }
 
   const labels = new Map();
-  function showLabel(id, cls = '') {
+  // item を渡すと、地図の州・県のかわりにそれ (名所の場所の名前) を、印の少し上に出す
+  function showLabel(id, cls = '', item = null) {
     hideLabel(id);
-    const r = byId.get(id);
+    const r = item || byId.get(id);
     const t = document.createElementNS(SVG_NS, 'text');
     t.setAttribute('class', `label ${cls}`);
     t.dataset.x = r.x;
     t.setAttribute('y', r.y);
-    t.textContent = nameOf(r);
+    if (item) t.setAttribute('dy', '-1.3em');
+    t.textContent = item ? item.place : nameOf(r);
     gLabels.append(t);
     labels.set(id, t);
     fitLabel(t);
@@ -136,6 +145,23 @@
     for (const t of labels.values()) t.remove();
     labels.clear();
   }
+  // 名所の場所に印をつける。画面上でいつも同じ大きさにする
+  function showMarker(s) {
+    clearMarker();
+    const c = document.createElementNS(SVG_NS, 'circle');
+    c.setAttribute('class', 'marker');
+    c.setAttribute('cx', s.x);
+    c.setAttribute('cy', s.y);
+    gMarks.append(c);
+    fitMarker(c);
+  }
+  function clearMarker() { gMarks.replaceChildren(); }
+  function fitMarker(c) {
+    const rect = svg.getBoundingClientRect();
+    const k = rect.width ? Math.max(view.w / rect.width, view.h / rect.height) : 1;
+    c.setAttribute('r', 7 * k);
+  }
+
   // ラベルは画面上でいつも同じ大きさ (LABEL_PX) に見えるよう、ズームに合わせて文字の大きさを変える
   const LABEL_PX = 12;
   function fitLabel(t) {
@@ -160,6 +186,7 @@
   function applyView() {
     svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
     for (const t of labels.values()) fitLabel(t);
+    for (const c of gMarks.children) fitMarker(c);
   }
   function clampView() {
     view.w = Math.min(MAP_W, Math.max(KINDS[kind].minW, view.w));
@@ -284,7 +311,10 @@
 
   // ---------- 出題範囲とモード ----------
   const scopeItems = () => KINDS[kind].items.filter((r) => inScope(r.id));
-  const quickCount = () => Math.min(QUICK_COUNT, scopeItems().length);
+  // 出題するもの。名所のときは地図 (州) ではなく名所の一覧
+  const questionItems = () => KINDS[kind].questions || scopeItems();
+  const counter = () => KINDS[kind].counter || KINDS[kind].noun;
+  const quickCount = () => Math.min(QUICK_COUNT, questionItems().length);
   function scopeName() {
     if (kind === 'province' && scope !== 'all') return `${regionById.get(scope).ja}州の`;
     if (kind === 'comune') return `${provinceById.get(scope).ja}県の`;
@@ -292,7 +322,7 @@
   }
   function modeLabel(mode) {
     const noun = KINDS[kind].noun;
-    if (mode === 'all') return `${scopeName()}全${scopeItems().length}${noun}`;
+    if (mode === 'all') return `${scopeName()}全${questionItems().length}${counter()}`;
     if (mode === 'quick') return `${scopeName()}${quickCount()}問チャレンジ`;
     return `まちがえた${noun}`;
   }
@@ -303,17 +333,17 @@
   function updateTitle() {
     const noun = KINDS[kind].noun;
     for (const b of document.querySelectorAll('[data-kind]')) b.setAttribute('aria-pressed', String(b.dataset.kind === kind));
-    $('scope-row').hidden = kind === 'region';
+    $('scope-row').hidden = kind === 'region' || kind === 'sight';
     $('opt-row').hidden = kind === 'comune'; // コムーネはもともとイタリア語名だけ
     fillScopeOptions();
     $('scope').value = scope;
-    $('lead').textContent = `出題された${noun}を地図でタップ！`;
-    const n = scopeItems().length;
-    $('btn-all').firstChild.textContent = `全${n}${noun}`;
+    $('lead').textContent = kind === 'sight' ? '出題された名所がある州を地図でタップ！' : `出題された${noun}を地図でタップ！`;
+    const n = questionItems().length;
+    $('btn-all').firstChild.textContent = `全${n}${counter()}`;
     $('btn-all').querySelector('small').textContent = `すべての${noun}を出題`;
     $('btn-quick').hidden = n <= QUICK_COUNT;
     $('btn-quick').firstChild.textContent = `${QUICK_COUNT}問チャレンジ`;
-    $('btn-quick').querySelector('small').textContent = `ランダムに${QUICK_COUNT}${noun}`;
+    $('btn-quick').querySelector('small').textContent = `ランダムに${QUICK_COUNT}${counter()}`;
     showBest();
   }
 
@@ -325,7 +355,7 @@
         const b = best[bestKey(m)];
         return `${m === 'all' ? '全問' : `${QUICK_COUNT}問`} ${b.correct}/${b.total}・${fmtTime(b.sec)}`;
       });
-    $('best').textContent = parts.length ? `ベスト: ${parts.join(' / ')}` : `地図の${KINDS[kind].noun}にさわると名前が出ます`;
+    $('best').textContent = parts.length ? `ベスト: ${parts.join(' / ')}` : `地図の${mapNoun()}にさわると名前が出ます`;
   }
 
   // 出題範囲の選択肢: 県は イタリア全土 + 州、コムーネは州ごとにまとめた県
@@ -477,7 +507,7 @@
     let ids;
     if (mode === 'miss') ids = shuffle([...lastMisses]);
     else {
-      ids = shuffle(scopeItems().map((r) => r.id));
+      ids = shuffle(questionItems().map((r) => r.id));
       if (mode === 'quick') ids = ids.slice(0, quickCount());
     }
     if (!ids.length) return;
@@ -499,8 +529,19 @@
   }
 
   function ask() {
-    const r = byId.get(quiz.order[quiz.index]);
     const italian = $('opt-italian').checked;
+    const fb = $('q-feedback');
+    if (kind === 'sight') {
+      const s = sightById.get(quiz.order[quiz.index]);
+      $('q-name').textContent = italian ? s.it : s.ja;
+      $('q-sub').textContent = italian ? '' : s.it;
+      fb.textContent = 'どの州にある？';
+      fb.className = 'q-feedback';
+      quiz.locked = false;
+      updateMeta();
+      return;
+    }
+    const r = byId.get(quiz.order[quiz.index]);
     if (kind === 'comune') {
       // コムーネは日本語名がないのでイタリア語名で出す。2言語の名前 (Bolzano/Bozen など) は下に全体を出す
       $('q-name').textContent = r.it;
@@ -511,7 +552,6 @@
       const reg = kind === 'province' && scope === 'all' ? `${regionById.get(r.reg).ja}州` : '';
       $('q-sub').textContent = [italian ? '' : r.it, reg].filter(Boolean).join('・');
     }
-    const fb = $('q-feedback');
     fb.textContent = 'どこ？';
     fb.className = 'q-feedback';
     quiz.locked = false;
@@ -526,6 +566,10 @@
       return;
     }
     if (quiz.locked) return;
+    if (kind === 'sight') {
+      answerSight(id);
+      return;
+    }
     const target = quiz.order[quiz.index];
     const p = paths.get(id);
     // 答え終わった州・県をもう一度タップしたら名前を見せるだけ
@@ -565,6 +609,46 @@
     }
   }
 
+  // 名所: 州をタップして答える。答えたら名所の場所に印をつけ、少ししたら地図を元に戻す
+  function answerSight(id) {
+    const s = sightById.get(quiz.order[quiz.index]);
+    const target = s.reg;
+    quiz.locked = true;
+    const q = quiz;
+    const fb = $('q-feedback');
+    const p = paths.get(id);
+    const tp = paths.get(target);
+    const where = `${s.place}・${regionById.get(target).ja}州`;
+    showMarker(s);
+    showLabel('mark', '', s);
+    let delay;
+    if (id === target) {
+      quiz.correct++;
+      tp.setAttribute('class', 'region ok');
+      fb.textContent = `正解！ ${where}`;
+      fb.className = 'q-feedback good';
+      updateMeta();
+      delay = NEXT_DELAY_OK + 500;
+    } else {
+      quiz.misses.push(s.id);
+      p.setAttribute('class', 'region flash-bad');
+      showLabel(id, 'bad');
+      ensureVisible(target);
+      tp.setAttribute('class', 'region target');
+      fb.textContent = `ざんねん、${where}`;
+      fb.className = 'q-feedback bad';
+      delay = NEXT_DELAY_NG + 300;
+    }
+    setTimeout(() => {
+      if (quiz !== q) return;
+      p.setAttribute('class', baseClass(id));
+      tp.setAttribute('class', baseClass(target));
+      clearLabels();
+      clearMarker();
+      next();
+    }, delay);
+  }
+
   function next() {
     if (!quiz) return;
     quiz.index++;
@@ -597,10 +681,10 @@
     $('r-new').hidden = !isNew;
     $('r-miss').replaceChildren(...lastMisses.map((id) => {
       const li = document.createElement('li');
-      li.textContent = nameOf(byId.get(id));
+      li.textContent = nameOf(kind === 'sight' ? sightById.get(id) : byId.get(id));
       return li;
     }));
-    $('r-hint').textContent = `地図の${KINDS[kind].noun}にさわると名前が出ます`;
+    $('r-hint').textContent = `地図の${mapNoun()}にさわると名前が出ます`;
     $('miss-btn').disabled = !lastMisses.length;
     quiz = null;
     setScreen('result');

@@ -13,7 +13,7 @@
     gtag('config', 'G-4VLZW1VMVC');
   </script>
   <title>イタリア地名あてクイズ</title>
-  <meta name="description" content="出題されたイタリアの州・県・コムーネを、地図をタップして答えるクイズ。全20州・110県と、県ごとのコムーネを覚えよう。" />
+  <meta name="description" content="出題されたイタリアの州・県・コムーネを、地図をタップして答えるクイズ。全20州・110県と、県ごとのコムーネ、有名な観光名所がどの州にあるかを覚えよう。" />
   <link rel="icon" href="../../assets/favicon.ico" sizes="any" />
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
@@ -31,9 +31,10 @@
     <section class="panel" id="panel">
       <div class="title-box" id="title-box">
         <div class="seg" role="group" aria-label="出題の種類">
-          <button type="button" data-kind="region" aria-pressed="true">州 (20)</button>
-          <button type="button" data-kind="province" aria-pressed="false">県 (110)</button>
+          <button type="button" data-kind="region" aria-pressed="true">州</button>
+          <button type="button" data-kind="province" aria-pressed="false">県</button>
           <button type="button" data-kind="comune" aria-pressed="false">コムーネ</button>
+          <button type="button" data-kind="sight" aria-pressed="false">名所</button>
         </div>
         <p class="lead" id="lead">出題された州を地図でタップ！</p>
         <label class="scope-row" id="scope-row" hidden>出題範囲
@@ -86,6 +87,7 @@
 
   <script src="regions.js"></script>
   <script src="provinces.js"></script>
+  <script src="sights.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
