@@ -243,6 +243,19 @@ body {
   pointer-events: none;
 }
 .label.bad { fill: var(--bad); }
+.label.sel { fill: #b45f00; }
+
+/* 学習モード */
+.study-btn { flex-basis: 100%; max-width: 448px; }
+.study[hidden] { display: none; }
+.study { text-align: center; }
+.study-title { margin: 0; font-size: 1.15rem; font-weight: 800; }
+.study-hint { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+.studying .region:not(.off) { cursor: pointer; }
+@media (hover: hover) {
+  .studying .region:not(.off):not(.sel):hover { fill: var(--land-hover); }
+}
+.region.sel { fill: var(--target); }
 
 .zoom-btns {
   position: absolute; right: 8px; top: 8px;

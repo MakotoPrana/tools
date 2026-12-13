@@ -43,6 +43,7 @@
         <div class="mode-btns">
           <button type="button" class="btn primary" id="btn-all" data-mode="all">全20州<small>すべての州を出題</small></button>
           <button type="button" class="btn" id="btn-quick" data-mode="quick">10問チャレンジ<small>ランダムに10州</small></button>
+          <button type="button" class="btn study-btn" id="btn-study" data-mode="study">学習モード<small>名前つきの地図で調べる</small></button>
         </div>
         <label class="opt" id="opt-row"><input type="checkbox" id="opt-italian" /> 問題をイタリア語で出す</label>
         <label class="opt" id="opt-info-row" hidden><input type="checkbox" id="opt-info" checked /> 答えたら名所・名産・料理を出す</label>
@@ -60,6 +61,11 @@
         <p class="q-sub" id="q-sub"></p>
         <p class="q-feedback" id="q-feedback" aria-live="polite"></p>
         <button type="button" class="btn primary next-btn" id="next-btn" hidden>次へ</button>
+      </div>
+
+      <div class="study" id="study" hidden>
+        <p class="study-title" id="study-title"></p>
+        <p class="study-hint" id="study-hint"></p>
       </div>
 
       <div class="result" id="result" hidden>

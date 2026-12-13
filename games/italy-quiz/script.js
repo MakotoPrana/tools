@@ -191,7 +191,9 @@
     const cx = Number(t.dataset.x);
     t.setAttribute('x', cx);
     if (!rect.width) return;
-    const half = t.getBBox().width / 2;
+    // 文字の幅 (画面の px) は最初に一度だけはかる。学習モードではラベルがたくさんあるので
+    if (!t.dataset.w) t.dataset.w = t.getBBox().width / k;
+    const half = (Number(t.dataset.w) * k) / 2;
     const vx0 = view.x + view.w / 2 - (rect.width * k) / 2;
     const vx1 = vx0 + rect.width * k;
     const pad = 4 * k;
@@ -206,6 +208,7 @@
     svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
     for (const t of labels.values()) fitLabel(t);
     for (const c of gMarks.children) fitMarker(c);
+    declutter();
   }
   function clampView() {
     view.w = Math.min(MAP_W, Math.max(KINDS[kind].minW, view.w));
@@ -373,6 +376,8 @@
     $('btn-quick').hidden = n <= QUICK_COUNT;
     $('btn-quick').firstChild.textContent = `${QUICK_COUNT}問チャレンジ`;
     $('btn-quick').querySelector('small').textContent = `ランダムに${QUICK_COUNT}${counter()}`;
+    $('btn-study').hidden = kind === 'sight';
+    $('btn-study').querySelector('small').textContent = `名前つきの地図で${noun}を調べる`;
     $('opt-ov-row').hidden = kind !== 'sight';
     $('opt-info-row').hidden = kind !== 'region' && kind !== 'province';
     showBest();
@@ -496,6 +501,73 @@
     applyKindScope();
   }
 
+  // ---------- 学習モード ----------
+  // 範囲の州・県・コムーネに名前をぜんぶ出す。さわると名所・名産・料理と調べるリンクを出す
+  let studyOrder = []; // ラベルを優先して出す順 (大きいものから)
+  let studySel = null;
+  function startStudy() {
+    resetMap();
+    setScreen('study');
+    stageTrack.start(stageId('study'), { scope });
+    const noun = mapNoun();
+    $('study-title').textContent = `学習モード・${scopeName() || 'イタリアの'}${noun}`;
+    $('study-hint').textContent = kind === 'comune'
+      ? 'さわると、その県の名所・名産・料理と検索リンクが出ます'
+      : 'さわると名所・名産・料理と検索リンクが出ます';
+    const area = (id) => { const b = paths.get(id).getBBox(); return b.width * b.height; };
+    studyOrder = scopeItems().map((r) => [r.id, area(r.id)]).sort((a, b) => b[1] - a[1]).map((a) => a[0]);
+    for (const id of studyOrder) showLabel(id);
+    declutter();
+  }
+  function studyTap(id) {
+    if (studySel === id) {
+      hideOverview();
+      return;
+    }
+    clearStudySel();
+    studySel = id;
+    paths.get(id).setAttribute('class', 'region sel');
+    labels.get(id)?.classList.add('sel');
+    showInfo(id);
+    declutter();
+  }
+  function clearStudySel() {
+    if (!studySel) return;
+    const p = paths.get(studySel);
+    if (p) p.setAttribute('class', baseClass(studySel));
+    labels.get(studySel)?.classList.remove('sel');
+    studySel = null;
+  }
+  // 学習モードのラベルが重ならないよう、大きいものから順に置けるものだけ出す (選んだものはいつも出す)
+  function declutter() {
+    if (screen !== 'study') return;
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width) return;
+    const k = Math.max(view.w / rect.width, view.h / rect.height);
+    const vw = rect.width * k;
+    const vh = rect.height * k;
+    const vx0 = view.x + view.w / 2 - vw / 2;
+    const vy0 = view.y + view.h / 2 - vh / 2;
+    const h = LABEL_PX * 1.2 * k;
+    const pad = 3 * k;
+    const placed = [];
+    const order = studySel ? [studySel, ...studyOrder.filter((id) => id !== studySel)] : studyOrder;
+    for (const id of order) {
+      const t = labels.get(id);
+      if (!t) continue;
+      const r = byId.get(id);
+      let ok = r.x >= vx0 && r.x <= vx0 + vw && r.y >= vy0 && r.y <= vy0 + vh;
+      if (ok) {
+        const x = Number(t.getAttribute('x'));
+        const half = (Number(t.dataset.w || 0) * k) / 2 + pad;
+        const box = [x - half, r.y - h / 2 - pad, x + half, r.y + h / 2 + pad];
+        ok = id === studySel || !placed.some((b) => b[0] < box[2] && box[0] < b[2] && b[1] < box[3] && box[1] < b[3]);
+        if (ok) placed.push(box);
+      }
+      t.setAttribute('visibility', ok ? 'visible' : 'hidden');
+    }
+  }
+
   // ---------- クイズ ----------
   let quiz = null; // { mode, order, index, correct, misses, startAt, locked }
   let lastMisses = [];
@@ -537,11 +609,18 @@
     $('title-box').hidden = name !== 'title';
     $('question').hidden = name !== 'play';
     $('result').hidden = name !== 'result';
-    $('quit-btn').hidden = name !== 'play';
+    $('study').hidden = name !== 'study';
+    $('quit-btn').hidden = name !== 'play' && name !== 'study';
+    $('quit-btn').textContent = name === 'study' ? 'おわる' : 'やめる';
     svg.classList.toggle('playing', name === 'play');
+    svg.classList.toggle('studying', name === 'study');
   }
 
   function start(mode) {
+    if (mode === 'study') {
+      startStudy();
+      return;
+    }
     let ids;
     if (mode === 'miss') ids = shuffle([...lastMisses]);
     else {
@@ -599,9 +678,13 @@
   }
 
   function onTap(id) {
+    if (screen === 'study') {
+      studyTap(id);
+      return;
+    }
     // クイズ中でなければ、さわった州・県の名前を出したり消したりする (練習用)
     if (!quiz) {
-      const hasInfo = kind === 'region' || kind === 'province';
+      const hasInfo = kind !== 'sight';
       if (labels.has(id)) {
         hideLabel(id);
         if (hasInfo && ovFor === id) hideOverview();
@@ -806,6 +889,8 @@
     // 調べるときは Google 検索。ページの中に出す概要は Wikipedia から (Google の検索結果はページから読みこめないため)
     $('ov-google').href = `https://www.google.com/search?q=${encodeURIComponent(`${s.ja} ${s.place} イタリア`)}`;
     const link = $('ov-link');
+    link.textContent = 'Wikipedia で読む';
+    $('ov-lic').hidden = false;
     $('ov-wiki').hidden = true;
     try {
       const d = await lookupSight(s);
@@ -826,31 +911,45 @@
     }
   }
   // 州・県の名所・名産・料理 (info.js)。県に書いていない項目は、その州のものを出す
+  // コムーネは、そのコムーネがある県 (なければ州) のものを出す
   function showInfo(id) {
     const r = byId.get(id);
-    const own = INFO[id] || {};
-    const reg = kind === 'province' ? regionById.get(r.reg) : null;
-    const regInfo = reg ? INFO[reg.id] || {} : {};
+    let title, where, sources, query, wiki;
+    if (kind === 'comune') {
+      const prov = provinceById.get(scope);
+      const reg = regionById.get(prov.reg);
+      title = r.it;
+      where = [r.full && r.full !== r.it ? r.full : '', `${prov.ja}県`, `${reg.ja}州`].filter(Boolean).join('・');
+      sources = [[prov, `${prov.ja}県`], [reg, `${reg.ja}州`]];
+      query = `${r.it} ${prov.ja}県 イタリア`;
+      wiki = `https://it.wikipedia.org/w/index.php?search=${encodeURIComponent(r.it)}`;
+    } else {
+      const reg = kind === 'province' ? regionById.get(r.reg) : null;
+      title = `${r.ja}${reg ? '県' : '州'}`;
+      where = reg ? `${r.it}・${reg.ja}州` : r.it;
+      sources = [[r, title]];
+      if (reg) sources.push([reg, `${reg.ja}州`]);
+      query = `${title} イタリア 観光 名物`;
+      wiki = `https://ja.wikipedia.org/w/index.php?search=${encodeURIComponent(title)}`;
+    }
     ovFor = id;
     if ($('overview').hidden) panelShiftAt = performance.now();
     $('overview').hidden = false;
     $('ov-near').hidden = true;
     $('ov-img').hidden = true;
     $('ov-text').hidden = true;
-    $('ov-wiki').hidden = true;
-    const noun = kind === 'province' ? '県' : '州';
-    $('ov-title').textContent = `${r.ja}${noun}`;
-    $('ov-where').textContent = reg ? `${r.it}・${reg.ja}州` : r.it;
+    $('ov-title').textContent = title;
+    $('ov-where').textContent = where;
     const dl = $('ov-info');
     dl.replaceChildren();
     for (const [key, label] of [['s', '名所'], ['p', '名産'], ['d', '料理']]) {
-      const items = own[key] || regInfo[key];
-      if (!items) continue;
+      const src = sources.find(([x]) => INFO[x.id] && INFO[x.id][key]);
+      if (!src) continue;
+      const [owner, place] = src;
       const dt = document.createElement('dt');
       dt.textContent = label;
       const dd = document.createElement('dd');
-      const place = own[key] ? `${r.ja}${noun}` : `${reg.ja}州`;
-      items.forEach((name, i) => {
+      INFO[owner.id][key].forEach((name, i) => {
         if (i) dd.append('、');
         const a = document.createElement('a');
         a.textContent = name;
@@ -859,15 +958,19 @@
         a.rel = 'noopener';
         dd.append(a);
       });
-      if (!own[key]) {
+      if (owner !== r) {
         const sm = document.createElement('small');
-        sm.textContent = ` (${reg.ja}州)`;
+        sm.textContent = ` (${place})`;
         dd.append(sm);
       }
       dl.append(dt, dd);
     }
     dl.hidden = false;
-    $('ov-google').href = googleUrl(`${r.ja}${noun} イタリア 観光 名物`);
+    $('ov-google').href = googleUrl(query);
+    $('ov-link').href = wiki;
+    $('ov-link').textContent = kind === 'comune' ? 'Wikipedia (イタリア語) で読む' : 'Wikipedia で読む';
+    $('ov-lic').hidden = true;
+    $('ov-wiki').hidden = false;
   }
   function googleUrl(q) {
     return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
@@ -875,6 +978,10 @@
   function hideOverview() {
     ovFor = null;
     $('overview').hidden = true;
+    if (studySel) {
+      clearStudySel();
+      declutter();
+    }
   }
 
   function next() {
@@ -934,7 +1041,7 @@
   function quit() {
     clearInterval(timerId);
     nextAction = null;
-    if (quiz) stageTrack.quit();
+    if (quiz || screen === 'study') stageTrack.quit();
     quiz = null;
     resetMap();
     updateTitle();
@@ -970,7 +1077,8 @@
   opt.checked = store.get(OPT_KEY) === '1';
   opt.addEventListener('change', () => store.set(OPT_KEY, opt.checked ? '1' : '0'));
 
-  window.addEventListener('resize', () => { for (const t of labels.values()) fitLabel(t); });
+  // 地図の大きさが変わったら (画面の回転や、上のパネルがのびちぢみしたとき)、ラベルと印の大きさを合わせなおす
+  new ResizeObserver(() => applyView()).observe(svg);
 
   const savedScope = store.get(SCOPE_KEY);
   if (savedScope && regionById.has(savedScope)) scopes.province = savedScope;
