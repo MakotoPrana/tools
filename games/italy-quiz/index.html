@@ -12,8 +12,8 @@
 
     gtag('config', 'G-4VLZW1VMVC');
   </script>
-  <title>イタリア州あてクイズ</title>
-  <meta name="description" content="出題されたイタリアの州を、地図をタップして答えるクイズ。全20州を覚えよう。" />
+  <title>イタリア州・県あてクイズ</title>
+  <meta name="description" content="出題されたイタリアの州や県を、地図をタップして答えるクイズ。全20州・110県を覚えよう。" />
   <link rel="icon" href="../../assets/favicon.ico" sizes="any" />
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
@@ -23,17 +23,24 @@
   <main class="app">
     <header class="top">
       <a class="back" href="../">‹ ゲーム一覧</a>
-      <h1>イタリア州あてクイズ</h1>
+      <h1>イタリア州・県あてクイズ</h1>
       <button type="button" class="link-btn" id="quit-btn" hidden>やめる</button>
     </header>
 
     <!-- 出題 / タイトル / 結果 -->
     <section class="panel" id="panel">
       <div class="title-box" id="title-box">
-        <p class="lead">出題された州を、地図をタップして答えよう</p>
+        <div class="seg" role="group" aria-label="出題の種類">
+          <button type="button" data-kind="region" aria-pressed="true">州 (20)</button>
+          <button type="button" data-kind="province" aria-pressed="false">県 (110)</button>
+        </div>
+        <p class="lead" id="lead">出題された州を、地図をタップして答えよう</p>
+        <label class="scope-row" id="scope-row" hidden>出題範囲
+          <select id="scope"><option value="all">イタリア全土</option></select>
+        </label>
         <div class="mode-btns">
-          <button type="button" class="btn primary" data-mode="all20">全20州<small>すべての州を出題</small></button>
-          <button type="button" class="btn" data-mode="quick10">10問チャレンジ<small>ランダムに10州</small></button>
+          <button type="button" class="btn primary" id="btn-all" data-mode="all">全20州<small>すべての州を出題</small></button>
+          <button type="button" class="btn" id="btn-quick" data-mode="quick">10問チャレンジ<small>ランダムに10州</small></button>
         </div>
         <label class="opt"><input type="checkbox" id="opt-italian" /> 問題をイタリア語で出す</label>
         <p class="best" id="best"></p>
@@ -55,7 +62,7 @@
         <p class="r-detail" id="r-detail"></p>
         <p class="r-new" id="r-new" hidden>ベスト記録！</p>
         <ul class="r-miss" id="r-miss"></ul>
-        <p class="r-hint">地図の州にさわると名前が出ます</p>
+        <p class="r-hint" id="r-hint"></p>
         <div class="mode-btns">
           <button type="button" class="btn primary" id="retry-btn">もう一度</button>
           <button type="button" class="btn" id="miss-btn">まちがいだけ</button>
@@ -77,6 +84,7 @@
   </main>
 
   <script src="regions.js"></script>
+  <script src="provinces.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

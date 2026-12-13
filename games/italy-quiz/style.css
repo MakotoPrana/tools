@@ -12,6 +12,7 @@
   --land-hover: #e8dcbc;
   --stroke: #8b7d63;
   --target: #f29a1e;
+  --off: #e4e2da;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -26,6 +27,7 @@
     --land: #3a3a33;
     --land-hover: #4a4a40;
     --stroke: #8f8a78;
+    --off: #2a2d2c;
     color-scheme: dark;
   }
 }
@@ -59,7 +61,7 @@ body {
   align-items: center;
   gap: 10px;
 }
-.top h1 { flex: 1; margin: 0; font-size: 1.05rem; }
+.top h1 { flex: 1; margin: 0; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .back { color: var(--accent); text-decoration: none; font-size: 0.9rem; white-space: nowrap; }
 .link-btn {
   border: 1px solid var(--border); background: var(--card); color: var(--muted);
@@ -75,6 +77,18 @@ body {
 }
 
 .lead { margin: 0 0 10px; font-weight: 600; }
+.seg { display: inline-flex; margin: 0 0 10px; border: 1px solid var(--border); border-radius: 999px; padding: 3px; background: var(--bg); }
+.seg button {
+  border: 0; background: none; color: var(--muted); font: inherit; font-weight: 700;
+  padding: 6px 22px; border-radius: 999px; cursor: pointer; min-height: 36px;
+}
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.scope-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px; font-size: 0.9rem; color: var(--muted); }
+.scope-row[hidden] { display: none; }
+.scope-row select {
+  font: inherit; font-size: 16px; color: var(--text); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; max-width: 70%;
+}
 .mode-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .btn {
   flex: 1 1 0; min-width: 120px; max-width: 220px;
@@ -133,7 +147,17 @@ body {
   transition: fill 0.15s;
 }
 @media (hover: hover) {
-  .playing .region:not(.done):hover { fill: var(--land-hover); }
+  .playing .region:not(.done):not(.off):hover { fill: var(--land-hover); }
+}
+.region.off { fill: var(--off); cursor: default; }
+.provinces .region { stroke-width: 0.6; }
+.outline {
+  fill: none;
+  stroke: var(--stroke);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
 }
 .region.ok { fill: #8fd19e; }
 .region.ng { fill: #f2a7a1; }
