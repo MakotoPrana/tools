@@ -849,7 +849,16 @@
       const dt = document.createElement('dt');
       dt.textContent = label;
       const dd = document.createElement('dd');
-      dd.textContent = items.join('、');
+      const place = own[key] ? `${r.ja}${noun}` : `${reg.ja}州`;
+      items.forEach((name, i) => {
+        if (i) dd.append('、');
+        const a = document.createElement('a');
+        a.textContent = name;
+        a.href = googleUrl(`${name.replace(/\s*\(.*?\)/g, '')} ${place}`);
+        a.target = '_blank';
+        a.rel = 'noopener';
+        dd.append(a);
+      });
       if (!own[key]) {
         const sm = document.createElement('small');
         sm.textContent = ` (${reg.ja}州)`;
@@ -858,7 +867,10 @@
       dl.append(dt, dd);
     }
     dl.hidden = false;
-    $('ov-google').href = `https://www.google.com/search?q=${encodeURIComponent(`${r.ja}${noun} イタリア 観光 名物`)}`;
+    $('ov-google').href = googleUrl(`${r.ja}${noun} イタリア 観光 名物`);
+  }
+  function googleUrl(q) {
+    return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
   }
   function hideOverview() {
     ovFor = null;

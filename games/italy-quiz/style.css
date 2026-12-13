@@ -197,6 +197,8 @@ body {
 }
 .ov-info dd { margin: 0; min-width: 0; }
 .ov-info small { color: var(--muted); }
+.ov-info dd a { color: inherit; text-decoration: underline dotted #7aa7e6; text-underline-offset: 3px; }
+.ov-info dd a:active { color: #2f7fe0; }
 .ov-src { margin: 0; font-size: 0.76rem; color: var(--muted); }
 .ov-src a { color: var(--accent); }
 .ov-google { font-weight: 700; }
