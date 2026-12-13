@@ -3,9 +3,11 @@
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
   // 出題の種類: 州 (region) と 県 (province)
+  // コムーネは県ごとのファイル (comuni/XX.js) を、選んだときに読みこむ
   const KINDS = {
-    region: { noun: '州', items: REGIONS },
-    province: { noun: '県', items: PROVINCES },
+    region: { noun: '州', items: REGIONS, stage: 'region', minW: MAP_W / 16 },
+    province: { noun: '県', items: PROVINCES, stage: 'prov', minW: MAP_W / 16 },
+    comune: { noun: 'コムーネ', items: [], stage: 'com', minW: MAP_W / 250 },
   };
   const QUICK_COUNT = 10;
   const NEXT_DELAY_OK = 650;
@@ -14,10 +16,13 @@
   const OPT_KEY = 'italy-quiz-italian';
   const KIND_KEY = 'italy-quiz-kind';
   const SCOPE_KEY = 'italy-quiz-scope';
+  const COM_SCOPE_KEY = 'italy-quiz-comune-scope';
 
   const $ = (id) => document.getElementById(id);
   const svg = $('map');
   const regionById = new Map(REGIONS.map((r) => [r.id, r]));
+  const provinceById = new Map(PROVINCES.map((r) => [r.id, r]));
+  const nameOf = (r) => r.ja || r.it;
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch { /* 保存できなくても遊べる */ } },
@@ -54,16 +59,20 @@
   })();
 
   // ---------- 地図 ----------
+  const gBack = document.createElementNS(SVG_NS, 'g'); // コムーネのときに後ろに敷く県 (さわれない)
   const gAreas = document.createElementNS(SVG_NS, 'g');
   const gOutline = document.createElementNS(SVG_NS, 'g');
   const gLabels = document.createElementNS(SVG_NS, 'g');
-  svg.append(gAreas, gOutline, gLabels);
+  svg.append(gBack, gAreas, gOutline, gLabels);
 
-  let kind = store.get(KIND_KEY) === 'province' ? 'province' : 'region';
-  let scope = 'all'; // 県のときだけ使う。'all' か州の id
+  let kind = KINDS[store.get(KIND_KEY)] ? store.get(KIND_KEY) : 'region';
+  // 出題範囲。州はいつも 'all'、県は 'all' か州の id、コムーネは県の id
+  const scopes = { region: 'all', province: 'all', comune: 'P-RM' };
+  let scope = 'all';
+  let comuneOutline = ''; // 読みこんだ県の外形 (コムーネをまとめたもの)
   let byId = new Map();
   const paths = new Map();
-  const inScope = (id) => kind === 'region' || scope === 'all' || byId.get(id).reg === scope;
+  const inScope = (id) => kind !== 'province' || scope === 'all' || byId.get(id).reg === scope;
   const baseClass = (id) => (inScope(id) ? 'region' : 'region off');
 
   function buildMap() {
@@ -79,14 +88,23 @@
       return p;
     }));
     gOutline.replaceChildren();
-    if (kind === 'province') {
-      // 県の地図には州境を太く重ねる
+    const outline = kind === 'province' ? PROVINCE_REGION_OUTLINE : kind === 'comune' ? comuneOutline : '';
+    if (outline) {
+      // 県の地図には州境、コムーネの地図には県境を太く重ねる
       const o = document.createElementNS(SVG_NS, 'path');
-      o.setAttribute('d', PROVINCE_REGION_OUTLINE);
+      o.setAttribute('d', outline);
       o.setAttribute('class', 'outline');
       gOutline.append(o);
     }
+    // 選んだ県も敷く: 細かいコムーネの境界と、あらい県の境界のすきまを埋めるため
+    gBack.replaceChildren(...(kind === 'comune' ? PROVINCES.map((r) => {
+      const p = document.createElementNS(SVG_NS, 'path');
+      p.setAttribute('d', r.d);
+      p.setAttribute('class', 'back');
+      return p;
+    }) : []));
     svg.classList.toggle('provinces', kind === 'province');
+    svg.classList.toggle('comuni', kind === 'comune');
     svg.setAttribute('aria-label', `イタリアの${KINDS[kind].noun}の地図`);
     resetMap();
   }
@@ -105,7 +123,7 @@
     t.setAttribute('class', `label ${cls}`);
     t.dataset.x = r.x;
     t.setAttribute('y', r.y);
-    t.textContent = r.ja;
+    t.textContent = nameOf(r);
     gLabels.append(t);
     labels.set(id, t);
     fitLabel(t);
@@ -138,21 +156,23 @@
   // ---------- ズームとスクロール ----------
   const view = { x: 0, y: 0, w: MAP_W, h: MAP_H };
   const ASPECT = MAP_H / MAP_W;
-  const MIN_W = MAP_W / 16;
 
   function applyView() {
     svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
     for (const t of labels.values()) fitLabel(t);
   }
   function clampView() {
-    view.w = Math.min(MAP_W, Math.max(MIN_W, view.w));
+    view.w = Math.min(MAP_W, Math.max(KINDS[kind].minW, view.w));
     view.h = view.w * ASPECT;
-    view.x = Math.min(MAP_W - view.w, Math.max(0, view.x));
-    view.y = Math.min(MAP_H - view.h, Math.max(0, view.y));
+    // 拡大しているときは、地図の端を画面のまん中あたりまで寄せられるようにする
+    const sx = Math.min(view.w, MAP_W - view.w) / 2;
+    const sy = Math.min(view.h, MAP_H - view.h) / 2;
+    view.x = Math.min(MAP_W - view.w + sx, Math.max(-sx, view.x));
+    view.y = Math.min(MAP_H - view.h + sy, Math.max(-sy, view.y));
   }
-  // 全体表示。県を州でしぼっているときは、その州が画面いっぱいになるようにする
+  // 全体表示。県を州でしぼっているときやコムーネのときは、出題範囲が画面いっぱいになるようにする
   function homeView() {
-    if (kind === 'province' && scope !== 'all') {
+    if (kind !== 'region' && scope !== 'all' && paths.size) {
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       for (const [id, p] of paths) {
         if (!inScope(id)) continue;
@@ -176,7 +196,7 @@
   }
   function zoomAt(factor, cx, cy) {
     const before = toMap(cx, cy);
-    view.w = Math.min(MAP_W, Math.max(MIN_W, view.w / factor));
+    view.w = Math.min(MAP_W, Math.max(KINDS[kind].minW, view.w / factor));
     view.h = view.w * ASPECT;
     applyView();
     const after = toMap(cx, cy);
@@ -265,7 +285,11 @@
   // ---------- 出題範囲とモード ----------
   const scopeItems = () => KINDS[kind].items.filter((r) => inScope(r.id));
   const quickCount = () => Math.min(QUICK_COUNT, scopeItems().length);
-  const scopeName = () => (kind === 'province' && scope !== 'all' ? `${regionById.get(scope).ja}州の` : '');
+  function scopeName() {
+    if (kind === 'province' && scope !== 'all') return `${regionById.get(scope).ja}州の`;
+    if (kind === 'comune') return `${provinceById.get(scope).ja}県の`;
+    return '';
+  }
   function modeLabel(mode) {
     const noun = KINDS[kind].noun;
     if (mode === 'all') return `${scopeName()}全${scopeItems().length}${noun}`;
@@ -273,15 +297,17 @@
     return `まちがえた${noun}`;
   }
   // アクセス解析の stage。州は region_all など、県は prov_all など
-  const stageId = (mode) => `${kind === 'region' ? 'region' : 'prov'}_${mode}`;
+  const stageId = (mode) => `${KINDS[kind].stage}_${mode}`;
   const bestKey = (mode) => `${kind}:${scope}:${mode}`;
 
   function updateTitle() {
     const noun = KINDS[kind].noun;
     for (const b of document.querySelectorAll('[data-kind]')) b.setAttribute('aria-pressed', String(b.dataset.kind === kind));
-    $('scope-row').hidden = kind !== 'province';
+    $('scope-row').hidden = kind === 'region';
+    $('opt-row').hidden = kind === 'comune'; // コムーネはもともとイタリア語名だけ
+    fillScopeOptions();
     $('scope').value = scope;
-    $('lead').textContent = `出題された${noun}を、地図をタップして答えよう`;
+    $('lead').textContent = `出題された${noun}を地図でタップ！`;
     const n = scopeItems().length;
     $('btn-all').firstChild.textContent = `全${n}${noun}`;
     $('btn-all').querySelector('small').textContent = `すべての${noun}を出題`;
@@ -302,18 +328,109 @@
     $('best').textContent = parts.length ? `ベスト: ${parts.join(' / ')}` : `地図の${KINDS[kind].noun}にさわると名前が出ます`;
   }
 
+  // 出題範囲の選択肢: 県は イタリア全土 + 州、コムーネは州ごとにまとめた県
+  let filledFor = '';
+  function fillScopeOptions() {
+    if (filledFor === kind) return;
+    filledFor = kind;
+    const sel = $('scope');
+    sel.replaceChildren();
+    const opt = (value, text) => {
+      const o = document.createElement('option');
+      o.value = value;
+      o.textContent = text;
+      return o;
+    };
+    if (kind === 'province') {
+      sel.append(opt('all', 'イタリア全土'));
+      for (const r of REGIONS) sel.append(opt(r.id, `${r.ja}州 (${PROVINCES.filter((p) => p.reg === r.id).length})`));
+    } else if (kind === 'comune') {
+      for (const r of REGIONS) {
+        const g = document.createElement('optgroup');
+        g.label = `${r.ja}州`;
+        g.append(...PROVINCES.filter((p) => p.reg === r.id).map((p) => opt(p.id, `${p.ja} (${p.it})`)));
+        sel.append(g);
+      }
+    }
+  }
+
+  // コムーネのデータを読みこむ。comuni/XX.js が italyQuizComuni(...) を呼ぶ
+  const comuniCache = new Map();
+  const comuniWaiting = new Map();
+  window.italyQuizComuni = (provId, outline, items) => {
+    comuniCache.set(provId, { outline, items });
+    const w = comuniWaiting.get(provId);
+    if (w) { comuniWaiting.delete(provId); w.resolve(); }
+  };
+  function loadComuni(provId) {
+    if (comuniCache.has(provId)) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      comuniWaiting.set(provId, { resolve });
+      const sc = document.createElement('script');
+      sc.src = `comuni/${provId.slice(2)}.js`;
+      sc.onerror = () => { comuniWaiting.delete(provId); sc.remove(); reject(new Error('load')); };
+      document.body.append(sc);
+    });
+  }
+  let loadSeq = 0;
+  async function showComuni() {
+    const seq = ++loadSeq;
+    const want = scope;
+    setLoading(true);
+    try {
+      await loadComuni(want);
+    } catch {
+      if (seq === loadSeq) { setLoading(false, '読みこめませんでした。通信を確かめて、もう一度選んでください'); }
+      return;
+    }
+    if (seq !== loadSeq || kind !== 'comune' || scope !== want) return;
+    const data = comuniCache.get(want);
+    KINDS.comune.items = data.items;
+    comuneOutline = data.outline;
+    buildMap();
+    setLoading(false);
+    updateTitle();
+  }
+  function setLoading(on, msg = '') {
+    for (const b of document.querySelectorAll('[data-mode]')) b.disabled = on || !!msg;
+    if (on) $('best').textContent = '地図を読みこみ中…';
+    else if (msg) $('best').textContent = msg;
+  }
+  // 種類か範囲を変えたら地図を作りなおす (コムーネはまだ読みこんでいなければ読みこんでから)
+  function applyKindScope() {
+    scope = scopes[kind];
+    loadSeq++; // 読みこみ中のものがあれば、その結果は使わない
+    setLoading(false);
+    if (kind === 'comune') {
+      const data = comuniCache.get(scope);
+      KINDS.comune.items = data ? data.items : [];
+      comuneOutline = data ? data.outline : '';
+      if (!data) {
+        buildMap();
+        updateTitle();
+        showComuni();
+        return;
+      }
+    }
+    buildMap();
+    updateTitle();
+  }
+
   function setKind(k) {
     if (k === kind) return;
     kind = k;
     store.set(KIND_KEY, kind);
-    buildMap();
-    updateTitle();
+    applyKindScope();
   }
   function setScope(s) {
-    scope = s === 'all' || regionById.has(s) ? s : 'all';
-    store.set(SCOPE_KEY, scope);
-    resetMap();
-    updateTitle();
+    if (kind === 'province') {
+      scopes.province = s === 'all' || regionById.has(s) ? s : 'all';
+      store.set(SCOPE_KEY, scopes.province);
+    } else if (kind === 'comune' && provinceById.has(s)) {
+      scopes.comune = s;
+      store.set(COM_SCOPE_KEY, s);
+    }
+    applyKindScope();
   }
 
   // ---------- クイズ ----------
@@ -384,10 +501,16 @@
   function ask() {
     const r = byId.get(quiz.order[quiz.index]);
     const italian = $('opt-italian').checked;
-    $('q-name').textContent = italian ? r.it : r.ja;
-    // 県は、どの州にあるかも出す (州でしぼっているときは出さない)
-    const reg = kind === 'province' && scope === 'all' ? `${regionById.get(r.reg).ja}州` : '';
-    $('q-sub').textContent = [italian ? '' : r.it, reg].filter(Boolean).join('・');
+    if (kind === 'comune') {
+      // コムーネは日本語名がないのでイタリア語名で出す。2言語の名前 (Bolzano/Bozen など) は下に全体を出す
+      $('q-name').textContent = r.it;
+      $('q-sub').textContent = r.full || '';
+    } else {
+      $('q-name').textContent = italian ? r.it : r.ja;
+      // 県は、どの州にあるかも出す (州でしぼっているときは出さない)
+      const reg = kind === 'province' && scope === 'all' ? `${regionById.get(r.reg).ja}州` : '';
+      $('q-sub').textContent = [italian ? '' : r.it, reg].filter(Boolean).join('・');
+    }
     const fb = $('q-feedback');
     fb.textContent = 'どこ？';
     fb.className = 'q-feedback';
@@ -430,7 +553,7 @@
       ensureVisible(target);
       tp.setAttribute('class', 'region target');
       showLabel(target);
-      fb.textContent = `ざんねん、そこは${byId.get(id).ja}`;
+      fb.textContent = `ざんねん、そこは${nameOf(byId.get(id))}`;
       fb.className = 'q-feedback bad';
       setTimeout(() => {
         if (quiz !== q) return;
@@ -474,7 +597,7 @@
     $('r-new').hidden = !isNew;
     $('r-miss').replaceChildren(...lastMisses.map((id) => {
       const li = document.createElement('li');
-      li.textContent = byId.get(id).ja;
+      li.textContent = nameOf(byId.get(id));
       return li;
     }));
     $('r-hint').textContent = `地図の${KINDS[kind].noun}にさわると名前が出ます`;
@@ -499,14 +622,7 @@
   for (const b of document.querySelectorAll('[data-kind]')) {
     b.addEventListener('click', () => setKind(b.dataset.kind));
   }
-  const scopeSel = $('scope');
-  for (const r of REGIONS) {
-    const o = document.createElement('option');
-    o.value = r.id;
-    o.textContent = `${r.ja}州 (${PROVINCES.filter((p) => p.reg === r.id).length})`;
-    scopeSel.append(o);
-  }
-  scopeSel.addEventListener('change', () => setScope(scopeSel.value));
+  $('scope').addEventListener('change', (e) => setScope(e.target.value));
   $('retry-btn').addEventListener('click', () => start(lastMode));
   $('miss-btn').addEventListener('click', () => start('miss'));
   $('title-btn').addEventListener('click', quit);
@@ -519,8 +635,9 @@
   window.addEventListener('resize', () => { for (const t of labels.values()) fitLabel(t); });
 
   const savedScope = store.get(SCOPE_KEY);
-  if (savedScope && regionById.has(savedScope)) scope = savedScope;
-  buildMap();
-  updateTitle();
+  if (savedScope && regionById.has(savedScope)) scopes.province = savedScope;
+  const savedCom = store.get(COM_SCOPE_KEY);
+  if (savedCom && provinceById.has(savedCom)) scopes.comune = savedCom;
   setScreen('title');
+  applyKindScope();
 })();

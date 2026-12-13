@@ -80,7 +80,7 @@ body {
 .seg { display: inline-flex; margin: 0 0 10px; border: 1px solid var(--border); border-radius: 999px; padding: 3px; background: var(--bg); }
 .seg button {
   border: 0; background: none; color: var(--muted); font: inherit; font-weight: 700;
-  padding: 6px 22px; border-radius: 999px; cursor: pointer; min-height: 36px;
+  padding: 6px 16px; border-radius: 999px; cursor: pointer; min-height: 36px;
 }
 .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 .scope-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px; font-size: 0.9rem; color: var(--muted); }
@@ -101,6 +101,7 @@ body {
 .btn:active { transform: scale(0.97); }
 .btn:disabled { opacity: 0.4; cursor: default; }
 
+.opt[hidden] { display: none; }
 .opt { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 0.88rem; color: var(--muted); cursor: pointer; }
 .best { margin: 6px 0 0; font-size: 0.82rem; color: var(--muted); min-height: 1.2em; }
 
@@ -151,6 +152,8 @@ body {
 }
 .region.off { fill: var(--off); cursor: default; }
 .provinces .region { stroke-width: 0.6; }
+.comuni .region { stroke-width: 0.5; }
+.back { fill: var(--off); stroke: var(--stroke); stroke-width: 0.5; vector-effect: non-scaling-stroke; opacity: 0.7; }
 .outline {
   fill: none;
   stroke: var(--stroke);
