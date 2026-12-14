@@ -83,6 +83,24 @@ body {
   padding: 6px 14px; border-radius: 999px; cursor: pointer; min-height: 36px;
 }
 .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.dir-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 8px; font-size: 0.9rem; color: var(--muted); }
+.seg-small { margin: 0; }
+.seg-small button { padding: 4px 12px; min-height: 32px; font-size: 0.88rem; }
+
+/* 地図 → 名前: 名前を選ぶボタン */
+.choices[hidden] { display: none; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.choice {
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  border-radius: 10px; padding: 6px 6px; min-height: 44px; font: inherit; font-weight: 700; font-size: 0.95rem;
+  line-height: 1.2; cursor: pointer; overflow-wrap: anywhere;
+}
+.choice small { display: block; font-weight: 400; font-size: 0.72rem; color: var(--muted); }
+.choice:active { transform: scale(0.97); }
+.choice:disabled { cursor: default; transform: none; }
+.choice.ok { background: var(--good); border-color: var(--good); color: #fff; }
+.choice.ng { background: var(--bad); border-color: var(--bad); color: #fff; }
+.choice.ok small, .choice.ng small { color: rgba(255, 255, 255, 0.85); }
 .scope-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px; font-size: 0.9rem; color: var(--muted); }
 .scope-row[hidden] { display: none; }
 .scope-row select {
@@ -148,7 +166,7 @@ body {
   transition: fill 0.15s;
 }
 @media (hover: hover) {
-  .playing .region:not(.done):not(.off):hover { fill: var(--land-hover); }
+  .playing:not(.naming) .region:not(.done):not(.off):hover { fill: var(--land-hover); }
 }
 .region.off { fill: var(--off); cursor: default; }
 .provinces .region { stroke-width: 0.6; }
@@ -222,6 +240,7 @@ body {
   text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
 .marker.browse { fill: var(--accent); cursor: pointer; pointer-events: auto; }
+.marker.pin { fill: var(--target); }
 
 .marker {
   fill: var(--bad);

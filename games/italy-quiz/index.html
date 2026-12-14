@@ -36,6 +36,12 @@
           <button type="button" data-kind="comune" aria-pressed="false">コムーネ</button>
           <button type="button" data-kind="sight" aria-pressed="false">名所</button>
         </div>
+        <div class="dir-row">答え方
+          <div class="seg seg-small" role="group" aria-label="答え方">
+            <button type="button" data-dir="map" aria-pressed="true">名前 → 地図</button>
+            <button type="button" data-dir="name" aria-pressed="false">地図 → 名前</button>
+          </div>
+        </div>
         <p class="lead" id="lead">出題された州を地図でタップ！</p>
         <label class="scope-row" id="scope-row" hidden>出題範囲
           <select id="scope"><option value="all">イタリア全土</option></select>
@@ -60,6 +66,7 @@
         <p class="q-name" id="q-name"></p>
         <p class="q-sub" id="q-sub"></p>
         <p class="q-feedback" id="q-feedback" aria-live="polite"></p>
+        <div class="choices" id="choices" hidden></div>
         <button type="button" class="btn primary next-btn" id="next-btn" hidden>次へ</button>
       </div>
 
