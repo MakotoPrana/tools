@@ -42,6 +42,13 @@
             <button type="button" data-dir="name" aria-pressed="false">地図 → 名前</button>
           </div>
         </div>
+        <div class="dir-row" id="input-row" hidden>回答
+          <div class="seg seg-small" role="group" aria-label="回答のしかた">
+            <button type="button" data-input="choice" aria-pressed="true">4択</button>
+            <button type="button" data-input="ja" aria-pressed="false">日本語入力</button>
+            <button type="button" data-input="it" aria-pressed="false">伊語入力</button>
+          </div>
+        </div>
         <p class="lead" id="lead">出題された州を地図でタップ！</p>
         <label class="scope-row" id="scope-row" hidden>出題範囲
           <select id="scope"><option value="all">イタリア全土</option></select>
@@ -67,6 +74,11 @@
         <p class="q-sub" id="q-sub"></p>
         <p class="q-feedback" id="q-feedback" aria-live="polite"></p>
         <div class="choices" id="choices" hidden></div>
+        <form class="type-form" id="type-form" hidden autocomplete="off">
+          <input type="text" id="type-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" />
+          <button type="submit" class="btn primary" id="type-ok">答える</button>
+          <button type="button" class="btn" id="type-skip">わからない</button>
+        </form>
         <button type="button" class="btn primary next-btn" id="next-btn" hidden>次へ</button>
       </div>
 

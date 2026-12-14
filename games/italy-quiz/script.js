@@ -24,6 +24,7 @@
   const OV_KEY = 'italy-quiz-overview';
   const INFO_KEY = 'italy-quiz-info';
   const DIR_KEY = 'italy-quiz-dir';
+  const INPUT_KEY = 'italy-quiz-input';
   const CHOICES = 4;
 
   const $ = (id) => document.getElementById(id);
@@ -78,6 +79,11 @@
   let kind = KINDS[store.get(KIND_KEY)] ? store.get(KIND_KEY) : 'region';
   // 答え方: map = 名前を見て地図をタップ、name = 地図で示した場所の名前を選ぶ
   let dir = store.get(DIR_KEY) === 'name' ? 'name' : 'map';
+  // 地図 → 名前 の回答のしかた: choice = 選択肢、ja = 日本語で入力、it = イタリア語で入力
+  let answerBy = ['ja', 'it'].includes(store.get(INPUT_KEY)) ? store.get(INPUT_KEY) : 'choice';
+  // コムーネは日本語名がないので、日本語で入力はイタリア語で入力にする
+  const inputMode = () => (answerBy === 'ja' && kind === 'comune' ? 'it' : answerBy);
+  const dirSuffix = () => (dir !== 'name' ? '' : { choice: 'name', ja: 'typeja', it: 'typeit' }[inputMode()]);
   // 出題範囲。州はいつも 'all'、県は 'all' か州の id、コムーネは県の id
   const scopes = { region: 'all', province: 'all', comune: 'P-RM' };
   let scope = 'all';
@@ -364,8 +370,9 @@
   }
   // アクセス解析の stage。州は region_all など、県は prov_all など
   // 答え方が「地図 → 名前」のときは、うしろに _name をつける (region_all_name など)
-  const stageId = (mode) => `${KINDS[kind].stage}_${mode}${dir === 'name' && mode !== 'study' ? '_name' : ''}`;
-  const bestKey = (mode) => `${kind}:${scope}:${mode}${dir === 'name' ? ':name' : ''}`;
+  // 入力のときは _typeja / _typeit
+  const stageId = (mode) => `${KINDS[kind].stage}_${mode}${dirSuffix() && mode !== 'study' ? `_${dirSuffix()}` : ''}`;
+  const bestKey = (mode) => `${kind}:${scope}:${mode}${dirSuffix() ? `:${dirSuffix()}` : ''}`;
 
   function updateTitle() {
     const noun = KINDS[kind].noun;
@@ -375,8 +382,14 @@
     fillScopeOptions();
     $('scope').value = scope;
     for (const b of document.querySelectorAll('[data-dir]')) b.setAttribute('aria-pressed', String(b.dataset.dir === dir));
+    $('input-row').hidden = dir !== 'name';
+    for (const b of document.querySelectorAll('[data-input]')) {
+      b.setAttribute('aria-pressed', String(b.dataset.input === inputMode()));
+      b.hidden = b.dataset.input === 'ja' && kind === 'comune';
+    }
     if (dir === 'name') {
-      $('lead').textContent = kind === 'sight' ? '地図の印の名所はどれ？ 名前を選ぼう！' : `地図で色がついた${noun}はどれ？ 名前を選ぼう！`;
+      const how = { choice: '名前を選ぼう！', ja: '日本語で名前を入力しよう！', it: 'イタリア語で名前を入力しよう！' }[inputMode()];
+      $('lead').textContent = kind === 'sight' ? `地図の印の名所はどれ？ ${how}` : `地図で色がついた${noun}はどれ？ ${how}`;
     } else {
       $('lead').textContent = kind === 'sight' ? '出題された名所がある州を地図でタップ！' : `出題された${noun}を地図でタップ！`;
     }
@@ -616,6 +629,7 @@
     hideOverview();
     $('next-btn').hidden = true;
     $('choices').hidden = true;
+    $('type-form').hidden = true;
     refreshBrowse();
     $('title-box').hidden = name !== 'title';
     $('question').hidden = name !== 'play';
@@ -641,7 +655,7 @@
     }
     if (!ids.length) return;
     if (mode !== 'miss') lastMode = mode;
-    quiz = { mode, dir, order: ids, index: 0, correct: 0, misses: [], startAt: performance.now(), locked: false };
+    quiz = { mode, dir, input: dir === 'name' ? inputMode() : null, order: ids, index: 0, correct: 0, misses: [], startAt: performance.now(), locked: false };
     resetMap();
     setScreen('play');
     stageTrack.start(stageId(mode), { scope, questions: ids.length, italian: $('opt-italian').checked });
@@ -857,6 +871,60 @@
     sm.textContent = kind === 'sight' ? r.place : r.it;
     b.append(sm);
   }
+  // ---------- 入力した名前の判定 ----------
+  // 日本語: ひらがなはカタカナに、ヴァ→バ など表記ゆれをそろえ、空白・中黒・＝・長音・うしろの「州」「県」を無視する
+  function normJa(t) {
+    return t.normalize('NFKC')
+      .replace(/[\u3041-\u3096]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60))
+      .replace(/ヴァ/g, 'バ').replace(/ヴィ/g, 'ビ').replace(/ヴェ/g, 'ベ').replace(/ヴォ/g, 'ボ').replace(/ヴ/g, 'ブ')
+      .replace(/[\s・･=＝\-‐–—ー〜~'’.。、,()（）]/g, '')
+      .replace(/(州|県)$/, '');
+  }
+  // イタリア語: アクセント記号・大文字小文字・空白・アポストロフィ・ハイフンを無視する
+  function normIt(t) {
+    return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, '');
+  }
+  // 正式名とちがう、よく使う呼び方
+  const ALIASES = {
+    'P-RE': ['Reggio Emilia'],
+    'P-MB': ['Monza e Brianza', 'Monza Brianza'],
+    'P-PU': ['Pesaro Urbino'],
+    'P-AO': ['Aosta'],
+    'P-BZ': ['Bozen', 'Alto Adige'],
+    'IT-23': ["Val d'Aosta", 'Vallée d\'Aoste'],
+    S05: ['Torre pendente di Pisa'],
+    S15: ['Duomo di Milano'],
+  };
+  // ( ) の中も、( ) を外したものも正解にする: 「マテーラの洞窟住居 (サッシ)」なら「サッシ」でもよい
+  const variants = (n) => (n ? [n, n.replace(/\s*\(.*?\)\s*/g, ' ').trim(), ...(n.match(/\((.*?)\)/g) || []).map((x) => x.slice(1, -1))] : []);
+  function nameKeys(r, mode) {
+    const it = [r.it, ...(r.full ? r.full.split('/') : []), ...(ALIASES[r.id] || [])].flatMap(variants).map(normIt);
+    const ja = mode === 'ja' && r.ja ? variants(r.ja).map(normJa) : [];
+    return new Set([...it, ...ja].filter(Boolean));
+  }
+  function lev(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return 2;
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  // 入力にあうものの id を返す。ぴったりがなければ、1文字ちがい (5文字以上) で、あうものが1つだけならそれ
+  function matchTyped(text, mode, target) {
+    // 「Bolzano/Bozen」のように / で区切って書いても、どちらかがあえばよい
+    const xs = [...new Set([text, ...text.split('/')].flatMap((t) => [mode === 'ja' ? normJa(t) : '', normIt(t)]))].filter(Boolean);
+    if (!xs.length) return null;
+    const items = questionItems().map((r) => ({ id: r.id, keys: nameKeys(r, mode) }));
+    const exact = items.filter((it) => xs.some((x) => it.keys.has(x))).map((it) => it.id);
+    if (exact.includes(target)) return target;
+    if (exact.length) return exact[0];
+    const near = items.filter((it) => xs.some((x) => x.length >= 5 && [...it.keys].some((k) => lev(k, x) <= 1))).map((it) => it.id);
+    return near.length === 1 ? near[0] : null;
+  }
+
   function askName() {
     const id = quiz.order[quiz.index];
     const r = itemOf(id);
@@ -874,6 +942,24 @@
       // 小さくて見えにくいときは印もつける
       const bb = paths.get(id).getBoundingClientRect();
       if (Math.max(bb.width, bb.height) < 14) showMarker(r, 'pin');
+    }
+    if (quiz.input !== 'choice') {
+      fb.textContent = quiz.input === 'ja' ? '日本語で入力してね' : 'イタリア語で入力してね';
+      $('choices').hidden = true;
+      const inp = $('type-input');
+      inp.value = '';
+      inp.readOnly = false;
+      inp.className = '';
+      inp.placeholder = quiz.input === 'ja' ? '日本語の名前' : 'Nome in italiano';
+      inp.lang = quiz.input;
+      $('type-ok').disabled = false;
+      $('type-skip').disabled = false;
+      $('type-form').hidden = false;
+      // マウスで遊んでいるときだけ入力欄にすぐ入る (スマホではキーボードで地図がかくれるので、見てから入力してもらう)
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches) inp.focus();
+      quiz.locked = false;
+      updateMeta();
+      return;
     }
     const box = $('choices');
     box.replaceChildren(...pickChoices(id).map((c) => {
@@ -902,7 +988,17 @@
       else if (b.dataset.id === chosen) b.classList.add('ng');
     }
     const fb = $('q-feedback');
-    const name = kind === 'sight' ? r.ja : nameOf(r);
+    let name = kind === 'sight' ? r.ja : nameOf(r);
+    if (quiz.input !== 'choice') {
+      const inp = $('type-input');
+      inp.readOnly = true;
+      inp.className = ok ? 'ok' : 'ng';
+      $('type-ok').disabled = true;
+      $('type-skip').disabled = true;
+      // 入力のときは、正しい書き方がわかるよう日本語とイタリア語の両方を出す
+      if (kind !== 'comune') name = `${r.ja} (${r.it})`;
+      else if (r.full) name = r.full;
+    }
     if (ok) {
       quiz.correct++;
       fb.textContent = `正解！ ${name}`;
@@ -1161,7 +1257,8 @@
     }
 
     $('r-score').textContent = `${correct} / ${total} 正解`;
-    $('r-detail').textContent = `${modeLabel(mode)}${quiz.dir === 'name' ? ' (地図 → 名前)' : ''}・タイム ${fmtTime(sec)}${correct === total ? '・パーフェクト！' : ''}`;
+    const how = { choice: '', ja: '・日本語で入力', it: '・イタリア語で入力' }[quiz.input] || '';
+    $('r-detail').textContent = `${modeLabel(mode)}${quiz.dir === 'name' ? ` (地図 → 名前${how})` : ''}・タイム ${fmtTime(sec)}${correct === total ? '・パーフェクト！' : ''}`;
     $('r-new').hidden = !isNew;
     $('r-miss').replaceChildren(...lastMisses.map((id) => {
       const li = document.createElement('li');
@@ -1205,6 +1302,24 @@
     b.addEventListener('click', () => setKind(b.dataset.kind));
   }
   $('scope').addEventListener('change', (e) => setScope(e.target.value));
+  for (const b of document.querySelectorAll('[data-input]')) {
+    b.addEventListener('click', () => {
+      answerBy = b.dataset.input;
+      store.set(INPUT_KEY, answerBy);
+      updateTitle();
+    });
+  }
+  $('type-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!quiz || quiz.locked || quiz.input === 'choice') return;
+    const text = $('type-input').value.trim();
+    if (!text) return;
+    answerName(matchTyped(text, quiz.input, quiz.order[quiz.index]));
+  });
+  $('type-skip').addEventListener('click', () => {
+    if (!quiz || quiz.locked || quiz.input === 'choice') return;
+    answerName(null);
+  });
   for (const b of document.querySelectorAll('[data-dir]')) {
     b.addEventListener('click', () => {
       dir = b.dataset.dir;
