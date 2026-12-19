@@ -78,12 +78,19 @@
 
   let kind = KINDS[store.get(KIND_KEY)] ? store.get(KIND_KEY) : 'region';
   // 答え方: map = 名前を見て地図をタップ、name = 地図で示した場所の名前を選ぶ
-  let dir = store.get(DIR_KEY) === 'name' ? 'name' : 'map';
+  let dirPick = ['name', 'capital'].includes(store.get(DIR_KEY)) ? store.get(DIR_KEY) : 'map';
+  // 州都・県都は州と県だけ。コムーネ・名所では 名前 → 地図 にする
+  let dir = 'map';
+  const syncDir = () => { dir = dirPick === 'capital' && kind !== 'region' && kind !== 'province' ? 'map' : dirPick; };
   // 地図 → 名前 の回答のしかた: choice = 選択肢、ja = 日本語で入力、it = イタリア語で入力
   let answerBy = ['ja', 'it'].includes(store.get(INPUT_KEY)) ? store.get(INPUT_KEY) : 'choice';
   // コムーネは日本語名がないので、日本語で入力はイタリア語で入力にする
   const inputMode = () => (answerBy === 'ja' && kind === 'comune' ? 'it' : answerBy);
-  const dirSuffix = () => (dir !== 'name' ? '' : { choice: 'name', ja: 'typeja', it: 'typeit' }[inputMode()]);
+  const dirSuffix = () => {
+    if (dir === 'name') return { choice: 'name', ja: 'typeja', it: 'typeit' }[inputMode()];
+    if (dir === 'capital') return { choice: 'cap', ja: 'capja', it: 'capit' }[inputMode()];
+    return '';
+  };
   // 出題範囲。州はいつも 'all'、県は 'all' か州の id、コムーネは県の id
   const scopes = { region: 'all', province: 'all', comune: 'P-RM' };
   let scope = 'all';
@@ -381,13 +388,20 @@
     $('opt-row').hidden = kind === 'comune'; // コムーネはもともとイタリア語名だけ
     fillScopeOptions();
     $('scope').value = scope;
-    for (const b of document.querySelectorAll('[data-dir]')) b.setAttribute('aria-pressed', String(b.dataset.dir === dir));
-    $('input-row').hidden = dir !== 'name';
+    syncDir();
+    for (const b of document.querySelectorAll('[data-dir]')) {
+      b.setAttribute('aria-pressed', String(b.dataset.dir === dir));
+      if (b.dataset.dir === 'capital') b.hidden = kind !== 'region' && kind !== 'province';
+    }
+    $('input-row').hidden = dir === 'map';
     for (const b of document.querySelectorAll('[data-input]')) {
       b.setAttribute('aria-pressed', String(b.dataset.input === inputMode()));
       b.hidden = b.dataset.input === 'ja' && kind === 'comune';
     }
-    if (dir === 'name') {
+    if (dir === 'capital') {
+      const how = { choice: '選択肢から選ぼう！', ja: '日本語で入力しよう！', it: 'イタリア語で入力しよう！' }[inputMode()];
+      $('lead').textContent = kind === 'region' ? `出題された州の州都は？ ${how}` : `地図で色がついた県の県都は？ ${how}`;
+    } else if (dir === 'name') {
       const how = { choice: '名前を選ぼう！', ja: '日本語で名前を入力しよう！', it: 'イタリア語で名前を入力しよう！' }[inputMode()];
       $('lead').textContent = kind === 'sight' ? `地図の印の名所はどれ？ ${how}` : `地図で色がついた${noun}はどれ？ ${how}`;
     } else {
@@ -638,7 +652,7 @@
     $('quit-btn').hidden = name !== 'play' && name !== 'study';
     $('quit-btn').textContent = name === 'study' ? 'おわる' : 'やめる';
     svg.classList.toggle('playing', name === 'play');
-    svg.classList.toggle('naming', name === 'play' && dir === 'name');
+    svg.classList.toggle('naming', name === 'play' && dir !== 'map');
     svg.classList.toggle('studying', name === 'study');
   }
 
@@ -655,7 +669,7 @@
     }
     if (!ids.length) return;
     if (mode !== 'miss') lastMode = mode;
-    quiz = { mode, dir, input: dir === 'name' ? inputMode() : null, order: ids, index: 0, correct: 0, misses: [], startAt: performance.now(), locked: false };
+    quiz = { mode, dir, input: dir !== 'map' ? inputMode() : null, order: ids, index: 0, correct: 0, misses: [], startAt: performance.now(), locked: false };
     resetMap();
     setScreen('play');
     stageTrack.start(stageId(mode), { scope, questions: ids.length, italian: $('opt-italian').checked });
@@ -673,7 +687,7 @@
   }
 
   function ask() {
-    if (quiz.dir === 'name') {
+    if (quiz.dir !== 'map') {
       askName();
       return;
     }
@@ -724,7 +738,7 @@
       }
       return;
     }
-    if (quiz.dir === 'name') return; // 地図 → 名前 では、地図にさわっても答えにしない
+    if (quiz.dir !== 'map') return; // 地図 → 名前 や 州都・県都 では、地図にさわっても答えにしない
     if (quiz.locked) return;
     if (kind === 'sight') {
       answerSight(id);
@@ -847,6 +861,13 @@
 
   // ---------- 地図 → 名前 (地図で示した場所の名前を選ぶ) ----------
   const itemOf = (id) => (kind === 'sight' ? sightById.get(id) : byId.get(id));
+  // 州都・県都。2つ以上あるところは並べて1つの答えにする (どれを答えても正解)
+  function capitalOf(id) {
+    const cs = CAPITALS[id];
+    return { id, cities: cs, ja: cs.map((c) => c.ja).join('・'), it: cs.map((c) => c.it).join(', '), x: cs[0].x, y: cs[0].y };
+  }
+  // 答えるもの: 地図 → 名前 ならその州・県など、州都・県都ならその都市
+  const answerOf = (id) => (quiz && quiz.dir === 'capital' ? capitalOf(id) : itemOf(id));
   // まちがいの選択肢。州・県・コムーネは近くにあるものからまぜて選ぶ (遠すぎるとすぐわかるので)
   // 名所は同じ州のものだと場所で区別できないので、ほかの州の名所から選ぶ
   function pickChoices(targetId) {
@@ -858,12 +879,12 @@
       pool.sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y));
       pool = shuffle(pool.slice(0, 8));
     }
-    return shuffle([t, ...pool.slice(0, CHOICES - 1)]);
+    return shuffle([t, ...pool.slice(0, CHOICES - 1)]).map((r) => answerOf(r.id));
   }
   function choiceLabel(r, b) {
     const italian = $('opt-italian').checked;
     if (kind === 'comune' || italian) {
-      b.textContent = kind === 'comune' ? r.full || r.it : r.it;
+      b.textContent = kind === 'comune' ? r.full || r.it : r.it.replace(/, /g, '・');
       return;
     }
     b.textContent = r.ja;
@@ -895,9 +916,22 @@
     S05: ['Torre pendente di Pisa'],
     S15: ['Duomo di Milano'],
   };
+  // 州都・県都のよく使う呼び方
+  const CITY_ALIASES = {
+    "Reggio nell'Emilia": ['Reggio Emilia'],
+    'Reggio di Calabria': ['Reggio Calabria'],
+  };
   // ( ) の中も、( ) を外したものも正解にする: 「マテーラの洞窟住居 (サッシ)」なら「サッシ」でもよい
   const variants = (n) => (n ? [n, n.replace(/\s*\(.*?\)\s*/g, ' ').trim(), ...(n.match(/\((.*?)\)/g) || []).map((x) => x.slice(1, -1))] : []);
   function nameKeys(r, mode) {
+    if (r.cities) {
+      const keys = new Set();
+      for (const c of r.cities) {
+        for (const k of nameKeys({ ...c, id: '' }, mode)) keys.add(k);
+        for (const a of CITY_ALIASES[c.it] || []) keys.add(normIt(a));
+      }
+      return keys;
+    }
     const it = [r.it, ...(r.full ? r.full.split('/') : []), ...(ALIASES[r.id] || [])].flatMap(variants).map(normIt);
     const ja = mode === 'ja' && r.ja ? variants(r.ja).map(normJa) : [];
     return new Set([...it, ...ja].filter(Boolean));
@@ -917,7 +951,7 @@
     // 「Bolzano/Bozen」のように / で区切って書いても、どちらかがあえばよい
     const xs = [...new Set([text, ...text.split('/')].flatMap((t) => [mode === 'ja' ? normJa(t) : '', normIt(t)]))].filter(Boolean);
     if (!xs.length) return null;
-    const items = questionItems().map((r) => ({ id: r.id, keys: nameKeys(r, mode) }));
+    const items = questionItems().map((r) => ({ id: r.id, keys: nameKeys(answerOf(r.id), mode) }));
     const exact = items.filter((it) => xs.some((x) => it.keys.has(x))).map((it) => it.id);
     if (exact.includes(target)) return target;
     if (exact.length) return exact[0];
@@ -933,6 +967,18 @@
     $('q-sub').textContent = kind === 'sight' ? `${regionById.get(r.reg).ja}州` : '';
     const fb = $('q-feedback');
     fb.textContent = '名前を選んでね';
+    if (quiz.dir === 'capital') {
+      // 州は名前を出して州都を聞く。県は名前を出すと県都とほとんど同じなので、地図の場所だけで聞く
+      if (kind === 'region') {
+        const italian = $('opt-italian').checked;
+        $('q-name').textContent = `${italian ? r.it : r.ja}州の州都は？`;
+        $('q-sub').textContent = italian ? '' : r.it;
+      } else {
+        $('q-name').textContent = '色がついた県の県都は？';
+        $('q-sub').textContent = `${regionById.get(r.reg).ja}州`;
+      }
+      fb.textContent = '選んでね';
+    }
     fb.className = 'q-feedback';
     if (kind === 'sight') {
       showMarker(r, 'pin');
@@ -950,7 +996,9 @@
       inp.value = '';
       inp.readOnly = false;
       inp.className = '';
-      inp.placeholder = quiz.input === 'ja' ? '日本語の名前' : 'Nome in italiano';
+      inp.placeholder = quiz.dir === 'capital'
+        ? (quiz.input === 'ja' ? `${KINDS[kind].noun}都の名前` : 'Capoluogo in italiano')
+        : (quiz.input === 'ja' ? '日本語の名前' : 'Nome in italiano');
       inp.lang = quiz.input;
       $('type-ok').disabled = false;
       $('type-skip').disabled = false;
@@ -989,7 +1037,9 @@
     }
     const fb = $('q-feedback');
     let name = kind === 'sight' ? r.ja : nameOf(r);
-    if (quiz.input !== 'choice') {
+    const cap = quiz.dir === 'capital' ? capitalOf(target) : null;
+    if (cap) name = `${cap.ja} (${cap.it})`;
+    if (quiz.input !== 'choice' && !cap) {
       const inp = $('type-input');
       inp.readOnly = true;
       inp.className = ok ? 'ok' : 'ng';
@@ -998,6 +1048,13 @@
       // 入力のときは、正しい書き方がわかるよう日本語とイタリア語の両方を出す
       if (kind !== 'comune') name = `${r.ja} (${r.it})`;
       else if (r.full) name = r.full;
+    }
+    if (quiz.input !== 'choice') {
+      const inp = $('type-input');
+      inp.readOnly = true;
+      inp.className = ok ? 'ok' : 'ng';
+      $('type-ok').disabled = true;
+      $('type-skip').disabled = true;
     }
     if (ok) {
       quiz.correct++;
@@ -1036,7 +1093,13 @@
     }
     const tp = paths.get(target);
     tp.setAttribute('class', `region ${ok ? 'ok' : 'target'}`);
-    showLabel(target);
+    // 県都が県と同じ名前のときは、同じ名前が2つ並ばないよう県の名前は出さない
+    if (!cap || cap.ja !== nameOf(r)) showLabel(target);
+    if (cap) {
+      // 州都・県都の場所に印と名前を出す
+      showMarker(cap);
+      showLabel('cap', '', { x: cap.x, y: cap.y, place: cap.cities[0].ja });
+    }
     // まちがえたときは、選んだ名前の場所も赤く見せる
     let cp = null;
     let cpClass = '';
@@ -1053,6 +1116,7 @@
         hideLabel(chosen);
       }
       hideLabel(target);
+      hideLabel('cap');
       clearMarker();
       tp.setAttribute('class', `region done ${ok ? 'ok' : 'ng'}`);
       next();
@@ -1187,6 +1251,24 @@
     $('ov-where').textContent = where;
     const dl = $('ov-info');
     dl.replaceChildren();
+    if (kind !== 'comune' && CAPITALS[id]) {
+      const dt = document.createElement('dt');
+      dt.textContent = kind === 'province' ? '県都' : '州都';
+      const dd = document.createElement('dd');
+      CAPITALS[id].forEach((c, i) => {
+        if (i) dd.append('・');
+        const a = document.createElement('a');
+        a.textContent = c.ja;
+        a.href = googleUrl(`${c.ja} ${c.it} イタリア`);
+        a.target = '_blank';
+        a.rel = 'noopener';
+        dd.append(a);
+        const sm = document.createElement('small');
+        sm.textContent = ` ${c.it}`;
+        dd.append(sm);
+      });
+      dl.append(dt, dd);
+    }
     for (const [key, label] of [['s', '名所'], ['p', '名産'], ['d', '料理']]) {
       const src = sources.find(([x]) => INFO[x.id] && INFO[x.id][key]);
       if (!src) continue;
@@ -1258,7 +1340,8 @@
 
     $('r-score').textContent = `${correct} / ${total} 正解`;
     const how = { choice: '', ja: '・日本語で入力', it: '・イタリア語で入力' }[quiz.input] || '';
-    $('r-detail').textContent = `${modeLabel(mode)}${quiz.dir === 'name' ? ` (地図 → 名前${how})` : ''}・タイム ${fmtTime(sec)}${correct === total ? '・パーフェクト！' : ''}`;
+    const dirName = { name: '地図 → 名前', capital: kind === 'region' ? '州都' : '県都' }[quiz.dir];
+    $('r-detail').textContent = `${modeLabel(mode)}${dirName ? ` (${dirName}${how})` : ''}・タイム ${fmtTime(sec)}${correct === total ? '・パーフェクト！' : ''}`;
     $('r-new').hidden = !isNew;
     $('r-miss').replaceChildren(...lastMisses.map((id) => {
       const li = document.createElement('li');
@@ -1273,6 +1356,8 @@
           showOverview(s);
         });
         li.append(b);
+      } else if (quiz.dir === 'capital') {
+        li.textContent = `${nameOf(byId.get(id))}: ${capitalOf(id).ja}`;
       } else {
         li.textContent = nameOf(byId.get(id));
       }
@@ -1322,8 +1407,8 @@
   });
   for (const b of document.querySelectorAll('[data-dir]')) {
     b.addEventListener('click', () => {
-      dir = b.dataset.dir;
-      store.set(DIR_KEY, dir);
+      dirPick = b.dataset.dir;
+      store.set(DIR_KEY, dirPick);
       updateTitle();
     });
   }
