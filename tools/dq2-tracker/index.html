@@ -296,10 +296,15 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 #mtList{padding:0}
 #mtList .empty{padding:14px}
 .mt-top,.mt-reg{margin-bottom:12px}
-.mt-big{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
-.mt-big .k{display:block;font-size:13px;font-weight:700;color:var(--mute)}
-.mt-big b{font:700 40px/1.1 var(--fn);color:var(--acc);font-variant-numeric:tabular-nums}
-.mt-big div+div b{color:var(--gold)}
+.mt-big{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:4px;align-items:end;text-align:center}
+.mt-big .k{display:block;font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
+.mt-big b{font:700 34px/1.1 var(--fn);color:var(--ink);font-variant-numeric:tabular-nums}
+.mt-big .op{font:700 24px/1.4 var(--fn);color:var(--mute)}
+.mt-big .rest b{color:var(--gold)}.mt-big .rest.zero b{color:var(--acc)}
+.mt-bin{display:flex;align-items:center;gap:8px;margin-top:14px}
+.mt-bin label,.mt-bin span{font-weight:700}
+.mt-bin input{width:5em;min-height:48px;font-size:18px;text-align:center}
+.mt-bin .btn{flex:1;min-height:48px}
 .mt-in{display:flex;gap:8px}
 .mt-in select{flex:1;min-height:52px;font-size:16px}
 .mt-in select.isnext{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 25%,transparent);font-weight:700}
@@ -353,8 +358,9 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 
 <section id="micro" hidden>
 <div class="card mt-top">
-<div class="mt-big"><div><span class="k">完了数</span><b id="mtDone">0</b></div><div><span class="k">未達成数</span><b id="mtLeft">—</b></div></div>
-<p class="mini" id="mtTopN" style="margin:6px 0 0"></p>
+<div class="mt-big"><div><span class="k">戦闘回数</span><b id="mtBat">0</b></div><span class="op">−</span><div><span class="k">達成数</span><b id="mtDone">0</b></div><span class="op">=</span><div class="rest"><span class="k">残タスク数</span><b id="mtLeft">0</b></div></div>
+<div class="mt-bin"><label for="mtBN">戦闘</label><input type="number" inputmode="numeric" min="1" max="999" id="mtBN" value="5"><span>回</span><button class="btn pri" id="mtBReg">戦闘を登録</button></div>
+<div class="mt-sub"><span class="mini" id="mtBLast"></span><button class="btn sm" id="mtBUndo">直前の戦闘登録を取り消す</button></div>
 </div>
 <div class="card mt-reg">
 <h2>実績を登録</h2>
@@ -365,7 +371,7 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 <details class="card mt-hist"><summary>登録の履歴 <span class="mini" id="mtHN"></span></summary><ol id="mtHist"></ol></details>
 <div class="card">
 <h2>目標</h2>
-<p class="note" style="margin:0 0 10px">戦闘を1回するごとに、現実の小さなタスクを1つこなして「実績を登録」で登録します。知識の目標は上から順に回し（サーキット）、次にやる目標に色が付きます。▲▼で順番を入れ替えられます。同じカテゴリの中で達成率（実績数÷目標数）の差が5ポイント以上開くと警告が出ます。この記録は総合達成率には含めず、登録した時点ですぐ保存されます。</p>
+<p class="note" style="margin:0 0 10px">戦闘を1回するごとに、現実の小さなタスクを1つこなします。戦闘したら上の「戦闘を登録」で回数を記録し、こなしたタスクは「実績を登録」で登録します。「戦闘回数 − 達成数」が残タスク数です。知識の目標は上から順に回し（サーキット）、次にやる目標に色が付きます。▲▼で順番を入れ替えられます。同じカテゴリの中で達成率（実績数÷目標数）の差が5ポイント以上開くと警告が出ます。この記録は総合達成率には含めず、登録した時点ですぐ保存されます。</p>
 <div class="mt-goals" id="mtGoals"></div>
 <div style="margin-top:10px"><button class="btn sm" id="mtGAdd">＋ 目標を追加</button></div>
 </div>
@@ -791,8 +797,9 @@ function renderMicro(){const m=MT();m.rows=m.rows.filter(r=>r.sel);const g=m.goa
     $("mtA"+i).textContent=T?`${a} / ${T}`:a;$("mtB"+i).style.width=(T?Math.min(100,a/T*100):0)+"%";
     const box=el.closest(".mtg");box.classList.toggle("ok",T>0&&a>=T);box.classList.toggle("next",i===nx);box.classList.toggle("ex",catOf(m,i)==="e");box.classList.remove("lag")});
   /* 集計 */
-  $("mtDone").textContent=m.rows.length;$("mtLeft").textContent=anyT?left:"—";
-  $("mtTopN").textContent=anyT?"未達成数は、目標数を入れた目標の「目標数−実績数」の合計です。":"目標数を入れると、未達成数が出ます。";
+  const bl=m.blog||[],bat=bl.reduce((a,x)=>a+(+x.n||0),0),rest=bat-m.rows.length;
+  $("mtBat").textContent=bat;$("mtDone").textContent=m.rows.length;$("mtLeft").textContent=Math.max(0,rest);$("mtLeft").closest(".rest").classList.toggle("zero",rest<=0);
+  $("mtBLast").textContent=bl.length?`直前：${bl[bl.length-1].n}回（${fmtD(bl[bl.length-1].at)}）`+(rest<0?` ／ 達成数が戦闘回数より${-rest}多い`:""):"戦闘したら回数を入れて登録します。";$("mtBUndo").disabled=!bl.length;
   /* 登録欄 */
   const opts=[];g.forEach((v,i)=>{if(v&&!opts.some(o=>o.v===v))opts.push({v,i})});
   const nxName=nx>=0?g[nx]:"";if(mtPick&&!opts.some(o=>o.v===mtPick))mtPick=null;const cur=mtPick||nxName||(opts[0]||{}).v||"";
@@ -807,6 +814,8 @@ function renderMicro(){const m=MT();m.rows=m.rows.filter(r=>r.sel);const g=m.goa
   /* 履歴（新しい順に50件まで） */
   $("mtHN").textContent=m.rows.length?`（${m.rows.length}件）`:"";
   $("mtHist").innerHTML=m.rows.length?m.rows.slice(-50).reverse().map(r=>`<li><span class="no">${r.no}</span><span class="v">${esc(r.sel)}</span><span class="mini">${fmtD(r.done||r.at)}</span></li>`).join(""):`<li class="mini">まだ登録がありません。</li>`}
+$("mtBReg").addEventListener("click",()=>{const n=Math.floor(+$("mtBN").value);if(!(n>=1&&n<=999)){toast("戦闘回数は1〜999で入れてください");return}const m=MT();(m.blog=m.blog||[]).push({n,at:Date.now()});saveMicro();renderMicro();toast(`戦闘${n}回を登録しました`)});
+$("mtBUndo").addEventListener("click",()=>{const m=MT(),bl=m.blog||[];if(!bl.length)return;const x=bl[bl.length-1];if(!confirm(`直前の戦闘登録（${x.n}回）を取り消しますか？`))return;bl.pop();saveMicro();renderMicro();toast("直前の戦闘登録を取り消しました")});
 $("mtSel").addEventListener("change",e=>{mtPick=e.target.value;renderMicro()});
 $("mtReg").addEventListener("click",()=>{const m=MT();const v=$("mtSel").value;if(!v)return;const no=(m.rows.length?Math.max(...m.rows.map(r=>r.no||0)):0)+1;const at=Date.now();
   m.rows.push({no,sel:v,at,done:at});mtPick=null;saveMicro();renderMicro();toast(`「${v}」を登録しました（${no}回目）`)});
