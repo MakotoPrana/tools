@@ -433,15 +433,15 @@ function renderWorld() {
   $("wList").innerHTML = cards($("wQ").value.trim());
 }
 /* ---------- 統計 ---------- */
-// 離陸空港と着陸空港の全組み合わせの集計。空港データを読み込まなくても出せるように、空港数は国の一覧の数を使う
-function pairStats(c) {
-  const s = G.c[c.id] || blank(c.id), land = new Set(), from = new Set();
-  const n = c.tiers.reduce((m, t) => m + t[3], 0) + s.custom.length - Object.keys(s.ex).length;
-  let done = 0;
-  for (const k in s.runs) if (!s.ex[k]) for (const id in s.runs[k].L) if (s.runs[k].L[id].on && !s.ex[id]) { done++; from.add(k); land.add(id); }
-  return { c, n, done, all: n * n, from: from.size, land: land.size };
+// 国の全ての飛行場のうち、着陸した数。離陸空港が違っても同じ飛行場は1つと数える。
+// 空港データを読み込まなくても出せるように、飛行場の数は国の一覧の数を使う
+function landStats(c) {
+  const s = G.c[c.id] || blank(c.id), land = new Set();
+  const all = c.tiers.reduce((m, t) => m + t[3], 0) + s.custom.length - Object.keys(s.ex).length;
+  for (const r of Object.values(s.runs)) for (const id in r.L) if (r.L[id].on && !s.ex[id]) land.add(id);
+  return { c, all, done: land.size };
 }
-// 組み合わせはとても多いので、小さい割合でも 0% にならないように、0 でない桁から2桁まで出す (切り捨て)
+// 飛行場の多い国でも、小さい割合が 0% にならないように、0 でない桁から2桁まで出す (切り捨て)
 function finePct(a, b) {
   if (!a || !b) return "0%";
   if (a >= b) return "100%";
@@ -449,21 +449,20 @@ function finePct(a, b) {
   return (Math.floor(p * 10 ** k + 1e-9) / 10 ** k).toFixed(k) + "%";
 }
 function renderStat() {
-  const A = COUNTRIES.map(pairStats), sum = (k) => A.reduce((m, r) => m + r[k], 0), num = (x) => x.toLocaleString();
+  const A = COUNTRIES.map(landStats), sum = (k) => A.reduce((m, r) => m + r[k], 0), num = (x) => x.toLocaleString();
   const put = (id, r, facts) => {
     $(id + "P").textContent = finePct(r.done, r.all);
-    $(id + "N").textContent = `${num(r.done)} / ${num(r.all)} 通り`;
+    $(id + "N").textContent = `${num(r.done)} / ${num(r.all)} 飛行場に着陸`;
     $(id + "B").innerHTML = bar(r.done, r.all);
     $(id + "F").innerHTML = facts.map((f) => `<div>${f[0]}<b>${f[1]}</b></div>`).join("");
   };
   const now = CTY[$("stC").value] ? $("stC").value : cur;
   $("stC").innerHTML = [...new Set(COUNTRIES.map((c) => c.area))].map((a) => `<optgroup label="${a}">${COUNTRIES.filter((c) => c.area === a).sort((x, y) => x.ja.localeCompare(y.ja, "ja")).map((c) => `<option value="${c.id}"${c.id === now ? " selected" : ""}>${c.ja}</option>`).join("")}</optgroup>`).join("");
   const r = A.find((x) => x.c.id === now), t = { done: sum("done"), all: sum("all") };
-  const facts = (x) => [["離陸に使った空港", `${num(x.from)} / ${num(x.n)}`], ["着陸した空港", `${num(x.land)} / ${num(x.n)}`]];
-  put("st", r, facts(r));
-  put("sa", t, [["飛んだ国", `${A.filter((x) => x.done).length} / ${A.length}`], ...facts({ from: sum("from"), land: sum("land"), n: sum("n") })]);
+  put("st", r, [["残り", `${num(r.all - r.done)} 飛行場`]]);
+  put("sa", t, [["残り", `${num(t.all - t.done)} 飛行場`], ["着陸した国", `${A.filter((x) => x.done).length} / ${A.length}`]]);
   $("stL").innerHTML = A.filter((x) => x.done).sort((x, y) => y.done - x.done).map((x) => `<button data-stat="${x.c.id}" aria-current="${x.c.id === now}"><span><b>${x.c.ja}</b><b>${finePct(x.done, x.all)}</b></span>
-<small>${num(x.done)} / ${num(x.all)} 通り・離陸 ${num(x.from)} 空港・着陸 ${num(x.land)} 空港</small></button>`).join("") || `<div class="empty">着陸を記録すると、ここに並びます</div>`;
+<div class="bar">${bar(x.done, x.all)}</div><small>${num(x.done)} / ${num(x.all)} 飛行場</small></button>`).join("") || `<div class="empty">着陸を記録すると、ここに並びます</div>`;
 }
 $("stC").onchange = renderStat;
 function showPick() { opening++; show("pick"); $("pickQ").value = ""; $("pickList").innerHTML = cards(); }

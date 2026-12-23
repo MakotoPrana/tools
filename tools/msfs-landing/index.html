@@ -176,12 +176,12 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 <p class="note">国を押すと、その国の記録に切り替わります。ほかの国の記録は残ります。合計と達成率は、各国でいま使っている離陸空港の記録で計算しています。</p>
 </section>
 <section id="stat">
-<div class="card"><h2>選んだ国の全組み合わせ</h2><select id="stC" aria-label="統計を見る国"></select>
+<div class="card"><h2>選んだ国</h2><select id="stC" aria-label="統計を見る国"></select>
 <div class="big" style="margin-top:12px"><b id="stP"></b><span id="stN"></span></div><div class="bar" id="stB"></div><div class="facts" id="stF"></div></div>
 <div class="card"><h2>全ての国の合計</h2>
 <div class="big"><b id="saP"></b><span id="saN"></span></div><div class="bar" id="saB"></div><div class="facts" id="saF"></div></div>
-<h2>飛んだ国の内訳</h2><div class="cty" id="stL"></div>
-<p class="note">「どこから離陸して、どこに着陸したか」の組み合わせを数えています。同じ組み合わせは何度飛んでも1つです。同じ空港に戻る飛行も1つの組み合わせに数え、国をまたぐ飛行は含みません。</p>
+<h2>着陸した国の内訳</h2><div class="cty" id="stL"></div>
+<p class="note">一度でも着陸した飛行場の数です。全ての離陸空港の記録を合わせ、同じ飛行場は1つと数えます。</p>
 <p class="note">設定の「着陸の対象」に関係なく、全ての飛行場が対象です。「対象から外す」を押した空港は除き、自分で追加した空港は含みます。</p>
 </section>
 <section id="set">
