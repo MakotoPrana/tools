@@ -1,0 +1,373 @@
+"""国ごとの空港と地図のデータ (data/*.js) を作る。
+
+使い方: python build_data.py <airports.csv> <runways.csv> <ne_10m_admin_1_states_provinces.geojson> <mapshaper>
+- 空港: https://github.com/davidmegginson/ourairports-data (パブリックドメイン)
+- 地図: https://github.com/nvkelso/natural-earth-vector (パブリックドメイン)
+  イタリアだけは games/italy-quiz/regions.js (ISTAT, CC BY 4.0) を使う
+- 必要なもの: pip install pyproj shapely、npm install mapshaper@0.6 (最後の引数は node_modules/.bin/mapshaper)
+
+data/countries.js … 国の一覧と区分ごとの空港数。最初に読む
+data/XX.js        … 州などの境界と空港。国を選んだときに読む
+data/XX-more.js   … コードのない飛行場。対象にしたときだけ読む
+空港の id は進捗の保存に使うので、作り直すときは既存の id が消えたり変わったりしていないか確かめること。
+"""
+import collections
+import csv
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from pyproj import Transformer
+from shapely.geometry import Point, shape
+from shapely.strtree import STRtree
+
+HERE = Path(__file__).resolve().parent
+QUIZ = HERE.parents[1] / "games/italy-quiz"
+JA = dict(line.split(" ", 1) for line in (HERE / "names_ja.txt").read_text("utf-8").splitlines()
+          if line and line[0] != "#")
+
+SMALL = "コードのない飛行場"
+SMALL_D = "草地の滑走路・私有の飛行場など。ゲームに無いものも多く含みます"
+T3 = [[1, "主な空港", "旅客空港・軍の基地など"], [2, "ICAOコードのある小さな飛行場", ""], [3, SMALL, SMALL_D]]
+T4 = [[1, "大きな空港", "主要都市の空港"], [2, "中規模の空港", "地方の旅客空港・軍の基地など"],
+      [3, "ICAOコードのある小さな飛行場", ""], [4, SMALL, SMALL_D]]
+NE = "地図: Natural Earth（パブリックドメイン）を簡略化。"
+
+# maps: (州の条件, 投影, 簡略化, 省く島の大きさ, 配置)。配置は (左, 上, 横幅)。1つ目が本体で横 1000
+COUNTRIES = {
+    "IT": dict(ja="イタリア", unit="州", icao="LI[A-Z]{2}", dep="LIRF", tiers=T3, on=[1, 2],
+               credit="州の境界: ISTAT (CC BY 4.0) / openpolis geojson-italy を簡略化。小さな島の輪郭は省いています。"),
+    "JP": dict(ja="日本", unit="都道府県", icao="R[JO][A-Z]{2}", dep="RJTT", tiers=T3, on=[1, 2],
+               credit=NE + "南鳥島は実際より西に寄せて描いています。",
+               maps=[(None, "+proj=lcc +lat_1=30 +lat_2=42 +lat_0=36 +lon_0=136 +ellps=WGS84", "30%", "4km2", None)]),
+    "GB": dict(ja="イギリス", unit="地域", icao="EG[A-Z]{2}", dep="EGLL", tiers=T3, on=[1, 2], credit=NE,
+               maps=[(None, "+proj=tmerc +lat_0=55 +lon_0=-3 +ellps=WGS84", "25%", "5km2", None)]),
+    "FR": dict(ja="フランス", unit="地域圏", icao="LF[A-Z]{2}", dep="LFPG", tiers=T3, on=[1, 2],
+               credit=NE + "本土とコルシカ島が対象です。",
+               maps=[(None, "+proj=lcc +lat_1=44 +lat_2=49 +lat_0=46.5 +lon_0=3 +ellps=WGS84", "25%", "8km2", None)]),
+    "US": dict(ja="アメリカ", unit="州", icao="[KP][A-Z]{3}", dep="KJFK", tiers=T4, on=[1, 2],
+               credit=NE + "アラスカとハワイは縮尺を変えて左下に描いています。",
+               maps=[(lambda r: r not in ("US-AK", "US-HI"),
+                      "+proj=aea +lat_1=29.5 +lat_2=45.5 +lat_0=37.5 +lon_0=-96 +ellps=WGS84", "5%", "60km2", None),
+                     (lambda r: r == "US-AK",
+                      "+proj=aea +lat_1=55 +lat_2=65 +lat_0=50 +lon_0=-154 +ellps=WGS84", "3%", "150km2", (0, 560, 330)),
+                     (lambda r: r == "US-HI",
+                      "+proj=aea +lat_1=19 +lat_2=22 +lat_0=20.5 +lon_0=-157.5 +ellps=WGS84", "20%", "20km2", (355, 690, 150))]),
+}
+for v in COUNTRIES.values():
+    v["area"] = "アジア・北米" if v["ja"] in ("日本", "アメリカ") else "ヨーロッパ"
+
+# ヨーロッパのそのほかの国。国: (日本語名, 地域の呼び方, ICAOコードの頭, 初めの離陸空港)
+# 地域の呼び方が空の国は小さいので地域に分けない。空港の無い国 (アンドラ・リヒテンシュタイン・モナコ・バチカン) は入れない
+EUROPE = {
+    "AL": ("アルバニア", "", "LA", "LATI"), "AT": ("オーストリア", "州", "LO", "LOWW"),
+    "BY": ("ベラルーシ", "州", "UM", "UMMS"), "BE": ("ベルギー", "州", "EB", "EBBR"),
+    "BA": ("ボスニア・ヘルツェゴビナ", "", "LQ", "LQSA"), "BG": ("ブルガリア", "州", "LB", "LBSF"),
+    "HR": ("クロアチア", "郡", "LD", "LDZA"), "CY": ("キプロス", "", "LC", "LCLK"),
+    "CZ": ("チェコ", "州", "LK", "LKPR"), "DK": ("デンマーク", "地域", "EK", "EKCH"),
+    "EE": ("エストニア", "県", "EE", "EETN"), "FI": ("フィンランド", "県", "EF", "EFHK"),
+    "DE": ("ドイツ", "州", "ED|ET", "EDDF"), "GR": ("ギリシャ", "地方", "LG", "LGAV"),
+    "HU": ("ハンガリー", "地方", "LH", "LHBP"), "IS": ("アイスランド", "地域", "BI", "BIKF"),
+    "IE": ("アイルランド", "地方", "EI", "EIDW"), "XK": ("コソボ", "", "BK", "BKPR"),
+    "LV": ("ラトビア", "地方", "EV", "EVRA"), "LT": ("リトアニア", "県", "EY", "EYVI"),
+    "LU": ("ルクセンブルク", "", "EL", "ELLX"), "MT": ("マルタ", "", "LM", "LMML"),
+    "MD": ("モルドバ", "", "LU", "LUKK"), "ME": ("モンテネグロ", "", "LY", "LYPG"),
+    "NL": ("オランダ", "州", "EH", "EHAM"), "MK": ("北マケドニア", "", "LW", "LWSK"),
+    "NO": ("ノルウェー", "県", "EN", "ENGM"), "PL": ("ポーランド", "県", "EP", "EPWA"),
+    "PT": ("ポルトガル", "県", "LP", "LPPT"), "RO": ("ルーマニア", "県", "LR", "LROP"),
+    "RU": ("ロシア", "連邦構成主体", "U[A-Z]|X[A-Z]", "UUEE"), "SM": ("サンマリノ", "", "LI", "LIKD"),
+    "RS": ("セルビア", "郡", "LY", "LYBE"), "SK": ("スロバキア", "県", "LZ", "LZIB"),
+    "SI": ("スロベニア", "地方", "LJ", "LJLJ"), "ES": ("スペイン", "自治州", "LE|GC|GE|GS", "LEMD"),
+    "SE": ("スウェーデン", "県", "ES", "ESSA"), "CH": ("スイス", "州", "LS", "LSZH"),
+    "TR": ("トルコ", "県", "LT", "LTFM"), "UA": ("ウクライナ", "州", "UK", "UKBB"),
+}
+# 離れた島などを左下や右下の空いた所に描く国。(州の id, 配置 (左, 上, 横幅))
+INSETS = {"NO": [("NO-21", (600, 800, 330))], "ES": [("ES-CN", (640, 800, 330))],
+          "PT": [("PT-20", (-1150, 1250, 950)), ("PT-30", (-650, 1850, 250))]}
+INSET_NOTE = {"NO": "スヴァールバル諸島とヤンマイエン島", "ES": "カナリア諸島", "PT": "アゾレス諸島とマデイラ諸島"}
+for c, (ja, unit, icao, dep) in EUROPE.items():
+    COUNTRIES[c] = dict(ja=ja, unit=unit or "地域", icao=f"(?:{icao})[A-Z]{{2}}", dep=dep, tiers=T3, on=[1, 2], area="ヨーロッパ", near=True,
+                        credit=NE + (INSET_NOTE[c] + "は位置と縮尺を変えて描いています。" if c in INSETS else ""))
+WHOLE = {c for c, v in EUROPE.items() if not v[1]}
+# Natural Earth の region でまとめる国
+GROUPS = {
+    "LV": {"Kurzeme": "クルゼメ", "Latgale": "ラトガレ", "Riga": "リガ", "Vidzeme": "ヴィゼメ", "Zemgale": "ゼムガレ"},
+    "HU": {"Central Hungary": "中央ハンガリー", "Central Transdanubia": "中央ドナウ川西岸", "Great Southern Plain": "南部大平原",
+           "Northern Great Plain": "北部大平原", "Northern Hungary": "北部ハンガリー", "Southern Transdanubia": "南ドナウ川西岸",
+           "Western Transdanubia": "西ドナウ川西岸"},
+    "IE": {"Border": "ボーダー", "Dublin": "ダブリン", "Mid-East": "ミッドイースト", "Mid-West": "ミッドウェスト",
+           "Midlands": "ミッドランズ", "South-East": "サウスイースト", "South-West": "サウスウェスト", "West": "ウェスト"},
+    "SI": {"Obalno-kraška": "沿岸カルスト", "Pomurska": "ポムルスカ", "Gorenjska": "ゴレンスカ", "Goriška": "ゴリシュカ",
+           "Podravska": "ポドラウスカ", "Koroška": "コロシュカ", "Savinjska": "サヴィニスカ", "Spodnjeposavska": "ポサウスカ",
+           "Jugovzhodna Slovenija": "南東スロベニア", "Notranjsko-kraška": "ノトランスカ＝カルスト",
+           "Osrednjeslovenska": "中央スロベニア", "Zasavska": "ザサウスカ"},
+    "ES": {"Ceuta": "セウタ", "Melilla": "メリリャ", "Foral de Navarra": "ナバーラ", "País Vasco": "バスク", "Aragón": "アラゴン",
+           "Cataluña": "カタルーニャ", "Extremadura": "エストレマドゥーラ", "Andalucía": "アンダルシア", "Galicia": "ガリシア",
+           "Castilla y León": "カスティーリャ・イ・レオン", "Valenciana": "バレンシア", "Murcia": "ムルシア", "Asturias": "アストゥリアス",
+           "Cantabria": "カンタブリア", "Canary Is.": "カナリア諸島", "Islas Baleares": "バレアレス諸島", "La Rioja": "ラ・リオハ",
+           "Castilla-La Mancha": "カスティーリャ＝ラ・マンチャ", "Madrid": "マドリード"},
+}
+# Natural Earth の日本語名の直し
+FIX = {"CZ-PL": "プルゼニ州", "CZ-ZL": "ズリン州", "RU-ALT": "アルタイ地方", "UA-30": "キーウ", "UA-32": "キーウ州",
+       "UA-51": "オデーサ州", "LT-AL": "アリートゥス県", "RS-13": "ポモラヴリェ郡"}
+# Natural Earth は古い県のままなので、いまの県にまとめ直す
+NO_NEW = {"01": ("31", "エストフォル県"), "02": ("32", "アーケシュフース県"), "03": ("03", "オスロ"), "04": ("34", "インランデ県"),
+          "05": ("34", "インランデ県"), "06": ("33", "ブスケルー県"), "07": ("39", "ヴェストフォル県"), "08": ("40", "テレマルク県"),
+          "09": ("42", "アグデル県"), "10": ("42", "アグデル県"), "11": ("11", "ローガラン県"), "12": ("46", "ヴェストラン県"),
+          "14": ("46", "ヴェストラン県"), "15": ("15", "ムーレ・オ・ロムスダール県"), "16": ("50", "トロンデラーグ県"),
+          "17": ("50", "トロンデラーグ県"), "18": ("18", "ヌールラン県"), "19": ("55", "トロムス県"), "20": ("56", "フィンマルク県"),
+          "21": ("21", "スヴァールバル諸島とヤンマイエン島")}
+# 離れすぎている空港の地図の位置
+MOVED = {"RJAM": (985, None), "ENJA": (570, 1150)}
+NO_KEEP = {f"NO-{k}" for k in NO_NEW if k < "21"}
+GB = {"England": ("GB-ENG", "イングランド"), "Scotland": ("GB-SCT", "スコットランド"),
+      "Wales": ("GB-WLS", "ウェールズ"), "Northern Ireland": ("GB-NIR", "北アイルランド")}
+FR = {"ARA": "オーヴェルニュ＝ローヌ＝アルプ", "BFC": "ブルゴーニュ＝フランシュ＝コンテ", "BRE": "ブルターニュ",
+      "CVL": "サントル＝ヴァル・ド・ロワール", "COR": "コルシカ島", "GES": "グラン・テスト", "HDF": "オー＝ド＝フランス",
+      "IDF": "イル＝ド＝フランス", "NOR": "ノルマンディー", "NAQ": "ヌーヴェル＝アキテーヌ", "OCC": "オクシタニー",
+      "PDL": "ペイ・ド・ラ・ロワール", "PAC": "プロヴァンス＝アルプ＝コート・ダジュール"}
+
+
+def country_of(p):
+    """Natural Earth の1件を、空港データの国の分け方に合わせる"""
+    if p["iso_3166_2"] in ("UA-43", "UA-40"):
+        return "UA"
+    if p["iso_a2"] == "AX":
+        return "FI"
+    if p["admin"] in ("Northern Cyprus", "Akrotiri Sovereign Base Area", "Dhekelia Sovereign Base Area"):
+        return "CY"
+    return p["iso_a2"]
+
+
+def region_of(c, p):
+    """Natural Earth の1件が属する (州の id, 日本語名, 現地名)"""
+    iso, ja = p["iso_3166_2"], p["name_ja"]
+    if c == "GB":
+        i, ja = GB[p["geonunit"]]
+        return i, ja, p["geonunit"]
+    if c == "FR":
+        k = (p["region_cod"] or "").strip()[3:]
+        return ("FR-" + k, FR[k], p["region"]) if p["geonunit"] == "France" else None
+    if c == "US":
+        return iso, re.sub(r"州$", "", ja), p["name"]
+    if c in WHOLE:
+        return c + "-0", COUNTRIES[c]["ja"], c
+    if c in GROUPS:
+        r = p["region"]
+        return "ES-CN" if r == "Canary Is." else f"{c}-g{sorted(GROUPS[c]).index(r)}", GROUPS[c][r], r
+    if c == "FI" and p["iso_a2"] == "AX":
+        return "FI-01", "オーランド諸島", "Åland"
+    if c == "NO":
+        n = NO_NEW.get(iso[3:])
+        return ("NO-" + n[0], n[1], n[1]) if n else None
+    if c == "NL" and iso.startswith("NL-BQ") or not p["name"]:
+        return None
+    return iso, FIX.get(iso) or ja or p["name"], p["name"]
+
+
+def surface(s):
+    """p=舗装 u=未舗装 空=不明"""
+    s = s.lower()
+    if re.match(r"asp|asf|bit|con|pav|tarmac|pem|mac", s):
+        return "p"
+    if re.match(r"gr|g$|turf|sod|dirt|compact|earth|gvl|sand|soil|snow|ice|coral", s):
+        return "u"
+    return ""
+
+
+def rings(geom):
+    polys = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
+    return [r for p in polys for r in p]
+
+
+def auto_maps(c, features):
+    """真ん中を中心にした投影を国ごとに決める"""
+    parts = [(None, None)] + INSETS.get(c, [])
+    out, away = [], {i for i, _ in INSETS.get(c, [])}
+    for only, box in parts:
+        cond = (lambda r, only=only: r == only) if only else (lambda r: r not in away)
+        bs = []
+        for f in features:
+            r = region_of(c, f["properties"]) if country_of(f["properties"]) == c else None
+            if r and cond(r[0]):
+                bs.append(shape(f["geometry"]).bounds)
+        x0, y0, x1, y1 = min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)
+        proj = f"+proj=laea +lat_0={(y0 + y1) / 2:.2f} +lon_0={(x0 + x1) / 2:.2f} +ellps=WGS84"
+        isl = "1km2"
+        if c == "RU":
+            proj, isl = "+proj=aea +lat_1=50 +lat_2=70 +lat_0=60 +lon_0=100 +ellps=WGS84", "400km2"
+        elif c in ("NO", "SE", "FI") and not only:
+            isl = "25km2"
+        elif c == "GR":
+            isl = "10km2"
+        out.append((cond, proj, "resolution=700x700" if c != "RU" else "resolution=1400x1400", isl, box))
+    return out
+
+
+def locator(c, features):
+    """空港の緯度経度から州の id を返す関数。海沿いで外に出た空港はいちばん近い州にする"""
+    geoms, ids = [], []
+    for f in features:
+        r = region_of(c, f["properties"]) if country_of(f["properties"]) == c else None
+        if r:
+            geoms.append(shape(f["geometry"]))
+            ids.append(r[0])
+    tree = STRtree(geoms)
+    return lambda lat, lon: ids[tree.nearest(Point(lon, lat))]
+
+
+def build_map(c, conf, features, mapshaper):
+    """(州の一覧, 州id→(緯度, 経度)→座標 の関数, 高さ)"""
+    regs, place, height = [], {}, 0
+    for cond, proj, simp, isl, box in conf.get("maps") or auto_maps(c, features):
+        fs, names = [], {}
+        for f in features:
+            r = region_of(c, f["properties"]) if country_of(f["properties"]) == c else None
+            if r and (cond is None or cond(r[0])):
+                names[r[0]] = r[1:]
+                fs.append({"type": "Feature", "properties": {"id": r[0]}, "geometry": f["geometry"]})
+        with tempfile.TemporaryDirectory() as d:
+            src, dst = Path(d) / "a.json", Path(d) / "b.json"
+            src.write_text(json.dumps({"type": "FeatureCollection", "features": fs}))
+            subprocess.run([mapshaper, str(src), "-dissolve", "id", "-proj", proj, "-filter-islands", "min-area=" + isl,
+                            "-simplify", *simp.split(), "keep-shapes", "-o", str(dst), "format=geojson"], check=True, capture_output=True)
+            shapes = json.loads(dst.read_text())["features"]
+        pts = [q for s in shapes for r in rings(s["geometry"]) for q in r]
+        x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts)
+        y0, y1 = min(p[1] for p in pts), max(p[1] for p in pts)
+        left, top, width = box or (0, 0, 1000)
+        k = width / (x1 - x0)
+        height = max(height, top + (y1 - y0) * k)
+        tr = Transformer.from_crs("EPSG:4326", proj, always_xy=True)
+
+        def to_xy(q, x0=x0, y1=y1, k=k, left=left, top=top):
+            return round(left + (q[0] - x0) * k, 1), round(top + (y1 - q[1]) * k, 1)
+        for s in shapes:
+            i, d = s["properties"]["id"], ""
+            for r in rings(s["geometry"]):
+                line = [q for n, q in enumerate(map(to_xy, r)) if n == 0 or q != to_xy(r[n - 1])]
+                if len(line) > 3:
+                    d += "M" + "L".join(f"{x:g},{y:g}" for x, y in line[:-1]) + "Z"
+            regs.append({"id": i, "ja": names[i][0], "name": names[i][1], "d": d})
+            place[i] = lambda lat, lon, tr=tr, to_xy=to_xy: to_xy(tr.transform(lon, lat))
+    return sorted(regs, key=lambda r: r["id"]), place, round(height)
+
+
+def italy_map():
+    """クイズの地図と同じ座標にする。係数は sights.js の緯度経度と座標の組から求める"""
+    regs = [json.loads(m) for m in re.findall(r"^  (\{.*\}),?$", (QUIZ / "regions.js").read_text("utf-8"), re.M)]
+    pts = [tuple(map(float, m)) for m in re.findall(
+        r'"lat": ([\d.]+), "lon": ([\d.]+), "x": ([\d.]+), "y": ([\d.]+)', (QUIZ / "sights.js").read_text("utf-8"))]
+    tr = Transformer.from_crs("EPSG:4326", "EPSG:32633", always_xy=True)
+    uv = [tr.transform(p[1], p[0]) for p in pts]
+
+    def fit(us, vs):
+        mu, mv = sum(us) / len(us), sum(vs) / len(vs)
+        k = sum((u - mu) * (v - mv) for u, v in zip(us, vs)) / sum((u - mu) ** 2 for u in us)
+        return k, mv - k * mu
+    kx, bx = fit([u for u, _ in uv], [p[2] for p in pts])
+    ky, by = fit([v for _, v in uv], [p[3] for p in pts])
+    assert all(abs(kx * u + bx - p[2]) < 0.5 and abs(ky * v + by - p[3]) < 0.5 for (u, v), p in zip(uv, pts))
+
+    def at(lat, lon):
+        u, v = tr.transform(lon, lat)
+        return round(kx * u + bx, 1), round(ky * v + by, 1)
+    return [{"id": r["id"], "ja": r["ja"], "name": r["it"], "d": r["d"]} for r in regs], {r["id"]: at for r in regs}, 1209
+
+
+def main():
+    airports_csv, runways_csv, ne, mapshaper = sys.argv[1:]
+    features = json.loads(Path(ne).read_text("utf-8"))["features"]
+    for f in features:  # ヤンマイエン島は本土の県に入っていて、本土の地図が小さくなるので輪郭を省く
+        g = f["geometry"]
+        if f["properties"]["iso_a2"] == "NO" and f["properties"]["iso_3166_2"] in NO_KEEP and g["type"] == "MultiPolygon":
+            g["coordinates"] = [p for p in g["coordinates"] if p[0][0][0] > 0]
+    runways = collections.defaultdict(list)
+    with open(runways_csv, encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            if r["closed"] != "1" and r["length_ft"]:
+                runways[r["airport_ref"]].append((int(r["length_ft"]), surface(r["surface"])))
+    rows = collections.defaultdict(list)
+    with open(airports_csv, encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            if r["type"].endswith("_airport"):
+                rows[r["iso_country"]].append(r)
+    (HERE / "data").mkdir(exist_ok=True)
+    dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+    head = "// build_data.py で作る。手で直さない\n"
+    fmt = "// [id, コード, IATA, 区分, 日本語名, 名前, 所在地, 州, 緯度, 経度, 地図x, 地図y, 最長滑走路(m), 路面, 標高(ft)]\n"
+    summary = []
+    with ThreadPoolExecutor(4) as ex:
+        maps = dict(zip(COUNTRIES, ex.map(
+            lambda c: italy_map() if c == "IT" else build_map(c, COUNTRIES[c], features, mapshaper), COUNTRIES)))
+    for c, conf in COUNTRIES.items():
+        regs, place, height = maps[c]
+        if conf.get("near"):
+            find = locator(c, features)
+            for r in rows[c]:
+                r["iso_region"] = find(float(r["latitude_deg"]), float(r["longitude_deg"]))
+        last = conf["tiers"][-1][0]
+        out, skipped = [], []
+        for r in rows[c]:
+            if r["iso_region"] not in place:
+                skipped.append((r["ident"], r["name"], r["iso_region"]))
+                continue
+            icao = next((x for x in (r["icao_code"], r["gps_code"], r["ident"]) if re.fullmatch(conf["icao"], x)), "")
+            if last == 4:
+                tier = {"l": 1, "m": 2}.get(r["type"][0]) or (3 if icao else 4)
+            else:
+                tier = 1 if r["type"][0] != "s" else 2 if icao else 3
+            lat, lon = float(r["latitude_deg"]), float(r["longitude_deg"])
+            x, y = place[r["iso_region"]](lat, lon)
+            mx, my = MOVED.get(r["ident"], (None, None))
+            x, y = mx or x, my or y
+            ft, sf = max(runways[r["id"]], default=(0, ""))
+            out.append([r["ident"], icao or r["local_code"] or r["ident"], r["iata_code"], tier, JA.get(icao, ""),
+                        r["name"], r["municipality"], r["iso_region"], round(lat, 5), round(lon, 5), x, y,
+                        round(ft * 0.3048), sf, int(r["elevation_ft"]) if r["elevation_ft"] else None])
+        out.sort(key=lambda r: (r[3], r[1]))
+        # 州を選んだときに映す範囲。小笠原は離れすぎているので東京都の範囲には入れない
+        for g in regs:
+            pts = [tuple(map(float, p.split(","))) for p in re.findall(r"-?[\d.]+,-?[\d.]+", g["d"])]
+            aps = [(r[10], r[11], r[8]) for r in out if r[7] == g["id"] and r[3] < last]
+            if g["id"] == "JP-13":
+                lim = max(a[1] for a in aps if a[2] > 33) + 5
+                pts, aps = [p for p in pts if p[1] < lim], [a for a in aps if a[1] < lim]
+            xs, ys = [p[0] for p in pts + aps], [p[1] for p in pts + aps]
+            g["b"] = [min(xs), min(ys), max(xs), max(ys)]
+        main_rows = [r for r in out if r[3] < last]
+        more = [r for r in out if r[3] == last]
+        # 本体の外に置いた島も入るようにする
+        edge = lambda k, f: [f(g["b"]["xy".index(k)] - 10, g["b"]["xy".index(k) + 2] + 10) for g in regs]
+        view = [min(0, min(r[10] for r in main_rows) - 15, *edge("x", min)), min(0, min(r[11] for r in main_rows) - 15, *edge("y", min)),
+                max(1000, max(r[10] for r in main_rows) + 15, *edge("x", max)), max(height, max(r[11] for r in main_rows) + 18)]
+        for r in more:  # 元のデータで州が間違っている空港が地図の外に出ないようにする
+            r[10], r[11] = min(max(r[10], view[0] + 8), view[2] - 8), min(max(r[11], view[1] + 8), view[3] - 8)
+        lines = lambda rs: "\n".join(dump(r) + "," for r in rs)
+        (HERE / f"data/{c}.js").write_text(
+            f"{head}DATA.{c} = {{\nview: {dump(view)},\nregions: [\n{lines(regs)}\n],\n{fmt}airports: [\n{lines(main_rows)}\n]}};\n", "utf-8")
+        (HERE / f"data/{c}-more.js").write_text(f"{head}{fmt}MORE.{c} = [\n{lines(more)}\n];\n", "utf-8")
+        if c in EUROPE:
+            print("  ", " ".join(g["ja"] for g in regs))
+        n = collections.Counter(r[3] for r in out)
+        summary.append({"id": c, "ja": conf["ja"], "area": conf["area"], "unit": conf["unit"], "dep": conf["dep"], "on": conf["on"],
+                        "tiers": [t + [n[t[0]]] for t in conf["tiers"]], "credit": conf["credit"]})
+        dup = [k for k, v in collections.Counter(r[0] for r in out).items() if v > 1]
+        assert not dup, dup
+        print(c, dict(n), "州", len(regs), "view", view, "KB", (HERE / f"data/{c}.js").stat().st_size // 1024,
+              (HERE / f"data/{c}-more.js").stat().st_size // 1024, "除外", skipped[:9],
+              "範囲外", [r[0] for r in out if not (view[0] <= r[10] <= view[2] and view[1] <= r[11] <= view[3])][:9],
+              "日本語名のない主な空港", sum(r[3] == 1 and not r[4] for r in out))
+    (HERE / "data/countries.js").write_text(
+        head + "// tiers: [区分, 名前, 説明, 空港数]。最後の区分は XX-more.js に入れる\nconst DATA = {}, MORE = {};\nconst COUNTRIES = [\n"
+        + "\n".join(dump(s) + "," for s in summary) + "\n];\n", "utf-8")
+    used = {r[1] for c in COUNTRIES for r in (json.loads(x[:-1]) for x in re.findall(
+        r'^\["[^"]+",.*\],$', (HERE / f"data/{c}.js").read_text("utf-8"), re.M))}
+    print("使われない日本語名:", sorted(set(JA) - used))
+
+
+main()
