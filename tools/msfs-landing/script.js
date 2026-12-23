@@ -541,6 +541,60 @@ $("imp").onchange = async () => {
   G = x; S = null; save(); tab = "prog"; cur = null;
   if (!G.cur) showPick(); else if (await openCountry(G.cur)) toast("読み込みました");
 };
+/* ---------- 文字で移す ---------- */
+const landings = (g) => Object.values(g.c).reduce((n, s) => n + Object.values(s.runs).reduce((m, r) => m + Object.values(r.L).filter((x) => x.on).length, 0), 0);
+// g の記録を G に合わせる。どちらかで着陸済みなら着陸済みにし、両方にある内容は G のほうを残す。合わさった国を返す
+function mergeIn(g) {
+  const both = [];
+  const has = (c) => !!G.c[c] && landings({ c: { c: G.c[c] } }) > 0;
+  if (!has(G.cur)) G.cur = g.cur || G.cur;
+  for (const c in g.c) {
+    const a = G.c[c], b = g.c[c];
+    if (!has(c) && !a?.custom.length) { G.c[c] = b; continue; }
+    both.push(c);
+    a.dep ||= b.dep;
+    for (const x of b.custom) if (!a.custom.some((y) => y.id === x.id)) a.custom.push(x);
+    Object.assign(a.ex, b.ex);
+    for (const k in b.runs) {
+      const L = (a.runs[k] ||= { L: {} }).L;
+      for (const id in b.runs[k].L) {
+        const q = b.runs[k].L[id], p = L[id], [m, n] = !p || (q.on && !p.on) ? [q, p] : [p, q];
+        L[id] = { on: m.on, d: m.d || n?.d || "", ac: m.ac || n?.ac || "", m: m.m || n?.m || "", t: m.t || n?.t || 0 };
+      }
+    }
+  }
+  return both;
+}
+function openMv(copy) {
+  $("mvH").textContent = copy ? "記録を文字でコピー" : "記録を取り込む";
+  $("mvN").textContent = copy ? "すべての国の記録です。コピーしたら、移す先のページの「文字を貼り付けて取り込む」に貼り付けてください。" : "移す元のページの設定にある「記録を文字でコピー」でコピーした文字を、全部貼り付けてください。今ある記録は消えません。";
+  $("mvGo").textContent = copy ? "コピーする" : "取り込む"; $("mvE").textContent = "";
+  $("mvT").readOnly = copy; $("mvT").value = copy ? JSON.stringify(G) : "";
+  $("mvGo").onclick = copy ? copyMv : pasteMv;
+  $("mv").showModal();
+}
+async function copyMv() {
+  const t = $("mvT"); let ok = false;
+  try { await navigator.clipboard.writeText(t.value); ok = true; } catch (e) {
+    t.focus(); t.select(); t.setSelectionRange(0, t.value.length);
+    try { ok = document.execCommand("copy"); } catch (e2) { /* 下で知らせる */ }
+  }
+  $("mvE").textContent = ok ? "コピーしました" : "自動でコピーできませんでした。上の文字をすべて選んでコピーしてください";
+}
+async function pasteMv() {
+  let x = null; try { x = clean(JSON.parse($("mvT").value.trim())); } catch (e) { /* 下で知らせる */ }
+  if (!x) { $("mvE").textContent = "読み取れませんでした。文字が途中で切れていないか確認してください"; return; }
+  $("mv").close();
+  G = load(); const n = landings(G), both = mergeIn(x), to = G.cur;
+  S = null; cur = null; tab = "prog"; save();
+  // 両方にあった国は、開き直して国別の集計を作り直す
+  for (const c of both) if (c !== to) await openCountry(c);
+  G.cur = to; S = null; save();
+  if (!to) showPick(); else if (!await openCountry(to)) return;
+  toast(`取り込みました。着陸の記録が ${(landings(G) - n).toLocaleString()} 件増えました`);
+}
+$("copy").onclick = () => openMv(true);
+$("paste").onclick = $("pasteP").onclick = () => openMv(false);
 $("reset").onclick = async () => {
   const n = Object.values(L()).filter((r) => r.on).length;
   if (!await ask(`${label(BY[S.dep])} 発の着陸記録（${n} 空港）を消しますか？ 元に戻せません。`, "消す")) return;

@@ -110,6 +110,7 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 <p class="note">選んだ国の全空港への着陸を目指します。次の画面で離陸空港を決めます。</p>
 <input type="search" id="pickQ" placeholder="国名で検索" aria-label="国を検索" autocomplete="off">
 <div id="pickList"></div>
+<div class="btns" style="margin:16px 0"><button class="btn" id="pasteP">ほかで使っていた記録を取り込む</button></div>
 </main>
 <main class="wrap" id="busy" hidden><div class="empty" id="busyMsg" role="status"></div><div style="text-align:center"><span id="failB" hidden><button class="btn" id="retry">もう一度読み込む</button> <button class="btn" id="failBack">国を選び直す</button></span></div></main>
 <main class="wrap" id="start" hidden>
@@ -185,7 +186,8 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 <label>経度（東経がプラス、西経はマイナス）<input id="aLo" type="number" step="any" min="-180" max="180" required></label>
 </div><div><button class="btn">追加する</button></div></form>
 <div class="card stack"><div><h2>バックアップ</h2><p class="note">すべての国の記録をまとめて扱います。記録はこのブラウザだけに保存されます。別の端末に移すときや、念のための控えに使ってください。</p></div>
-<div class="btns"><button class="btn" id="exp">ファイルに保存</button><button class="btn" id="impB">ファイルから読み込む</button><input type="file" id="imp" accept=".json,application/json" hidden></div></div>
+<div class="btns"><button class="btn" id="exp">ファイルに保存</button><button class="btn" id="impB">ファイルから読み込む</button><input type="file" id="imp" accept=".json,application/json" hidden></div>
+<div><p class="note" style="margin:0 0 8px">ファイルを使わず、文字をコピーして移すこともできます。取り込む側の記録は消えず、両方が合わさります。</p><div class="btns"><button class="btn" id="copy">記録を文字でコピー</button><button class="btn" id="paste">文字を貼り付けて取り込む</button></div></div></div>
 <div class="card stack"><div><h2>記録を消す</h2><p class="note">今の国の、今の離陸空港の着陸記録だけを消します。元に戻せません。</p></div><div><button class="btn" id="reset">この離陸空港の記録を消す</button></div></div>
 </div>
 <p class="note">空港データ: OurAirports（パブリックドメイン）。滑走路や標高はゲーム内と違う場合があります。距離は離陸空港からの片道の大圏距離で、1 nm = 1.852 km で換算しています。方位は真方位です。</p>
@@ -193,6 +195,7 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 </main>
 </div>
 <dialog id="dlg"><form method="dialog"><p id="dlgMsg"></p><div class="btns"><button class="btn" value="">やめる</button><button class="btn pri" id="dlgYes" value="yes"></button></div></form></dialog>
+<dialog id="mv"><form method="dialog"><h2 id="mvH"></h2><p class="note" id="mvN"></p><textarea id="mvT" aria-labelledby="mvH" autocomplete="off" spellcheck="false"></textarea><p id="mvE" role="alert"></p><div class="btns"><button class="btn" value="">閉じる</button><button type="button" class="btn pri" id="mvGo"></button></div></form></dialog>
 <datalist id="acs"></datalist>
 <div class="toast" id="toast" role="status"></div>
 
