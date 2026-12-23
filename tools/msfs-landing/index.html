@@ -131,7 +131,7 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 
 <div id="app" hidden>
 <nav><div class="wrap" role="tablist">
-<button role="tab" data-t="prog">進捗</button><button role="tab" data-t="map">地図</button><button role="tab" data-t="list">一覧</button><button role="tab" data-t="world">国別</button><button role="tab" data-t="set">設定</button>
+<button role="tab" data-t="prog">進捗</button><button role="tab" data-t="map">地図</button><button role="tab" data-t="list">一覧</button><button role="tab" data-t="world">国別</button><button role="tab" data-t="stat">統計</button><button role="tab" data-t="set">設定</button>
 </div></nav>
 <main class="wrap">
 <section id="prog">
@@ -174,6 +174,15 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 <input type="search" id="wQ" placeholder="国名で検索" aria-label="国を検索" autocomplete="off">
 <div id="wList"></div>
 <p class="note">国を押すと、その国の記録に切り替わります。ほかの国の記録は残ります。合計と達成率は、各国でいま使っている離陸空港の記録で計算しています。</p>
+</section>
+<section id="stat">
+<div class="card"><h2>選んだ国の全組み合わせ</h2><select id="stC" aria-label="統計を見る国"></select>
+<div class="big" style="margin-top:12px"><b id="stP"></b><span id="stN"></span></div><div class="bar" id="stB"></div><div class="facts" id="stF"></div></div>
+<div class="card"><h2>全ての国の合計</h2>
+<div class="big"><b id="saP"></b><span id="saN"></span></div><div class="bar" id="saB"></div><div class="facts" id="saF"></div></div>
+<h2>飛んだ国の内訳</h2><div class="cty" id="stL"></div>
+<p class="note">「どこから離陸して、どこに着陸したか」の組み合わせを数えています。同じ組み合わせは何度飛んでも1つです。同じ空港に戻る飛行も1つの組み合わせに数え、国をまたぐ飛行は含みません。</p>
+<p class="note">設定の「着陸の対象」に関係なく、全ての飛行場が対象です。「対象から外す」を押した空港は除き、自分で追加した空港は含みます。</p>
 </section>
 <section id="set">
 <p class="note" style="margin:0 0 10px" id="setC"></p>
