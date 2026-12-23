@@ -1,0 +1,409 @@
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const KEY = "msfs-landing-v2", OLD_KEY = "msfs-italy-v1"; // OLD_KEY はイタリアだけだったころの記録
+const CTY = Object.fromEntries(COUNTRIES.map((c) => [c.id, c]));
+
+/* ---------- 保存 ---------- */
+// G.c[国].runs[離陸空港のid].L[空港のid] = {on: 着陸済みか, d: 日付, ac: 機体, m: メモ, t: チェックした時刻}
+// G.c[国].sum = 国別の画面に出す集計。空港データを読み込んでいない国でも出せるように、保存のたびに控えておく
+const blank = (c) => ({ dep: null, tiers: CTY[c].on.slice(), ex: {}, custom: [], runs: {}, sum: null });
+const isObj = (o) => !!o && typeof o === "object" && !Array.isArray(o);
+function cleanCountry(c, x) {
+  const s = blank(c);
+  s.custom = (Array.isArray(x.custom) ? x.custom : []).filter((a) => isObj(a) && typeof a.id === "string" && isFinite(a.lat) && isFinite(a.lon))
+    .map((a) => ({ id: a.id, code: String(a.code), name: String(a.name), reg: String(a.reg), lat: +a.lat, lon: +a.lon }));
+  if (Array.isArray(x.tiers)) s.tiers = x.tiers.filter((t) => CTY[c].tiers.some((d) => d[0] === t));
+  if (isObj(x.ex)) for (const k in x.ex) if (x.ex[k]) s.ex[k] = 1;
+  if (isObj(x.runs)) for (const k in x.runs) {
+    const L = {};
+    const src = isObj(x.runs[k]) && isObj(x.runs[k].L) ? x.runs[k].L : {};
+    for (const id in src) if (isObj(src[id])) {
+      const r = src[id];
+      L[id] = { on: !!r.on, d: /^\d{4}-\d\d-\d\d$/.test(r.d) ? r.d : "", ac: String(r.ac ?? ""), m: String(r.m ?? ""), t: +r.t || 0 };
+    }
+    s.runs[k] = { L };
+  }
+  if (typeof x.dep === "string") s.dep = x.dep;
+  const u = x.sum;
+  if (isObj(u)) s.sum = { dep: String(u.dep ?? ""), done: +u.done || 0, all: +u.all || 0, rd: +u.rd || 0, ra: +u.ra || 0, d: String(u.d ?? "") };
+  return s;
+}
+function clean(x) {
+  if (isObj(x) && x.v === 1 && isObj(x.runs)) x = { v: 2, cur: "IT", c: { IT: x } };
+  if (!isObj(x) || x.v !== 2 || !isObj(x.c)) return null;
+  const g = { v: 2, cur: CTY[x.cur] ? x.cur : null, c: {} };
+  for (const c in x.c) if (CTY[c] && isObj(x.c[c])) g.c[c] = cleanCountry(c, x.c[c]);
+  return g;
+}
+function load() {
+  for (const k of [KEY, OLD_KEY]) try { const g = clean(JSON.parse(localStorage.getItem(k))); if (g) return g; } catch (e) { /* 次を試す */ }
+  return { v: 2, cur: null, c: {} };
+}
+function save() {
+  if (S?.dep) S.sum = summary();
+  try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) { toast("保存できませんでした。ブラウザの設定や空き容量を確認してください"); }
+}
+
+/* ---------- 国と空港 ---------- */
+// G=全体の記録 cur=いまの国 S=その国の記録 C=国の設定 D=地図と空港
+let G, cur = null, S, C, D, REG, ALL, BY;
+const BASES = {}; // 国 → 空港の配列 (コードのない飛行場は読み込んだら足す)
+const toAp = ([id, code, iata, tier, ja, name, city, reg, lat, lon, x, y, rwy, sf, elev]) =>
+  ({ id, code, iata, tier, ja, name, city, reg, lat, lon, x, y, rwy, sf, elev });
+const lastTier = (c) => c.tiers[c.tiers.length - 1][0];
+const loading = {};
+function script(src) {
+  return (loading[src] ||= new Promise((ok, ng) => {
+    const e = document.createElement("script");
+    e.src = src; e.onload = ok;
+    e.onerror = () => { delete loading[src]; e.remove(); ng(new Error(src)); };
+    document.head.append(e);
+  }));
+}
+async function loadBase(c) {
+  await script(`data/${c}.js`);
+  BASES[c] ||= DATA[c].airports.map(toAp);
+}
+async function loadMore(c) {
+  await loadBase(c);
+  await script(`data/${c}-more.js`);
+  if (!BASES[c].more) { BASES[c] = BASES[c].concat(MORE[c].map(toAp)); BASES[c].more = true; }
+}
+function rebuild() {
+  const B = BASES[cur];
+  ALL = B.concat(S.custom.map((a) => ({ iata: "", tier: 0, ja: "", city: "", rwy: 0, sf: "", elev: null, ...a, reg: REG[a.reg] ? a.reg : D.regions[0].id, ...toMap(a.lat, a.lon) })));
+  BY = Object.fromEntries(ALL.map((a) => [a.id, a]));
+}
+// 国を開く。読み込めなかったときは false
+let opening = 0;
+async function openCountry(c) {
+  const n = ++opening, s = G.c[c] || blank(c);
+  show("busy"); $("busyMsg").textContent = `${CTY[c].ja}の空港を読み込んでいます…`; $("failB").hidden = true;
+  try {
+    await loadBase(c);
+    const has = (id) => BASES[c].some((a) => a.id === id) || s.custom.some((a) => a.id === id);
+    if (s.tiers.includes(lastTier(CTY[c])) || (s.dep && !has(s.dep))) await loadMore(c);
+  } catch (e) {
+    if (n !== opening) return false;
+    $("busyMsg").textContent = `${CTY[c].ja}の空港データを読み込めませんでした。通信の状態を確認してください。`;
+    $("failB").hidden = false; $("retry").onclick = () => openCountry(c);
+    return false;
+  }
+  if (n !== opening) return false;
+  cur = c; C = CTY[c]; D = DATA[c]; S = G.c[c] ||= s;
+  REG = Object.fromEntries(D.regions.map((r) => [r.id, r]));
+  rebuild();
+  if (!BY[S.dep]) S.dep = null;
+  open = sel = picked = null; limit = 60;
+  const ro = D.regions.map((r) => `<option value="${r.id}">${esc(r.ja)}</option>`).join("");
+  $("mReg").innerHTML = `<option value="">${C.ja}全体</option>` + ro;
+  $("fReg").innerHTML = `<option value="">すべての${C.unit}</option>` + ro;
+  $("aR").innerHTML = ro; $("aRL").textContent = C.unit;
+  $("q").value = $("fSt").value = "";
+  $("svg").innerHTML = D.regions.map((r) => `<path class="land" d="${r.d}"/>`).join("") + "<g></g>";
+  $("credit").textContent = C.credit;
+  if (S.dep) { G.cur = c; save(); }
+  render();
+  return true;
+}
+// 追加した空港の地図の位置。近くの空港の緯度経度と座標から1次式を当てはめて求める
+function toMap(lat, lon) {
+  const w = Math.cos(lat * Math.PI / 180), B = BASES[cur];
+  const N = B.map((a) => ({ a, u: (a.lon - lon) * w, v: a.lat - lat })).sort((p, q) => Math.hypot(p.u, p.v) - Math.hypot(q.u, q.v)).slice(0, 12);
+  const m = (f) => N.reduce((s, p) => s + f(p), 0) / N.length;
+  const mu = m((p) => p.u), mv = m((p) => p.v), uu = m((p) => (p.u - mu) ** 2), vv = m((p) => (p.v - mv) ** 2), uv = m((p) => (p.u - mu) * (p.v - mv));
+  const det = uu * vv - uv * uv, [x0, y0, x1, y1] = D.view;
+  const at = (k, lo, hi) => {
+    const mk = m((p) => p.a[k]), ku = m((p) => (p.u - mu) * (p.a[k] - mk)), kv = m((p) => (p.v - mv) * (p.a[k] - mk));
+    const z = det > 1e-9 ? mk - ((ku * vv - kv * uv) * mu + (kv * uu - ku * uv) * mv) / det : N[0].a[k];
+    return Math.min(hi - 8, Math.max(lo + 8, z));
+  };
+  return { x: at("x", x0, x1), y: at("y", y0, y1) };
+}
+
+const L = () => (S.runs[S.dep] ||= { L: {} }).L;
+const landed = (a) => !!L()[a.id]?.on;
+const inTier = (a) => a.tier === 0 || S.tiers.includes(a.tier);
+const targets = () => ALL.filter((a) => inTier(a) && !S.ex[a.id]);
+const title = (a) => a.ja || a.name;
+const label = (a) => `${a.code} ${title(a)}`;
+const summary = () => {
+  const T = targets(), R = {};
+  let done = 0;
+  for (const a of T) { const on = landed(a), r = (R[a.reg] ||= [0, 0]); r[1]++; if (on) { done++; r[0]++; } }
+  const V = Object.values(R);
+  return { dep: label(BY[S.dep]), done, all: T.length, rd: V.filter((r) => r[0] === r[1]).length, ra: V.length, d: Object.values(L()).filter((r) => r.on).reduce((m, r) => (r.d > m ? r.d : m), "") };
+};
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+// ひらがなでもカタカナの名前を探せるようにする
+const norm = (s) => s.normalize("NFKD").replace(/[\u0300-\u036f\u30fb・\s'’\-–]/g, "").replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60)).toLowerCase();
+const hay = new WeakMap();
+const match = (a, q) => {
+  if (!hay.has(a)) hay.set(a, norm([a.code, a.iata, a.ja, a.name, a.city, REG[a.reg].ja, REG[a.reg].name].join("|")));
+  return hay.get(a).includes(norm(q));
+};
+
+/* ---------- 距離と方位 ---------- */
+function nav(a) {
+  const o = BY[S.dep], r = Math.PI / 180, p1 = o.lat * r, p2 = a.lat * r, dl = (a.lon - o.lon) * r;
+  const h = Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+  const nm = 2 * 3440.065 * Math.asin(Math.sqrt(h));
+  const brg = Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) / r;
+  return { nm, brg: String(Math.round((brg + 360) % 360) || 360).padStart(3, "0") };
+}
+const nmTxt = (n) => Math.round(n).toLocaleString() + " nm";
+
+/* ---------- 空港の行 ---------- */
+let open = null; // 開いている行 "場所:id"
+function row(a, where) {
+  const r = L()[a.id] || {}, on = !!r.on, n = nav(a), k = where + ":" + a.id, isDep = a.id === S.dep, i = esc(a.id);
+  const rw = a.rwy ? a.rwy.toLocaleString() + " m" + ({ p: "（舗装）", u: "（未舗装）" }[a.sf] || "") : "不明";
+  let h = `<div class="ap${on ? " done" : ""}"><div class="hd"><button class="ck" data-ck="${i}" aria-pressed="${on}" aria-label="${esc(label(a))} に着陸済み"><i>✓</i></button>
+<button class="op" data-op="${esc(k)}" aria-expanded="${open === k}"><span class="n"><b><span class="code">${esc(a.code)}</span>${esc(title(a))}</b><small>${esc(REG[a.reg].ja)}${!a.ja && a.city ? "・" + esc(a.city) : ""}${on && r.d ? "・" + esc(r.d.replace(/-/g, "/")) + " 着陸" : ""}${isDep ? "・離陸空港" : ""}</small></span>
+<span class="d">${isDep ? "—" : nmTxt(n.nm)}<small>${isDep ? "" : n.brg + "°"}</small></span></button></div>`;
+  if (open === k) h += `<div class="body"><dl class="kv"><dt>名前</dt><dd>${esc(a.name)}${a.iata ? "（" + esc(a.iata) + "）" : ""}</dd>${a.city ? `<dt>所在地</dt><dd>${esc(a.city)}</dd>` : ""}<dt>最長滑走路</dt><dd>${rw}</dd>${a.elev != null ? `<dt>標高</dt><dd>${a.elev.toLocaleString()} ft</dd>` : ""}<dt>緯度・経度</dt><dd>${a.lat}, ${a.lon}</dd></dl>
+<div class="fields"><label>着陸日<input type="date" data-f="d" data-id="${i}" value="${esc(r.d)}"></label><label>機体<input data-f="ac" data-id="${i}" value="${esc(r.ac)}" maxlength="80" list="acs"></label><label>メモ<input data-f="m" data-id="${i}" value="${esc(r.m)}" maxlength="500"></label></div>
+<div class="btns">${where === "map" ? "" : `<button class="btn" data-map="${i}">地図で見る</button>`}${a.tier === 0 ? `<button class="btn" data-del="${i}">追加した空港を削除</button>` : `<button class="btn" data-ex="${i}">対象から外す</button>`}</div></div>`;
+  return h + "</div>";
+}
+
+/* ---------- 画面 ---------- */
+let tab = "prog", limit = 60, picked = null, sel = null;
+const per = (a, b) => (b ? (a / b) * 100 : 0);
+// 達成していないのに 100% と出ないように切り捨てる
+const pctTxt = (a, b) => (Math.floor(per(a, b) * 10) / 10).toFixed(a === b ? 0 : 1) + "%";
+const bar = (a, b) => `<i style="width:${per(a, b)}%"></i>`;
+
+function renderProg() {
+  const T = targets(), done = T.filter(landed), todo = T.filter((a) => !landed(a));
+  $("pct").textContent = pctTxt(done.length, T.length);
+  $("cnt").textContent = !T.length ? "対象の空港がありません。設定で選んでください" : todo.length ? `${done.length} / ${T.length} 空港に着陸（残り ${todo.length}）` : `${T.length} 空港すべてに着陸しました。制覇です`;
+  $("mainBar").innerHTML = bar(done.length, T.length);
+  const far = done.map((a) => [nav(a).nm, a]).sort((p, q) => q[0] - p[0]);
+  const per1 = Object.fromEntries(D.regions.map((r) => [r.id, [r, 0, 0]]));
+  for (const a of T) { per1[a.reg][2]++; if (landed(a)) per1[a.reg][1]++; }
+  const rs = Object.values(per1).filter((r) => r[2]);
+  $("facts").innerHTML = [[`制覇した${C.unit}`, rs.filter((r) => r[1] === r[2]).length + " / " + rs.length],
+    ["着陸した空港までの距離の合計", nmTxt(far.reduce((s, f) => s + f[0], 0))],
+    ["いちばん遠い着陸", far.length ? `${esc(far[0][1].code)}（${nmTxt(far[0][0])}）` : "—"]].map((f) => `<div>${f[0]}<b>${f[1]}</b></div>`).join("");
+  if (picked && !todo.some((a) => a.id === picked)) picked = null;
+  const nx = picked ? [BY[picked]] : todo.map((a) => [a.id === S.dep ? 1e9 : nav(a).nm, a]).sort((a, b) => a[0] - b[0]).slice(0, 3).map((p) => p[1]);
+  $("next").innerHTML = nx.map((a) => row(a, "next")).join("") || `<div class="empty">行き先は残っていません</div>`;
+  $("near").hidden = !picked; $("rnd").hidden = !todo.length;
+  $("regH").textContent = `${C.unit}ごとの進捗`;
+  $("regs").innerHTML = rs.map(([r, a, b]) => `<button class="reg" data-reg="${r.id}"><span>${esc(r.ja)}<b>${a} / ${b}</b></span><div class="bar">${bar(a, b)}</div></button>`).join("");
+  const rec = ALL.filter(landed).sort((a, b) => { const p = L()[a.id], q = L()[b.id]; return q.d.localeCompare(p.d) || q.t - p.t; }).slice(0, 5);
+  $("recent").innerHTML = rec.map((a) => row(a, "rec")).join("") || `<div class="empty">着陸した空港にチェックをつけると、ここに並びます</div>`;
+}
+
+// 点は線の長さ0の丸い端で描く。空港が1万を超えても1本の path で済む
+const dots = (A, r, col) => (A.length ? `<path d="${A.map((a) => `M${a.x},${a.y}h0`).join("")}" fill="none" stroke="${col}" stroke-width="${2 * r}" stroke-linecap="round"/>` : "");
+function renderMap() {
+  const g = $("mReg").value, svg = $("svg"), dep = BY[S.dep], T = targets();
+  const b = g ? REG[g].b : D.view, pad = g ? Math.max(b[2] - b[0], b[3] - b[1]) * 0.06 + 2 : 0;
+  const vb = [b[0] - pad, b[1] - pad, b[2] - b[0] + 2 * pad, b[3] - b[1] + 2 * pad];
+  svg.setAttribute("viewBox", vb.join(" "));
+  // 1px が地図のいくつ分か。拡大しても点の大きさを画面上で一定にする
+  const box = svg.getBoundingClientRect(), u = Math.max(vb[2] / box.width, vb[3] / box.height) || 1;
+  const n = g ? T.filter((a) => a.reg === g).length : T.length;
+  const R = (n > 3000 ? 1.5 : n > 400 ? 2.6 : n > 160 ? 3.6 : 5.5) * u, w = Math.min(2 * u, R * 0.45);
+  const s = sel && BY[sel], todo = T.filter((a) => !landed(a)), done = T.filter(landed), q = 7 * u;
+  let h = "";
+  if (s && s !== dep) h += `<line x1="${dep.x}" y1="${dep.y}" x2="${s.x}" y2="${s.y}" stroke="var(--acc)" stroke-width="${2 * u}" stroke-dasharray="${6 * u} ${4 * u}"/>`;
+  h += dots(todo, R, "var(--warn)") + dots(todo, R - w, "var(--panel)") + dots(done, Math.max(R, 3.5 * u) + u, "var(--panel)") + dots(done, Math.max(R, 3.5 * u), "var(--ok)");
+  h += `<rect x="${dep.x - q}" y="${dep.y - q}" width="${2 * q}" height="${2 * q}" transform="rotate(45 ${dep.x} ${dep.y})" fill="var(--acc)" stroke="var(--panel)" stroke-width="${1.5 * u}"/>`;
+  if (s) h += `<circle cx="${s.x}" cy="${s.y}" r="${11 * u}" fill="none" stroke="var(--ink)" stroke-width="${2 * u}"/>`;
+  svg.lastChild.innerHTML = h;
+  $("mSel").innerHTML = s ? row(s, "map") : "";
+}
+
+function renderList() {
+  const T = targets(), q = $("q").value.trim(), g = $("fReg").value, st = $("fSt").value;
+  const F = T.filter((a) => (!q || match(a, q)) && (!g || a.reg === g) && (!st || landed(a) === (st === "done")));
+  const by = { near: (a) => nav(a).nm, far: (a) => -nav(a).nm, rwyL: (a) => -a.rwy, rwyS: (a) => a.rwy || 1e9 }[$("sort").value];
+  const K = new Map(F.map((a) => [a, by ? by(a) : 0]));
+  F.sort((a, b) => K.get(a) - K.get(b) || a.code.localeCompare(b.code));
+  $("lCnt").textContent = `${F.length} 空港（着陸済み ${F.filter(landed).length}）`;
+  $("lst").innerHTML = F.slice(0, limit).map((a) => row(a, "list")).join("") || `<div class="empty">条件に合う空港がありません</div>`;
+  $("more").hidden = F.length <= limit;
+}
+
+/* ---------- 国別 ---------- */
+function cards() {
+  return COUNTRIES.map((c) => {
+    const s = G.c[c.id], u = s?.dep && s.sum;
+    const all = u ? u.all : c.tiers.filter((t) => c.on.includes(t[0])).reduce((n, t) => n + t[3], 0);
+    return `<button data-c="${c.id}" aria-current="${c.id === cur && !!S?.dep}"><span><b>${c.ja}</b><b>${u ? pctTxt(u.done, u.all) : ""}</b></span>
+<div class="bar">${bar(u ? u.done : 0, all)}</div>
+<small>${u ? `${u.done.toLocaleString()} / ${all.toLocaleString()} 空港・制覇した${c.unit} ${u.rd} / ${u.ra}` : `まだ始めていません・${all.toLocaleString()} 空港`}</small>
+${u ? `<small>離陸空港 ${esc(u.dep)}${u.d ? "・最後の着陸 " + esc(u.d.replace(/-/g, "/")) : ""}</small>` : ""}</button>`;
+  }).join("");
+}
+function renderWorld() {
+  const U = COUNTRIES.map((c) => G.c[c.id]?.dep && G.c[c.id].sum).filter(Boolean), t = (k) => U.reduce((n, u) => n + u[k], 0);
+  $("wN").textContent = t("done").toLocaleString();
+  $("wT").textContent = "空港に着陸（全部の国の合計）";
+  $("wF").innerHTML = [["挑戦中の国", `${U.length} / ${COUNTRIES.length}`], ["制覇した国", U.filter((u) => u.all && u.done === u.all).length], ["始めた国の達成率", pctTxt(t("done"), t("all"))]].map((f) => `<div>${f[0]}<b>${f[1]}</b></div>`).join("");
+  $("wList").innerHTML = cards();
+}
+function showPick() { opening++; show("pick"); $("pickList").innerHTML = cards(); }
+
+function renderSet() {
+  $("setC").textContent = `${C.ja}の設定です。国を切り替えるには「国別」を開いてください。`;
+  $("setDep").textContent = label(BY[S.dep]);
+  $("tiers").innerHTML = C.tiers.map(([t, n, d, num]) => `<label class="opt"><input type="checkbox" data-tier="${t}"${S.tiers.includes(t) ? " checked" : ""}><span>${n}（${num.toLocaleString()}）<small>${d}</small></span></label>`).join("");
+  const ex = ALL.filter((a) => S.ex[a.id]);
+  $("exList").innerHTML = ex.map((a) => `<div class="btns" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:6px"><span>${esc(label(a))}</span><button class="btn" data-unex="${esc(a.id)}">戻す</button></div>`).join("") || `<span class="note">ありません</span>`;
+}
+
+function show(id) {
+  ["pick", "busy", "start", "app"].forEach((k) => { $(k).hidden = k !== id; });
+  const on = id === "app" || (id === "start" && !!C);
+  $("h1").textContent = on ? `${C.ja}全空港 着陸記録` : "全空港 着陸記録";
+  $("depLine").textContent = "Microsoft Flight Simulator 2024" + (id === "app" ? `・離陸空港 ${label(BY[S.dep])}` : "");
+}
+function render() {
+  if (!cur) return showPick();
+  if (!S.dep) return showStart(false);
+  show("app");
+  document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", b.dataset.t === tab));
+  ["prog", "map", "list", "world", "set"].forEach((t) => { $(t).hidden = t !== tab; });
+  ({ prog: renderProg, map: renderMap, list: renderList, world: renderWorld, set: renderSet })[tab]();
+  $("acs").innerHTML = [...new Set(Object.values(L()).map((r) => r.ac).filter(Boolean))].map((x) => `<option value="${esc(x)}">`).join("");
+}
+function go(t) { tab = t; render(); window.scrollTo(0, 0); }
+
+/* ---------- 離陸空港を選ぶ ---------- */
+function showStart(cancel) {
+  show("start"); $("stH").textContent = `${C.ja}の離陸空港を選ぶ`;
+  $("depCancel").hidden = !cancel; $("depBack").hidden = cancel;
+  $("depQ").value = ""; fillDep(S.dep || C.dep);
+}
+function fillDep(want) {
+  const q = $("depQ").value.trim(), keep = want || $("depSel").value;
+  let F = ALL.filter((a) => (q ? match(a, q) : a.tier < 2 || a.id === keep)).sort((a, b) => a.tier - b.tier || a.code.localeCompare(b.code));
+  const n = F.length; F = F.slice(0, 300);
+  $("depSel").innerHTML = F.map((a) => { const k = Object.values(S.runs[a.id]?.L || {}).filter((r) => r.on).length;
+    return `<option value="${esc(a.id)}">${esc(label(a))}${k ? `（記録あり: ${k} 空港）` : ""}</option>`; }).join("") || `<option value="">見つかりません</option>`;
+  if (n) $("depSel").value = F.some((a) => a.id === keep) ? keep : F[0].id;
+  $("depGo").disabled = !n; $("depMore").hidden = !!BASES[cur].more;
+}
+// コードのない飛行場を読み込む。読み込めたら true
+async function needMore() {
+  const c = cur;
+  try { toast("飛行場を読み込んでいます…"); await loadMore(c); } catch (e) { toast("読み込めませんでした。通信の状態を確認してください"); return false; }
+  if (c !== cur) return false;
+  rebuild(); return true;
+}
+$("depQ").oninput = () => fillDep();
+$("depMore").onclick = async () => { if (await needMore() && !$("start").hidden) { fillDep(); toast("候補に入れました。名前で検索してください"); } };
+$("depGo").onclick = () => { S.dep = $("depSel").value; L(); G.cur = cur; save(); open = sel = picked = null; go("prog"); };
+$("depCancel").onclick = () => render();
+$("depBack").onclick = $("failBack").onclick = showPick;
+$("chDep").onclick = () => { showStart(true); window.scrollTo(0, 0); };
+
+/* ---------- 操作 ---------- */
+let toastT;
+function toast(m) { $("toast").textContent = m; $("toast").classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => $("toast").classList.remove("show"), 2600); }
+// 確認のダイアログ。はいを押したときだけ true
+function ask(msg, yes) {
+  const d = $("dlg"); $("dlgMsg").textContent = msg; $("dlgYes").textContent = yes; d.returnValue = ""; d.showModal();
+  return new Promise((ok) => d.addEventListener("close", () => ok(d.returnValue === "yes"), { once: true }));
+}
+const rec = (id) => (L()[id] ||= { on: false, d: "", ac: "", m: "", t: 0 });
+
+// 描き直しても、押していたボタンにキーボードのフォーカスを戻す
+function rerender() {
+  const e = document.activeElement, sc = e?.closest?.(".list"), at = ["ck", "op"].find((k) => e?.dataset?.[k]);
+  const v = at && e.dataset[at];
+  render();
+  if (sc && at) [...sc.querySelectorAll(`[data-${at}]`)].find((b) => b.dataset[at] === v)?.focus({ preventScroll: true });
+}
+
+document.addEventListener("click", async (ev) => {
+  const b = ev.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.t) return go(d.t);
+  if (d.c) { tab = "prog"; window.scrollTo(0, 0); return openCountry(d.c); }
+  if (d.ck) {
+    const r = rec(d.ck), a = BY[d.ck];
+    r.on = !r.on;
+    // 外しても日付・機体・メモは残し、押し間違いで消えないようにする
+    if (r.on) { r.d ||= today(); r.t = Date.now(); }
+    save(); rerender();
+    const T = targets(), n = T.filter(landed).length;
+    toast(r.on ? `${a.code} に着陸（${n} / ${T.length}）` : `${a.code} のチェックを外しました`);
+  } else if (d.op) { open = open === d.op ? null : d.op; rerender(); }
+  else if (d.map) { sel = d.map; open = "map:" + d.map; $("mReg").value = ""; go("map"); }
+  else if (d.reg) { $("fReg").value = d.reg; $("q").value = $("fSt").value = ""; limit = 60; go("list"); }
+  else if (d.ex) { S.ex[d.ex] = 1; if (sel === d.ex) sel = null; save(); render(); toast("対象から外しました。設定から戻せます"); }
+  else if (d.unex) { delete S.ex[d.unex]; save(); render(); }
+  else if (d.del) {
+    if (S.runs[d.del]) return toast("離陸空港として使った空港は削除できません");
+    if (!await ask(`${BY[d.del].code} を削除しますか？ この空港の着陸記録も消えます。`, "削除する")) return;
+    S.custom = S.custom.filter((a) => a.id !== d.del);
+    for (const k in S.runs) delete S.runs[k].L[d.del];
+    if (sel === d.del) sel = null;
+    rebuild(); save(); render();
+  }
+});
+document.addEventListener("change", async (ev) => {
+  const e = ev.target, d = e.dataset;
+  if (d.f) { rec(d.id)[d.f] = e.value; save(); if (d.f === "d" && tab !== "prog") rerender(); }
+  else if (d.tier) {
+    const t = +d.tier;
+    if (e.checked && t === lastTier(C) && !await needMore()) { e.checked = false; return; }
+    S.tiers = e.checked ? [...S.tiers, t].sort() : S.tiers.filter((x) => x !== t);
+    save(); toast(`対象は ${targets().length.toLocaleString()} 空港です`);
+  }
+});
+$("q").oninput = $("fReg").onchange = $("fSt").onchange = $("sort").onchange = () => { limit = 60; renderList(); };
+$("more").onclick = () => { limit += 100; renderList(); };
+$("rnd").onclick = () => { const t = targets().filter((a) => !landed(a) && a.id !== S.dep && a.id !== picked); if (t.length) picked = t[Math.floor(Math.random() * t.length)].id; renderProg(); };
+$("near").onclick = () => { picked = null; renderProg(); };
+$("mReg").onchange = () => { sel = null; renderMap(); };
+$("svg").onclick = (ev) => {
+  const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform($("svg").getScreenCTM().inverse()), k = $("svg").getScreenCTM().a;
+  const c = targets().map((a) => [Math.hypot(a.x - p.x, a.y - p.y) * k, a]).sort((a, b) => a[0] - b[0])[0];
+  sel = c && c[0] < 24 ? c[1].id : null;
+  open = sel && "map:" + sel;
+  renderMap();
+  if (sel) $("mSel").scrollIntoView({ block: "nearest" });
+};
+let rsT; window.addEventListener("resize", () => { clearTimeout(rsT); rsT = setTimeout(() => { if (tab === "map" && !$("app").hidden) renderMap(); }, 150); });
+
+$("addF").onsubmit = (ev) => {
+  ev.preventDefault();
+  const code = $("aC").value.trim().toUpperCase(), name = $("aN").value.trim();
+  if (!code || !name) return toast("コードと名前を入れてください");
+  const dup = ALL.find((a) => a.code.toUpperCase() === code);
+  if (dup) return toast(`${code} はすでにあります${S.ex[dup.id] ? "（対象から外した空港）" : inTier(dup) ? "" : "（対象の区分を増やすと出ます）"}`);
+  S.custom.push({ id: "c" + Date.now(), code, name, reg: $("aR").value, lat: +$("aLa").value, lon: +$("aLo").value });
+  rebuild(); save(); ev.target.reset(); render(); toast(`${code} を追加しました`);
+};
+$("exp").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(G, null, 1)], { type: "application/json" }));
+  a.download = `msfs-landing-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+$("impB").onclick = () => $("imp").click();
+$("imp").onchange = async () => {
+  const f = $("imp").files[0]; if (!f) return;
+  let x = null; try { x = clean(JSON.parse(await f.text())); } catch (e) { /* 下で知らせる */ }
+  $("imp").value = "";
+  if (!x) return toast("このファイルは読み込めません");
+  if (!await ask("すべての国の記録を、ファイルの内容で置き換えますか？", "置き換える")) return;
+  G = x; S = null; save(); tab = "prog"; cur = null;
+  if (!G.cur) showPick(); else if (await openCountry(G.cur)) toast("読み込みました");
+};
+$("reset").onclick = async () => {
+  const n = Object.values(L()).filter((r) => r.on).length;
+  if (!await ask(`${label(BY[S.dep])} 発の着陸記録（${n} 空港）を消しますか？ 元に戻せません。`, "消す")) return;
+  S.runs[S.dep] = { L: {} }; save(); render(); toast("記録を消しました");
+};
+// 別のタブで変えたときに、古い内容で上書きしないようにする。見ている国はそのまま
+window.addEventListener("storage", (e) => { if (e.key === KEY) { G = load(); S = null; if (cur) openCountry(cur); else showPick(); } });
+
+G = load();
+if (G.cur) openCountry(G.cur); else showPick();

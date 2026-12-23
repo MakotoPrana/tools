@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>イタリア全空港 着陸記録 | MSFS 2024</title>
-<meta name="description" content="Microsoft Flight Simulator 2024 で、決めた1つの空港から出発してイタリアの全空港に着陸するやり込みの記録帳。地図と一覧で進捗を管理できます。">
+<title>全空港 着陸記録 | MSFS 2024</title>
+<meta name="description" content="Microsoft Flight Simulator 2024 で、国と離陸空港を決めて、その国の全空港に着陸するやり込みの記録帳。イタリア・日本・イギリス・フランス・アメリカに対応。">
 <link rel="icon" href="../../assets/favicon.ico" sizes="any">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
@@ -24,7 +24,7 @@ h2{margin:0 0 10px;font-size:18px;line-height:1.4}
 .note{margin:6px 0}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;gap:4px;padding-block:8px}
-nav button{flex:1;min-height:42px;border:0;border-radius:8px;background:none;color:var(--mute);font:700 14px var(--f);cursor:pointer}
+nav button{flex:1;min-height:42px;border:0;border-radius:8px;background:none;color:var(--mute);font:700 14px var(--f);cursor:pointer;padding:0 4px;white-space:nowrap}
 nav button[aria-selected=true]{background:var(--chip);color:var(--ink)}
 main{padding-block:16px 100px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
@@ -67,10 +67,16 @@ textarea{min-height:110px;font:13px var(--m)}
 .opt small{display:block;color:var(--mute)}
 .reg{display:grid;gap:4px;border:0;background:none;color:inherit;font:14px var(--f);text-align:left;padding:4px 0;cursor:pointer;width:100%}
 .reg span{display:flex;justify-content:space-between;gap:8px}.reg span b{font:14px var(--m);white-space:nowrap}
+.cty{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-bottom:10px}
+.cty button{display:grid;align-content:start;gap:6px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:inherit;font:14px/1.5 var(--f);cursor:pointer}
+.cty button[aria-current=true]{border:2px solid var(--acc);padding:13px 15px}
+.cty span{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.cty b{font-size:18px}.cty span b+b{font:700 20px var(--m);color:var(--acc)}
+.cty small{color:var(--mute);font-size:13px}
 .empty{padding:26px;text-align:center;color:var(--mute)}
 .maptop{display:flex;gap:8px;margin-bottom:8px}.maptop select{flex:1}
 #svg{display:block;width:100%;height:min(74vh,125vw,760px);touch-action:manipulation;cursor:pointer}
-#svg path{fill:var(--land);stroke:var(--coast);stroke-width:1;vector-effect:non-scaling-stroke}
+#svg .land{fill:var(--land);stroke:var(--coast);stroke-width:1;vector-effect:non-scaling-stroke}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute)}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;border:2px solid var(--warn)}
 .legend .l1{background:var(--ok);border-color:var(--ok)}.legend .l2{background:var(--acc);border-color:var(--acc);border-radius:0;transform:rotate(45deg)}
@@ -82,23 +88,30 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 <body>
 <header class="wrap">
 <a class="back" href="../game-guides/">‹ ゲーム攻略</a>
-<h1>イタリア全空港 着陸記録</h1>
+<h1 id="h1">全空港 着陸記録</h1>
 <div class="sub" id="depLine">Microsoft Flight Simulator 2024</div>
 </header>
 
+<main class="wrap" id="pick" hidden>
+<h2>国を選ぶ</h2>
+<p class="note">選んだ国の全空港への着陸を目指します。次の画面で離陸空港を決めます。</p>
+<div class="cty" id="pickList"></div>
+</main>
+<main class="wrap" id="busy" hidden><div class="empty" id="busyMsg" role="status"></div><div style="text-align:center"><span id="failB" hidden><button class="btn" id="retry">もう一度読み込む</button> <button class="btn" id="failBack">国を選び直す</button></span></div></main>
 <main class="wrap" id="start" hidden>
 <div class="card stack">
-<div><h2>離陸空港を選ぶ</h2>
-<p class="note">毎回ここから出発して、イタリアの全空港への着陸を目指します。記録は離陸空港ごとに分けて保存します。</p></div>
+<div><h2 id="stH"></h2>
+<p class="note">毎回ここから出発して、全空港への着陸を目指します。記録は離陸空港ごとに分けて保存します。</p></div>
 <input type="search" id="depQ" placeholder="空港名・都市・ICAOコードで検索" aria-label="離陸空港を検索" autocomplete="off">
 <select id="depSel" aria-label="離陸空港"></select>
-<div class="btns"><button class="btn pri" id="depGo">この空港から始める</button><button class="btn" id="depCancel">やめる</button></div>
+<div class="btns"><button class="btn" id="depMore">コードのない飛行場も候補に入れる</button></div>
+<div class="btns"><button class="btn pri" id="depGo">この空港から始める</button><button class="btn" id="depCancel">やめる</button><button class="btn" id="depBack">国を選び直す</button></div>
 </div>
 </main>
 
 <div id="app" hidden>
 <nav><div class="wrap" role="tablist">
-<button role="tab" data-t="prog">進捗</button><button role="tab" data-t="map">地図</button><button role="tab" data-t="list">空港一覧</button><button role="tab" data-t="set">設定</button>
+<button role="tab" data-t="prog">進捗</button><button role="tab" data-t="map">地図</button><button role="tab" data-t="list">一覧</button><button role="tab" data-t="world">国別</button><button role="tab" data-t="set">設定</button>
 </div></nav>
 <main class="wrap">
 <section id="prog">
@@ -106,22 +119,22 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 <div class="card"><h2>次の行き先</h2><div class="list" id="next"></div>
 <div class="btns" style="margin-top:10px"><button class="btn" id="rnd">ランダムで選ぶ</button><button class="btn" id="near" hidden>近い順に戻す</button></div></div>
 <div class="g2">
-<div class="card"><h2>州ごとの進捗</h2><div id="regs"></div></div>
+<div class="card"><h2 id="regH"></h2><div id="regs"></div></div>
 <div class="card"><h2>最近の着陸</h2><div class="list" id="recent"></div></div>
 </div>
 </section>
 <section id="map">
-<div class="maptop"><select id="mReg" aria-label="表示する州"></select></div>
-<div class="card" style="padding:8px"><svg id="svg" role="img" aria-label="イタリアの空港の地図"></svg></div>
+<div class="maptop"><select id="mReg" aria-label="表示する地域"></select></div>
+<div class="card" style="padding:8px"><svg id="svg" role="img" aria-label="空港の地図"></svg></div>
 <div class="legend"><span><i class="l2"></i>離陸空港</span><span><i class="l1"></i>着陸済み</span><span><i></i>未着陸</span></div>
-<p class="note">点を押すと空港の情報が出ます。混み合う所は、州を選ぶと拡大できます。</p>
+<p class="note">点を押すと空港の情報が出ます。混み合う所は、上で地域を選ぶと拡大できます。</p>
 <div class="list" id="mSel"></div>
-<p class="note">州の境界: ISTAT (CC BY 4.0) / openpolis geojson-italy を簡略化。小さな島の輪郭は省いています。</p>
+<p class="note" id="credit"></p>
 </section>
 <section id="list">
 <div class="controls">
 <input type="search" id="q" placeholder="空港名・都市・コードで検索" aria-label="空港を検索" autocomplete="off">
-<select id="fReg" aria-label="州"></select>
+<select id="fReg" aria-label="地域"></select>
 <select id="fSt" aria-label="状態"><option value="">すべての状態</option><option value="todo">未着陸</option><option value="done">着陸済み</option></select>
 <select id="sort" aria-label="並び順"><option value="near">近い順</option><option value="far">遠い順</option><option value="code">コード順</option><option value="rwyL">滑走路が長い順</option><option value="rwyS">滑走路が短い順</option></select>
 </div>
@@ -129,7 +142,14 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 <div class="list" id="lst"></div>
 <div style="text-align:center;margin-top:10px"><button class="btn" id="more">さらに表示</button></div>
 </section>
+<section id="world">
+<div class="card"><div class="big"><b id="wN"></b><span id="wT"></span></div><div class="facts" id="wF"></div></div>
+<h2>国別の進捗</h2>
+<div class="cty" id="wList"></div>
+<p class="note">国を押すと、その国の記録に切り替わります。ほかの国の記録は残ります。</p>
+</section>
 <section id="set">
+<p class="note" style="margin:0 0 10px" id="setC"></p>
 <div class="g2">
 <div class="card stack"><div><h2>離陸空港</h2><p id="setDep" style="margin:0"></p><p class="note">変えると、その空港用の記録に切り替わります。今の記録は残り、戻すと続きから再開できます。</p></div><div><button class="btn" id="chDep">離陸空港を変える</button></div></div>
 <div class="card stack"><h2 style="margin:0">着陸の対象</h2><div class="stack" id="tiers"></div>
@@ -139,23 +159,23 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 <div class="fields">
 <label>コード<input id="aC" required maxlength="12" autocomplete="off"></label>
 <label>名前<input id="aN" required maxlength="80" autocomplete="off"></label>
-<label>州<select id="aR"></select></label>
-<label>緯度（例 41.8003）<input id="aLa" type="number" step="any" min="35" max="48" required></label>
-<label>経度（例 12.2389）<input id="aLo" type="number" step="any" min="6" max="19" required></label>
+<label><span id="aRL"></span><select id="aR"></select></label>
+<label>緯度（北緯がプラス）<input id="aLa" type="number" step="any" min="-90" max="90" required></label>
+<label>経度（東経がプラス、西経はマイナス）<input id="aLo" type="number" step="any" min="-180" max="180" required></label>
 </div><div><button class="btn">追加する</button></div></form>
-<div class="card stack"><div><h2>バックアップ</h2><p class="note">記録はこのブラウザだけに保存されます。別の端末に移すときや、念のための控えに使ってください。</p></div>
+<div class="card stack"><div><h2>バックアップ</h2><p class="note">すべての国の記録をまとめて扱います。記録はこのブラウザだけに保存されます。別の端末に移すときや、念のための控えに使ってください。</p></div>
 <div class="btns"><button class="btn" id="exp">ファイルに保存</button><button class="btn" id="impB">ファイルから読み込む</button><input type="file" id="imp" accept=".json,application/json" hidden></div></div>
-<div class="card stack"><div><h2>記録を消す</h2><p class="note">今の離陸空港の着陸記録だけを消します。元に戻せません。</p></div><div><button class="btn" id="reset">この離陸空港の記録を消す</button></div></div>
+<div class="card stack"><div><h2>記録を消す</h2><p class="note">今の国の、今の離陸空港の着陸記録だけを消します。元に戻せません。</p></div><div><button class="btn" id="reset">この離陸空港の記録を消す</button></div></div>
 </div>
 <p class="note">空港データ: OurAirports（パブリックドメイン）。滑走路や標高はゲーム内と違う場合があります。距離は大圏距離、方位は真方位です。</p>
 </section>
 </main>
 </div>
 <dialog id="dlg"><form method="dialog"><p id="dlgMsg"></p><div class="btns"><button class="btn" value="">やめる</button><button class="btn pri" id="dlgYes" value="yes"></button></div></form></dialog>
+<datalist id="acs"></datalist>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="../../games/italy-quiz/regions.js"></script>
-<script src="airports.js"></script>
+<script src="data/countries.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
