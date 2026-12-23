@@ -95,7 +95,7 @@ async function openCountry(c) {
   REG = Object.fromEntries(D.regions.map((r) => [r.id, r]));
   rebuild();
   if (!BY[S.dep]) S.dep = null;
-  open = sel = picked = null; limit = 60;
+  open = sel = picked = view = null; limit = 60;
   const ro = D.regions.map((r) => `<option value="${r.id}">${esc(r.ja)}</option>`).join("");
   $("mReg").innerHTML = `<option value="">${C.ja}全体</option>` + ro;
   $("fReg").innerHTML = `<option value="">すべての${C.unit}</option>` + ro;
@@ -200,24 +200,98 @@ function renderProg() {
 }
 
 // 点は線の長さ0の丸い端で描く。空港が1万を超えても1本の path で済む
-const dots = (A, r, col) => (A.length ? `<path d="${A.map((a) => `M${a.x},${a.y}h0`).join("")}" fill="none" stroke="${col}" stroke-width="${2 * r}" stroke-linecap="round"/>` : "");
+const dots = (A, k, col) => (A.length ? `<path data-k="${k}" d="${A.map((a) => `M${a.x},${a.y}h0`).join("")}" fill="none" stroke="${col}" stroke-linecap="round"/>` : "");
+const MAX_ZOOM = 60;
+let view = null; // いま映している範囲 {x, y, w, h}。null なら選んだ地域に合わせる
+// 範囲 [x0, y0, x1, y1] が入る、地図の枠と同じ縦横比の四角
+function fit([x0, y0, x1, y1], pad = 0) {
+  const b = $("svg").getBoundingClientRect(), W = x1 - x0 + 2 * pad, H = y1 - y0 + 2 * pad, u = Math.max(W / b.width, H / b.height);
+  const w = b.width * u, h = b.height * u;
+  return { x: (x0 + x1 - w) / 2, y: (y0 + y1 - h) / 2, w, h };
+}
+const whole = () => fit(D.view);
+// (x, y) の画面上の位置を保ったまま、横幅を w にする
+function zoomTo(w, x, y) {
+  const F = whole(), k = Math.min(F.w, Math.max(F.w / MAX_ZOOM, w)) / view.w;
+  view = { x: x - (x - view.x) * k, y: y - (y - view.y) * k, w: view.w * k, h: view.h * k };
+  applyView();
+}
+const zoomBy = (k) => zoomTo(view.w / k, view.x + view.w / 2, view.y + view.h / 2);
+// 映す範囲を反映する。点や線は拡大しても画面上の太さがほぼ変わらないように、太さだけ直す
+function applyView() {
+  const F = whole(), svg = $("svg"), z = F.w / view.w, u = view.w / svg.getBoundingClientRect().width;
+  view.x = Math.min(F.x + F.w - view.w, Math.max(F.x, view.x));
+  view.y = Math.min(F.y + F.h - view.h, Math.max(F.y, view.y));
+  svg.setAttribute("viewBox", [view.x, view.y, view.w, view.h].join(" "));
+  const n = svg.lastChild.dataset.n, R = Math.min(6, (n > 3000 ? 1.5 : n > 400 ? 2.6 : n > 160 ? 3.6 : 5) * Math.sqrt(z)), w = Math.min(2, R * 0.45), G = Math.max(R, 3.5);
+  const size = { t1: R, t2: R - w, d1: G + 1, d2: G };
+  svg.querySelectorAll("[data-k]").forEach((e) => e.setAttribute("stroke-width", 2 * size[e.dataset.k] * u));
+  svg.querySelectorAll("[data-at]").forEach((e) => e.setAttribute("transform", `translate(${e.dataset.at}) scale(${u})`));
+  const l = svg.querySelector("line");
+  if (l) { l.setAttribute("stroke-width", 2 * u); l.setAttribute("stroke-dasharray", `${6 * u} ${4 * u}`); }
+  const on = z > 1.01;
+  svg.classList.toggle("zoomed", on);
+  $("zOut").disabled = $("zAll").disabled = !on; $("zIn").disabled = z > MAX_ZOOM * 0.99;
+}
 function renderMap() {
-  const g = $("mReg").value, svg = $("svg"), dep = BY[S.dep], T = targets();
-  const b = g ? REG[g].b : D.view, pad = g ? Math.max(b[2] - b[0], b[3] - b[1]) * 0.06 + 2 : 0;
-  const vb = [b[0] - pad, b[1] - pad, b[2] - b[0] + 2 * pad, b[3] - b[1] + 2 * pad];
-  svg.setAttribute("viewBox", vb.join(" "));
-  // 1px が地図のいくつ分か。拡大しても点の大きさを画面上で一定にする
-  const box = svg.getBoundingClientRect(), u = Math.max(vb[2] / box.width, vb[3] / box.height) || 1;
-  const n = g ? T.filter((a) => a.reg === g).length : T.length;
-  const R = (n > 3000 ? 1.5 : n > 400 ? 2.6 : n > 160 ? 3.6 : 5.5) * u, w = Math.min(2 * u, R * 0.45);
-  const s = sel && BY[sel], todo = T.filter((a) => !landed(a)), done = T.filter(landed), q = 7 * u;
+  const g = $("mReg").value, svg = $("svg"), dep = BY[S.dep], T = targets(), s = sel && BY[sel];
+  const todo = T.filter((a) => !landed(a)), done = T.filter(landed);
   let h = "";
-  if (s && s !== dep) h += `<line x1="${dep.x}" y1="${dep.y}" x2="${s.x}" y2="${s.y}" stroke="var(--acc)" stroke-width="${2 * u}" stroke-dasharray="${6 * u} ${4 * u}"/>`;
-  h += dots(todo, R, "var(--warn)") + dots(todo, R - w, "var(--panel)") + dots(done, Math.max(R, 3.5 * u) + u, "var(--panel)") + dots(done, Math.max(R, 3.5 * u), "var(--ok)");
-  h += `<rect x="${dep.x - q}" y="${dep.y - q}" width="${2 * q}" height="${2 * q}" transform="rotate(45 ${dep.x} ${dep.y})" fill="var(--acc)" stroke="var(--panel)" stroke-width="${1.5 * u}"/>`;
-  if (s) h += `<circle cx="${s.x}" cy="${s.y}" r="${11 * u}" fill="none" stroke="var(--ink)" stroke-width="${2 * u}"/>`;
-  svg.lastChild.innerHTML = h;
+  if (s && s !== dep) h += `<line x1="${dep.x}" y1="${dep.y}" x2="${s.x}" y2="${s.y}" stroke="var(--acc)"/>`;
+  h += dots(todo, "t1", "var(--warn)") + dots(todo, "t2", "var(--panel)") + dots(done, "d1", "var(--panel)") + dots(done, "d2", "var(--ok)");
+  h += `<g data-at="${dep.x},${dep.y}"><rect x="-7" y="-7" width="14" height="14" transform="rotate(45)" fill="var(--acc)" stroke="var(--panel)" stroke-width="1.5"/></g>`;
+  if (s) h += `<g data-at="${s.x},${s.y}"><circle r="11" fill="none" stroke="var(--ink)" stroke-width="2"/></g>`;
+  svg.lastChild.innerHTML = h; svg.lastChild.dataset.n = T.length;
+  if (!view) { const b = g && REG[g].b; view = b ? fit(b, Math.max(b[2] - b[0], b[3] - b[1]) * 0.06 + 2) : whole(); const F = whole(); if (view.w > F.w) view = F; }
+  applyView();
   $("mSel").innerHTML = s ? row(s, "map") : "";
+}
+
+/* 指・マウスでの拡大と移動 */
+{
+  const svg = $("svg"), P = new Map(); // 触れている指
+  let moved = false, raf = 0;
+  const at = (x, y) => { const b = svg.getBoundingClientRect(); return [view.x + ((x - b.left) / b.width) * view.w, view.y + ((y - b.top) / b.height) * view.h]; };
+  const mid = () => { const [a, b] = [...P.values()]; return b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.hypot(a[0] - b[0], a[1] - b[1])] : [a[0], a[1], 0]; };
+  let grab = null; // つかんだときの {地図の点, 指の間隔, 横幅}
+  const regrab = () => { const m = P.size && mid(); grab = m ? { p: at(m[0], m[1]), d: m[2], w: view.w, x: m[0], y: m[1] } : null; };
+  const follow = () => {
+    raf = 0; if (!grab || !P.size) return;
+    const m = mid(), b = svg.getBoundingClientRect(), F = whole();
+    const w = grab.d > 0 ? Math.min(F.w, Math.max(F.w / MAX_ZOOM, (grab.w * grab.d) / Math.max(m[2], 1))) : view.w, h = (w * b.height) / b.width;
+    view = { x: grab.p[0] - ((m[0] - b.left) / b.width) * w, y: grab.p[1] - ((m[1] - b.top) / b.height) * h, w, h };
+    applyView();
+  };
+  svg.addEventListener("pointerdown", (e) => {
+    if (e.button || P.size > 1) return;
+    if (!P.size) moved = false;
+    P.set(e.pointerId, [e.clientX, e.clientY]); regrab();
+    if (P.size === 2) { moved = true; for (const id of P.keys()) svg.setPointerCapture(id); }
+  });
+  svg.addEventListener("pointermove", (e) => {
+    if (!P.has(e.pointerId)) return;
+    P.set(e.pointerId, [e.clientX, e.clientY]);
+    if (!moved) {
+      if (Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 6 || !svg.classList.contains("zoomed")) return;
+      moved = true; svg.setPointerCapture(e.pointerId); svg.classList.add("drag");
+    }
+    raf ||= requestAnimationFrame(follow);
+  });
+  const up = (e) => { if (P.delete(e.pointerId)) { if (raf) { cancelAnimationFrame(raf); raf = 0; } regrab(); if (!P.size) svg.classList.remove("drag"); } };
+  svg.addEventListener("pointerup", (e) => { if (raf) { cancelAnimationFrame(raf); follow(); } up(e); });
+  svg.addEventListener("pointercancel", up);
+  svg.addEventListener("pointerleave", (e) => { if (!svg.hasPointerCapture(e.pointerId)) up(e); });
+  // 動かしたあとの click で空港を選ばない
+  svg.addEventListener("click", (e) => { if (moved) { e.stopImmediatePropagation(); moved = false; } }, true);
+  svg.addEventListener("wheel", (e) => {
+    if (e.deltaY > 0 && !svg.classList.contains("zoomed")) return; // 全体が見えているときの下方向はページを動かす
+    e.preventDefault();
+    const px = e.deltaY * (e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? 300 : 1);
+    zoomTo(view.w * Math.exp(Math.max(-150, Math.min(150, px)) * (e.ctrlKey ? 0.01 : 0.003)), ...at(e.clientX, e.clientY));
+  }, { passive: false });
+  $("zIn").onclick = () => zoomBy(1.8);
+  $("zOut").onclick = () => zoomBy(1 / 1.8);
+  $("zAll").onclick = () => { $("mReg").value = ""; view = null; renderMap(); };
 }
 
 function renderList() {
@@ -344,7 +418,7 @@ document.addEventListener("click", async (ev) => {
     const T = targets(), n = T.filter(landed).length;
     toast(r.on ? `${a.code} に着陸（${n} / ${T.length}）` : `${a.code} のチェックを外しました`);
   } else if (d.op) { open = open === d.op ? null : d.op; rerender(); }
-  else if (d.map) { sel = d.map; open = "map:" + d.map; $("mReg").value = ""; go("map"); }
+  else if (d.map) { sel = d.map; open = "map:" + d.map; $("mReg").value = ""; view = null; go("map"); }
   else if (d.reg) { $("fReg").value = d.reg; $("q").value = $("fSt").value = ""; limit = 60; go("list"); }
   else if (d.ex) { S.ex[d.ex] = 1; if (sel === d.ex) sel = null; save(); render(); toast("対象から外しました。設定から戻せます"); }
   else if (d.unex) { delete S.ex[d.unex]; save(); render(); }
@@ -371,7 +445,7 @@ $("q").oninput = $("fReg").onchange = $("fSt").onchange = $("sort").onchange = (
 $("more").onclick = () => { limit += 100; renderList(); };
 $("rnd").onclick = () => { const t = targets().filter((a) => !landed(a) && a.id !== S.dep && a.id !== picked); if (t.length) picked = t[Math.floor(Math.random() * t.length)].id; renderProg(); };
 $("near").onclick = () => { picked = null; renderProg(); };
-$("mReg").onchange = () => { sel = null; renderMap(); };
+$("mReg").onchange = () => { sel = view = null; renderMap(); };
 $("svg").onclick = (ev) => {
   const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform($("svg").getScreenCTM().inverse()), k = $("svg").getScreenCTM().a;
   const c = targets().map((a) => [Math.hypot(a.x - p.x, a.y - p.y) * k, a]).sort((a, b) => a[0] - b[0])[0];
@@ -380,7 +454,11 @@ $("svg").onclick = (ev) => {
   renderMap();
   if (sel) $("mSel").scrollIntoView({ block: "nearest" });
 };
-let rsT; window.addEventListener("resize", () => { clearTimeout(rsT); rsT = setTimeout(() => { if (tab === "map" && !$("app").hidden) renderMap(); }, 150); });
+let rsT; window.addEventListener("resize", () => { clearTimeout(rsT); rsT = setTimeout(() => { if (tab !== "map" || $("app").hidden) { view = null; return; }
+  // 枠の形が変わっても、真ん中と倍率を保つ
+  const c = [view.x + view.w / 2, view.y + view.h / 2], w = view.w, F = whole(); view = { x: c[0] - w / 2, y: c[1] - (w * F.h) / F.w / 2, w, h: (w * F.h) / F.w };
+  if (w > F.w) view = F;
+  renderMap(); }, 150); });
 
 $("addF").onsubmit = (ev) => {
   ev.preventDefault();

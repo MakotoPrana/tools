@@ -78,7 +78,9 @@ textarea{min-height:110px;font:13px var(--m)}
 .cty small{color:var(--mute);font-size:13px}
 .empty{padding:26px;text-align:center;color:var(--mute)}
 .maptop{display:flex;gap:8px;margin-bottom:8px}.maptop select{flex:1}
-#svg{display:block;width:100%;height:min(74vh,125vw,760px);touch-action:manipulation;cursor:pointer}
+#svg{display:block;width:100%;height:min(74vh,125vw,760px);touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
+#svg.zoomed{touch-action:none;cursor:grab}#svg.drag{cursor:grabbing}
+.mapbox{padding:8px;position:relative}.zoom{position:absolute;top:8px;right:8px;display:grid;gap:6px;z-index:1}.zoom .btn{width:46px;min-height:44px;padding:0;font-size:20px}.zoom #zAll{font-size:13px}.zoom .btn:disabled{opacity:.45;cursor:default}
 #svg .land{fill:var(--land);stroke:var(--coast);stroke-width:1;vector-effect:non-scaling-stroke}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute)}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;border:2px solid var(--warn)}
@@ -129,9 +131,9 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 </section>
 <section id="map">
 <div class="maptop"><select id="mReg" aria-label="表示する地域"></select></div>
-<div class="card" style="padding:8px"><svg id="svg" role="img" aria-label="空港の地図"></svg></div>
+<div class="card mapbox"><div class="zoom"><button class="btn" id="zIn" aria-label="拡大">＋</button><button class="btn" id="zOut" aria-label="縮小">−</button><button class="btn" id="zAll">全体</button></div><svg id="svg" role="img" aria-label="空港の地図"></svg></div>
 <div class="legend"><span><i class="l2"></i>離陸空港</span><span><i class="l1"></i>着陸済み</span><span><i></i>未着陸</span></div>
-<p class="note">点を押すと空港の情報が出ます。混み合う所は、上で地域を選ぶと拡大できます。</p>
+<p class="note">点を押すと空港の情報が出ます。2本指で広げるか、マウスのホイールか、右上の＋で拡大できます。拡大中はなぞると動きます。</p>
 <div class="list" id="mSel"></div>
 <p class="note" id="credit"></p>
 </section>
