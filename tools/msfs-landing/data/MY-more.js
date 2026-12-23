@@ -1,0 +1,27 @@
+// build_data.py で作る。手で直さない
+// [id, コード, IATA, 区分, 日本語名, 名前, 所在地, 州, 緯度, 経度, 地図x, 地図y, 最長滑走路(m), 路面, 標高(ft)]
+MORE.MY = [
+["LAC","LAC","LAC",3,"","Layang-Layang Airport","Pulau Layang-Layang (Swallow Reef)","MY-15",7.37157,113.844,722.5,0.8,1366,"",7],
+["MY-0003","MY-0003","",3,"","Cameron Highlands Airstrip","Ringlet","MY-06",4.44029,101.42172,89.0,148.7,0,"",null],
+["MY-0015","MY-0015","",3,"","Hunter (Morotai) Airport","Morotai","MY-12",4.41039,117.787,924.9,150.1,0,"",175],
+["MY-0016","MY-0016","",3,"","Jeroco Airport","Jeroco","MY-12",5.40611,118.39639,955.3,98.9,0,"",60],
+["MY-0017","MY-0017","",3,"","Kelabakan Airport","Kelabakan","MY-12",4.41639,117.49639,910.1,149.9,0,"",257],
+["MY-0018","MY-0018","",3,"","Kuala Kahaba Airport","Kuala Kahaba","MY-12",5.11639,116.14667,840.9,114.8,0,"",1250],
+["MY-0019","MY-0019","",3,"","Kuala Medamit Airport","Kuala Medamit","MY-13",4.46639,114.913,778.2,148.5,0,"",50],
+["MY-0020","MY-0020","",3,"","Marak Parak Airport","Marak Parak","MY-12",6.31222,116.72972,869.9,53.5,0,"",400],
+["MY-0021","MY-0021","",3,"","Meligan Airport","Meligan","MY-12",4.68167,115.69806,818.2,137.2,0,"",1800],
+["MY-0022","MY-0022","",3,"","Meridi Airport","Meridi","MY-12",6.09417,116.97,882.2,64.5,0,"",300],
+["MY-0023","MY-0023","",3,"","Nangoh Airport","Nangoh","MY-12",5.96639,117.29639,898.9,70.9,0,"",100],
+["MY-0024","MY-0024","",3,"","Pandewan Airport","Pandewan","MY-12",4.97472,116.47166,857.5,121.9,0,"",1100],
+["MY-0025","MY-0025","",3,"","Pa Ramudu Airport","Paramudu","MY-13",3.55543,115.49503,808.3,194.7,0,"",2800],
+["MY-0026","MY-0026","",3,"","Sook Airport","Sook","MY-12",5.14139,116.30778,849.1,113.5,0,"",null],
+["MY-0027","MY-0027","",3,"","Ulu Tomani Airport","Ulu Tomani","MY-12",4.69694,115.86333,826.6,136.4,0,"",1300],
+["MY-0028","MY-0028","",3,"","Wallace Bay Airport","Wallace Bay","MY-12",4.24417,117.65611,918.3,158.6,0,"",10],
+["MY-0032","MY-0032","",3,"","Terendak Camp Airstrip","Mashid Tanah","MY-04",2.2958,102.09065,122.2,258.5,0,"",null],
+["MY-0034","MY-0034","",3,"","Pa Dali Airport","Marudi","MY-13",3.55846,115.55594,811.4,194.5,0,"",null],
+["MY-0040","MY-0040","",3,"","Felda Lok Heng Airport","Lok Heng","MY-01",1.6945,104.08725,224.2,289.8,0,"",null],
+["MY-GTK","MY-GTK","GTK",3,"","Sungai Tekai Airport","Sungai Tekai","MY-01",2.64118,102.89297,163.4,241.2,0,"",160],
+["MY-LBP","MY-LBP","LBP",3,"","Long Banga Airport","Long Banga","MY-13",3.20214,115.40181,803.6,212.8,0,"",750],
+["MY-LLM","MY-LLM","",3,"","Long Lama Airport","Long Lama","MY-13",3.76667,114.46667,755.6,184.3,0,"",286],
+["MY-SPT","MY-SPT","SPT",3,"","Sipitang Airport","Sipitang","MY-12",5.08333,115.55,810.5,116.8,0,"",44],
+];

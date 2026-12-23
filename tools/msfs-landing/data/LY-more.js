@@ -1,0 +1,25 @@
+// build_data.py で作る。手で直さない
+// [id, コード, IATA, 区分, 日本語名, 名前, 所在地, 州, 緯度, 経度, 地図x, 地図y, 最長滑走路(m), 路面, 標高(ft)]
+MORE.LY = [
+["HL53","HL53","",3,"","Abu Aisha Agricultural Aviation Airport","Ghashir","LY-TN",32.49511,13.28991,259.0,51.7,994,"p",490],
+["HL57","HL57","",3,"","Al Wigh Airport","Al Wigh","LY-MQ",24.17832,14.54289,320.3,631.2,3650,"p",1558],
+["HL58","HL58","",3,"","Ajdabiya Airport","Ajdabiya","LY-AJ",30.7651,20.1914,669.2,173.4,1024,"p",50],
+["HL59","HL59","",3,"","Al Khadim Airport","Charruba","LY-MJ",31.9985,21.1918,726.3,86.1,3608,"p",800],
+["HL64","HL64","",3,"","Benghazi Aviation Club Airport","Benghazi","LY-BA",31.9757,20.0269,657.3,89.6,1000,"p",85],
+["HL70","HL70","",3,"","Al Khuwaymat Airport","","LY-AJ",27.2573,21.6181,763.7,414.5,3600,"p",500],
+["HL71","HL71","",3,"","Bir Umran Airport","","LY-WD",26.3324,13.4221,253.2,479.9,1500,"p",1400],
+["HL79","HL79","",3,"","Waw Al Kabir Airport","","LY-MQ",25.3568,16.81,464.9,551.1,3804,"p",1465],
+["HL80","HL80","",3,"","Sidra Airport","Sidra","LY-SR",30.643,18.3208,557.0,183.7,2100,"p",100],
+["HL83","HL83","",3,"","Nanur Airport","Bani Waled","LY-MI",31.7052,14.9116,353.5,109.0,3898,"p",185],
+["LY-0018","HLATH","",3,"","Athadi Airport","","LY-AJ",29.62058,19.64761,638.2,253.6,0,"",56],
+["LY-0017","HLATS","",3,"","Atshan Field","","LY-WS",27.75306,11.04361,109.4,375.5,0,"",1648],
+["LY-0003","LY-0003","",3,"","Gabr Airstrip","","LY-BU",29.87389,23.34792,861.8,228.4,0,"",null],
+["LY-0004","LY-0004","",3,"","Wadi Barjuj Airport","Wadi Barjuj","LY-WD",26.03386,12.92569,221.5,499.7,1405,"",null],
+["LY-0005","LY-0005","",3,"","Al Mansura West Airport","Al Mansura","LY-WS",27.54895,12.82075,218.6,394.2,1433,"",null],
+["LY-0008","LY-0008","",3,"","Ras Lanuf Highway Airport","Ras Lanuf","LY-SR",30.4429,18.5808,572.8,197.4,0,"",null],
+["LY-0011","LY-0011","",3,"","Jofra Oilfield Airport","Jofra","LY-SR",29.3613,18.00728,538.7,272.9,0,"",null],
+["LY-0012","LY-0012","",3,"","Zliten Commercial Airport","Zliten","LY-MB",32.07887,14.30198,317.9,82.3,0,"",null],
+["LY-0013","LY-0013","",3,"","Gharyan International Airport","Abo-Maade","LY-MZ",31.94349,13.15905,249.9,89.8,0,"",null],
+["LY-0014","LY-0014","",3,"","Ash Shwayrif Airport","Ash Shwayrif","LY-MZ",29.92428,14.21152,308.7,231.7,0,"",null],
+["LY-DNF","LY-DNF","DNF",3,"","Martuba Air Base","Martuba","LY-QB",32.542,22.745,816.4,44.9,0,"",1235],
+];

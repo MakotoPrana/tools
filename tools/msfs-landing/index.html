@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>全空港 着陸記録 | MSFS 2024</title>
-<meta name="description" content="Microsoft Flight Simulator 2024 で、国と離陸空港を決めて、その国の全空港に着陸するやり込みの記録帳。ヨーロッパと南北アメリカの各国、日本の79か国と2地域に対応。">
+<meta name="description" content="Microsoft Flight Simulator 2024 で、国と離陸空港を決めて、その国の全空港に着陸するやり込みの記録帳。世界の193か国と6地域に対応。">
 <link rel="icon" href="../../assets/favicon.ico" sizes="any">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
@@ -73,7 +73,7 @@ textarea{min-height:110px;font:13px var(--m)}
 .cty span{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .cty.sm{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
 .cty.sm button{padding:10px 12px;gap:2px}.cty.sm b{font-size:15px;line-height:1.4}
-.grp{margin:16px 0 8px;font-size:14px;color:var(--mute)}
+.grp{margin:16px 0 8px;font-size:14px;color:var(--mute);scroll-margin-top:72px}.jump{gap:6px;margin:12px 0}.jump .btn{padding:0 11px;font-size:13px}
 .cty b{font-size:18px}.cty span b+b{font:700 20px var(--m);color:var(--acc)}
 .cty small{color:var(--mute);font-size:13px}
 .empty{padding:26px;text-align:center;color:var(--mute)}
@@ -113,7 +113,7 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 <main class="wrap" id="pick" hidden>
 <h2>国を選ぶ</h2>
 <p class="note">選んだ国の全空港への着陸を目指します。次の画面で離陸空港を決めます。</p>
-<input type="search" id="pickQ" placeholder="国名で検索" aria-label="国を検索" autocomplete="off">
+<input type="search" id="pickQ" placeholder="国名や地域名で検索" aria-label="国を検索" autocomplete="off">
 <div id="pickList"></div>
 <div class="btns" style="margin:16px 0"><button class="btn" id="pasteP">ほかで使っていた記録を取り込む</button></div>
 </main>
@@ -171,7 +171,7 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 <section id="world">
 <div class="card"><div class="big"><b id="wN"></b><span id="wT"></span></div><div class="facts" id="wF"></div></div>
 <h2>国別の進捗</h2>
-<input type="search" id="wQ" placeholder="国名で検索" aria-label="国を検索" autocomplete="off">
+<input type="search" id="wQ" placeholder="国名や地域名で検索" aria-label="国を検索" autocomplete="off">
 <div id="wList"></div>
 <p class="note">国を押すと、その国の記録に切り替わります。ほかの国の記録は残ります。合計と達成率は、各国でいま使っている離陸空港の記録で計算しています。</p>
 </section>
