@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>イタリア全空港 着陸記録 | MSFS 2024</title>
+<meta name="description" content="Microsoft Flight Simulator 2024 で、決めた1つの空港から出発してイタリアの全空港に着陸するやり込みの記録帳。地図と一覧で進捗を管理できます。">
+<link rel="icon" href="../../assets/favicon.ico" sizes="any">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<style>
+:root{--bg:#eef2f3;--panel:#fbfcfc;--line:#cfd9dc;--ink:#17262c;--mute:#566a72;--acc:#0b6478;--ok:#23773f;--warn:#b0452a;--chip:#dfe8ea;--land:#dbe5df;--coast:#a9bcb4;--on:#fff;
+--f:"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;--m:ui-monospace,"SF Mono",Consolas,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#10181b;--panel:#182327;--line:#2c3b41;--ink:#e2ebed;--mute:#95a8af;--acc:#6cc5d9;--ok:#6fcf8d;--warn:#ff9273;--chip:#223137;--land:#24342f;--coast:#476058;--on:#0d1a1e;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f)}
+.wrap{max-width:1080px;margin:auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+header{padding-block:18px 10px}
+.back{color:var(--mute);text-decoration:none;font-size:13px}
+h1{margin:4px 0 0;font-size:clamp(22px,5.4vw,32px);line-height:1.25}
+h2{margin:0 0 10px;font-size:18px;line-height:1.4}
+.sub,.note{color:var(--mute);font-size:13px}
+.note{margin:6px 0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;padding-block:8px}
+nav button{flex:1;min-height:42px;border:0;border-radius:8px;background:none;color:var(--mute);font:700 14px var(--f);cursor:pointer}
+nav button[aria-selected=true]{background:var(--chip);color:var(--ink)}
+main{padding-block:16px 100px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.g2{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+.big{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.big b{font:700 clamp(38px,10vw,56px)/1.1 var(--m);color:var(--acc)}
+.big span{font-size:15px}
+.bar{height:8px;border-radius:4px;background:var(--chip);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0 0}
+.facts div{font-size:13px;color:var(--mute)}.facts b{display:block;color:var(--ink);font-size:17px}
+input,select,textarea{font:16px var(--f);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px;width:100%}
+input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--ok)}
+textarea{min-height:110px;font:13px var(--m)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{min-height:42px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:700 14px var(--f);cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px}
+.controls input{grid-column:1/-1}
+.list{display:grid;gap:6px}
+.ap{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.ap.done{border-color:var(--ok)}
+.hd{display:flex;align-items:center}
+.ck{flex:none;width:56px;min-height:60px;display:grid;place-content:center;border:0;background:none;cursor:pointer;padding:0}
+.ck i{width:30px;height:30px;border-radius:8px;border:2px solid var(--mute);display:grid;place-content:center;font:700 18px/1 var(--f);color:transparent}
+.ck[aria-pressed=true] i{background:var(--ok);border-color:var(--ok);color:var(--on)}
+.op{flex:1;display:flex;gap:10px;align-items:center;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:8px 12px 8px 0;cursor:pointer;min-height:60px}
+.op .n{flex:1;line-height:1.35;overflow-wrap:anywhere}
+.op .n b{display:block;font-size:15px}.op .n small{color:var(--mute);font-size:12.5px}
+.op .d{flex:none;text-align:right;font:14px/1.4 var(--m)}.op .d small{display:block;color:var(--mute);font-size:12px}
+.code{font-family:var(--m);color:var(--acc);margin-right:6px}
+.body{border-top:1px solid var(--line);padding:12px;display:grid;gap:10px;font-size:14px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:0}
+.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
+.fields{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.fields label,.stack label{font-size:13px;color:var(--mute)}
+.stack{display:grid;gap:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;font-size:14px!important;color:var(--ink)!important;cursor:pointer}
+.opt small{display:block;color:var(--mute)}
+.reg{display:grid;gap:4px;border:0;background:none;color:inherit;font:14px var(--f);text-align:left;padding:4px 0;cursor:pointer;width:100%}
+.reg span{display:flex;justify-content:space-between;gap:8px}.reg span b{font:14px var(--m);white-space:nowrap}
+.empty{padding:26px;text-align:center;color:var(--mute)}
+.maptop{display:flex;gap:8px;margin-bottom:8px}.maptop select{flex:1}
+#svg{display:block;width:100%;height:min(74vh,125vw,760px);touch-action:manipulation;cursor:pointer}
+#svg path{fill:var(--land);stroke:var(--coast);stroke-width:1;vector-effect:non-scaling-stroke}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;border:2px solid var(--warn)}
+.legend .l1{background:var(--ok);border-color:var(--ok)}.legend .l2{background:var(--acc);border-color:var(--acc);border-radius:0;transform:rotate(45deg)}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header class="wrap">
+<a class="back" href="../game-guides/">‹ ゲーム攻略</a>
+<h1>イタリア全空港 着陸記録</h1>
+<div class="sub" id="depLine">Microsoft Flight Simulator 2024</div>
+</header>
+
+<main class="wrap" id="start" hidden>
+<div class="card stack">
+<div><h2>離陸空港を選ぶ</h2>
+<p class="note">毎回ここから出発して、イタリアの全空港への着陸を目指します。記録は離陸空港ごとに分けて保存します。</p></div>
+<input type="search" id="depQ" placeholder="空港名・都市・ICAOコードで検索" aria-label="離陸空港を検索" autocomplete="off">
+<select id="depSel" aria-label="離陸空港"></select>
+<div class="btns"><button class="btn pri" id="depGo">この空港から始める</button><button class="btn" id="depCancel">やめる</button></div>
+</div>
+</main>
+
+<div id="app" hidden>
+<nav><div class="wrap" role="tablist">
+<button role="tab" data-t="prog">進捗</button><button role="tab" data-t="map">地図</button><button role="tab" data-t="list">空港一覧</button><button role="tab" data-t="set">設定</button>
+</div></nav>
+<main class="wrap">
+<section id="prog">
+<div class="card"><div class="big"><b id="pct"></b><span id="cnt"></span></div><div class="bar" id="mainBar"></div><div class="facts" id="facts"></div></div>
+<div class="card"><h2>次の行き先</h2><div class="list" id="next"></div>
+<div class="btns" style="margin-top:10px"><button class="btn" id="rnd">ランダムで選ぶ</button><button class="btn" id="near" hidden>近い順に戻す</button></div></div>
+<div class="g2">
+<div class="card"><h2>州ごとの進捗</h2><div id="regs"></div></div>
+<div class="card"><h2>最近の着陸</h2><div class="list" id="recent"></div></div>
+</div>
+</section>
+<section id="map">
+<div class="maptop"><select id="mReg" aria-label="表示する州"></select></div>
+<div class="card" style="padding:8px"><svg id="svg" role="img" aria-label="イタリアの空港の地図"></svg></div>
+<div class="legend"><span><i class="l2"></i>離陸空港</span><span><i class="l1"></i>着陸済み</span><span><i></i>未着陸</span></div>
+<p class="note">点を押すと空港の情報が出ます。混み合う所は、州を選ぶと拡大できます。</p>
+<div class="list" id="mSel"></div>
+<p class="note">州の境界: ISTAT (CC BY 4.0) / openpolis geojson-italy を簡略化。小さな島の輪郭は省いています。</p>
+</section>
+<section id="list">
+<div class="controls">
+<input type="search" id="q" placeholder="空港名・都市・コードで検索" aria-label="空港を検索" autocomplete="off">
+<select id="fReg" aria-label="州"></select>
+<select id="fSt" aria-label="状態"><option value="">すべての状態</option><option value="todo">未着陸</option><option value="done">着陸済み</option></select>
+<select id="sort" aria-label="並び順"><option value="near">近い順</option><option value="far">遠い順</option><option value="code">コード順</option><option value="rwyL">滑走路が長い順</option><option value="rwyS">滑走路が短い順</option></select>
+</div>
+<p class="note" id="lCnt" aria-live="polite"></p>
+<div class="list" id="lst"></div>
+<div style="text-align:center;margin-top:10px"><button class="btn" id="more">さらに表示</button></div>
+</section>
+<section id="set">
+<div class="g2">
+<div class="card stack"><div><h2>離陸空港</h2><p id="setDep" style="margin:0"></p><p class="note">変えると、その空港用の記録に切り替わります。今の記録は残り、戻すと続きから再開できます。</p></div><div><button class="btn" id="chDep">離陸空港を変える</button></div></div>
+<div class="card stack"><h2 style="margin:0">着陸の対象</h2><div class="stack" id="tiers"></div>
+<p class="note" style="margin:0">MSFS 2024 の空港一覧は公開されていないため、実在の空港データから作っています。ゲームに無い空港は、一覧で開いて「対象から外す」を押してください。</p></div>
+<div class="card stack"><h2 style="margin:0">対象から外した空港</h2><div id="exList"></div></div>
+<form class="card stack" id="addF"><div><h2>空港を追加</h2><p class="note">ゲームにあるのに一覧に無い空港を足せます。</p></div>
+<div class="fields">
+<label>コード<input id="aC" required maxlength="12" autocomplete="off"></label>
+<label>名前<input id="aN" required maxlength="80" autocomplete="off"></label>
+<label>州<select id="aR"></select></label>
+<label>緯度（例 41.8003）<input id="aLa" type="number" step="any" min="35" max="48" required></label>
+<label>経度（例 12.2389）<input id="aLo" type="number" step="any" min="6" max="19" required></label>
+</div><div><button class="btn">追加する</button></div></form>
+<div class="card stack"><div><h2>バックアップ</h2><p class="note">記録はこのブラウザだけに保存されます。別の端末に移すときや、念のための控えに使ってください。</p></div>
+<div class="btns"><button class="btn" id="exp">ファイルに保存</button><button class="btn" id="impB">ファイルから読み込む</button><input type="file" id="imp" accept=".json,application/json" hidden></div></div>
+<div class="card stack"><div><h2>記録を消す</h2><p class="note">今の離陸空港の着陸記録だけを消します。元に戻せません。</p></div><div><button class="btn" id="reset">この離陸空港の記録を消す</button></div></div>
+</div>
+<p class="note">空港データ: OurAirports（パブリックドメイン）。滑走路や標高はゲーム内と違う場合があります。距離は大圏距離、方位は真方位です。</p>
+</section>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="../../games/italy-quiz/regions.js"></script>
+<script src="airports.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
