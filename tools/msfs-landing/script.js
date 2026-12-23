@@ -6,6 +6,7 @@ const CTY = Object.fromEntries(COUNTRIES.map((c) => [c.id, c]));
 
 /* ---------- 保存 ---------- */
 // G.c[国].runs[離陸空港のid].L[空港のid] = {on: 着陸済みか, d: 日付, ac: 機体, m: メモ, t: チェックした時刻}
+// G.hide = 地図に出さない空港の種類 (KINDS の番号)
 // G.c[国].sum = 国別の画面に出す集計。空港データを読み込んでいない国でも出せるように、保存のたびに控えておく
 const blank = (c) => ({ dep: null, tiers: CTY[c].on.slice(), ex: {}, custom: [], runs: {}, sum: null });
 const isObj = (o) => !!o && typeof o === "object" && !Array.isArray(o);
@@ -32,13 +33,13 @@ function cleanCountry(c, x) {
 function clean(x) {
   if (isObj(x) && x.v === 1 && isObj(x.runs)) x = { v: 2, cur: "IT", c: { IT: x } };
   if (!isObj(x) || x.v !== 2 || !isObj(x.c)) return null;
-  const g = { v: 2, cur: CTY[x.cur] ? x.cur : null, c: {} };
+  const g = { v: 2, cur: CTY[x.cur] ? x.cur : null, hide: (Array.isArray(x.hide) ? x.hide : []).filter((k) => [0, 1, 2].includes(k)), c: {} };
   for (const c in x.c) if (CTY[c] && isObj(x.c[c])) g.c[c] = cleanCountry(c, x.c[c]);
   return g;
 }
 function load() {
   for (const k of [KEY, OLD_KEY]) try { const g = clean(JSON.parse(localStorage.getItem(k))); if (g) return g; } catch (e) { /* 次を試す */ }
-  return { v: 2, cur: null, c: {} };
+  return { v: 2, cur: null, hide: [], c: {} };
 }
 function save() {
   if (S?.dep) S.sum = summary();
@@ -200,7 +201,37 @@ function renderProg() {
 }
 
 // 点は線の長さ0の丸い端で描く。空港が1万を超えても1本の path で済む
-const dots = (A, k, col) => (A.length ? `<path data-k="${k}" d="${A.map((a) => `M${a.x},${a.y}h0`).join("")}" fill="none" stroke="${col}" stroke-linecap="round"/>` : "");
+const dots = (A, k, col, cap) => (A.length ? `<path data-k="${k}" d="${A.map((a) => `M${a.x},${a.y}h0`).join("")}" fill="none" stroke="${col}" stroke-linecap="${cap}"/>` : "");
+// 地図で分けて見せる空港の種類。大きい丸・四角・小さい丸で描く
+const KINDS_S = ["主要", "ICAO小型", "そのほか"]; // ボタン用の短い名前
+const KINDS = ["主要な空港", "ICAOコードのある小さな飛行場", "そのほかの飛行場"];
+const kindOf = (t) => { const last = lastTier(C); return t === last ? 2 : t === last - 1 ? 1 : 0; };
+const shown = () => targets().filter((a) => !G.hide.includes(kindOf(a.tier)));
+function renderKinds() {
+  const n = [0, 0, 0], d = [0, 0, 0];
+  for (const a of targets()) { const k = kindOf(a.tier); n[k]++; if (landed(a)) d[k]++; }
+  $("kinds").innerHTML = KINDS.map((name, k) => {
+    const all = C.tiers.filter((t) => kindOf(t[0]) === k).reduce((m, t) => m + t[3], 0);
+    if (!all && !n[k]) return "";
+    return `<button data-kind="${k}" title="${name}" aria-label="${name}" aria-pressed="${!!n[k] && !G.hide.includes(k)}"${n[k] ? "" : ` class="off"`}><i class="k${k}"></i><span>${KINDS_S[k]}</span><small>${n[k] ? `${d[k].toLocaleString()}/${n[k].toLocaleString()}` : `対象外 ${all.toLocaleString()}`}</small></button>`;
+  }).join("");
+}
+// 種類の表示を切り替える。着陸の対象に入っていない種類は、対象に加えるかを聞く
+async function toggleKind(k) {
+  if (targets().some((a) => kindOf(a.tier) === k)) G.hide = G.hide.includes(k) ? G.hide.filter((x) => x !== k) : [...G.hide, k];
+  else {
+    const add = C.tiers.filter((t) => kindOf(t[0]) === k && !S.tiers.includes(t[0])), n = add.reduce((m, t) => m + t[3], 0), c = cur;
+    if (!add.length) return toast("この種類の空港は、すべて対象から外しています。設定から戻せます");
+    if (!await ask(`「${KINDS[k]}」は着陸の対象に入っていません。対象に加えて地図に出しますか？ 目標が ${n.toLocaleString()} 空港増えます（設定で元に戻せます）。`, "加える")) return;
+    if (add.some((t) => t[0] === lastTier(C)) && !await needMore()) return;
+    if (c !== cur) return;
+    S.tiers = [...S.tiers, ...add.map((t) => t[0])].sort(); G.hide = G.hide.filter((x) => x !== k);
+    toast(`対象は ${targets().length.toLocaleString()} 空港です`);
+  }
+  if (sel && !shown().some((a) => a.id === sel)) sel = null;
+  save(); render();
+  $("kinds").querySelector(`[data-kind="${k}"]`)?.focus({ preventScroll: true });
+}
 const MAX_ZOOM = 60;
 let view = null; // いま映している範囲 {x, y, w, h}。null なら選んだ地域に合わせる
 // 範囲 [x0, y0, x1, y1] が入る、地図の枠と同じ縦横比の四角
@@ -223,8 +254,12 @@ function applyView() {
   view.x = Math.min(F.x + F.w - view.w, Math.max(F.x, view.x));
   view.y = Math.min(F.y + F.h - view.h, Math.max(F.y, view.y));
   svg.setAttribute("viewBox", [view.x, view.y, view.w, view.h].join(" "));
-  const n = svg.lastChild.dataset.n, R = Math.min(6, (n > 3000 ? 1.5 : n > 400 ? 2.6 : n > 160 ? 3.6 : 5) * Math.sqrt(z)), w = Math.min(2, R * 0.45), G = Math.max(R, 3.5);
-  const size = { t1: R, t2: R - w, d1: G + 1, d2: G };
+  // data-k は「種類 + 層」。層は t=未着陸の枠 u=その内側 e=着陸済みの縁 d=着陸済み
+  const nums = (svg.lastChild.dataset.n || "0,0,0").split(","), size = {};
+  nums.forEach((n, k) => {
+    const R = Math.min([6.5, 5.2, 3.6][k], (n > 3000 ? 1.5 : n > 1200 ? 2 : n > 400 ? 2.8 : n > 160 ? 3.8 : 5) * [1.1, 0.9, 0.75][k] * Math.sqrt(z)), g = Math.max(R, [3.6, 3.1, 2.6][k]);
+    size[k + "t"] = R; size[k + "u"] = R - Math.min(2, R * 0.45); size[k + "e"] = g + 1; size[k + "d"] = g;
+  });
   svg.querySelectorAll("[data-k]").forEach((e) => e.setAttribute("stroke-width", 2 * size[e.dataset.k] * u));
   svg.querySelectorAll("[data-at]").forEach((e) => e.setAttribute("transform", `translate(${e.dataset.at}) scale(${u})`));
   const l = svg.querySelector("line");
@@ -234,14 +269,19 @@ function applyView() {
   $("zOut").disabled = $("zAll").disabled = !on; $("zIn").disabled = z > MAX_ZOOM * 0.99;
 }
 function renderMap() {
-  const g = $("mReg").value, svg = $("svg"), dep = BY[S.dep], T = targets(), s = sel && BY[sel];
-  const todo = T.filter((a) => !landed(a)), done = T.filter(landed);
+  const g = $("mReg").value, svg = $("svg"), dep = BY[S.dep], s = sel && BY[sel];
+  const K = [[], [], []];
+  for (const a of shown()) K[kindOf(a.tier)].push(a);
+  renderKinds();
   let h = "";
   if (s && s !== dep) h += `<line x1="${dep.x}" y1="${dep.y}" x2="${s.x}" y2="${s.y}" stroke="var(--acc)"/>`;
-  h += dots(todo, "t1", "var(--warn)") + dots(todo, "t2", "var(--panel)") + dots(done, "d1", "var(--panel)") + dots(done, "d2", "var(--ok)");
+  const cap = ["round", "square", "round"], todo = K.map((A) => A.filter((a) => !landed(a))), done = K.map((A) => A.filter(landed));
+  // 数の多い小さな飛行場を下に、主要な空港を上に重ねる。着陸済みはいちばん上
+  for (const k of [2, 1, 0]) h += dots(todo[k], k + "t", `var(--g${k})`, cap[k]) + dots(todo[k], k + "u", "var(--panel)", cap[k]);
+  for (const k of [2, 1, 0]) h += dots(done[k], k + "e", "var(--panel)", cap[k]) + dots(done[k], k + "d", "var(--ok)", cap[k]);
   h += `<g data-at="${dep.x},${dep.y}"><rect x="-7" y="-7" width="14" height="14" transform="rotate(45)" fill="var(--acc)" stroke="var(--panel)" stroke-width="1.5"/></g>`;
   if (s) h += `<g data-at="${s.x},${s.y}"><circle r="11" fill="none" stroke="var(--ink)" stroke-width="2"/></g>`;
-  svg.lastChild.innerHTML = h; svg.lastChild.dataset.n = T.length;
+  svg.lastChild.innerHTML = h; svg.lastChild.dataset.n = K.map((A) => A.length).join();
   if (!view) { const b = g && REG[g].b; view = b ? fit(b, Math.max(b[2] - b[0], b[3] - b[1]) * 0.06 + 2) : whole(); const F = whole(); if (view.w > F.w) view = F; }
   applyView();
   $("mSel").innerHTML = s ? row(s, "map") : "";
@@ -408,6 +448,7 @@ document.addEventListener("click", async (ev) => {
   const b = ev.target.closest("button"); if (!b) return;
   const d = b.dataset;
   if (d.t) return go(d.t);
+  if (d.kind) return toggleKind(+d.kind);
   if (d.c) { tab = "prog"; $("wQ").value = ""; window.scrollTo(0, 0); return openCountry(d.c); }
   if (d.ck) {
     const r = rec(d.ck), a = BY[d.ck];
@@ -418,7 +459,7 @@ document.addEventListener("click", async (ev) => {
     const T = targets(), n = T.filter(landed).length;
     toast(r.on ? `${a.code} に着陸（${n} / ${T.length}）` : `${a.code} のチェックを外しました`);
   } else if (d.op) { open = open === d.op ? null : d.op; rerender(); }
-  else if (d.map) { sel = d.map; open = "map:" + d.map; $("mReg").value = ""; view = null; go("map"); }
+  else if (d.map) { sel = d.map; G.hide = G.hide.filter((k) => k !== kindOf(BY[sel].tier)); open = "map:" + d.map; $("mReg").value = ""; view = null; go("map"); }
   else if (d.reg) { $("fReg").value = d.reg; $("q").value = $("fSt").value = ""; limit = 60; go("list"); }
   else if (d.ex) { S.ex[d.ex] = 1; if (sel === d.ex) sel = null; save(); render(); toast("対象から外しました。設定から戻せます"); }
   else if (d.unex) { delete S.ex[d.unex]; save(); render(); }
@@ -448,7 +489,7 @@ $("near").onclick = () => { picked = null; renderProg(); };
 $("mReg").onchange = () => { sel = view = null; renderMap(); };
 $("svg").onclick = (ev) => {
   const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform($("svg").getScreenCTM().inverse()), k = $("svg").getScreenCTM().a;
-  const c = targets().map((a) => [Math.hypot(a.x - p.x, a.y - p.y) * k, a]).sort((a, b) => a[0] - b[0])[0];
+  const c = shown().map((a) => [Math.hypot(a.x - p.x, a.y - p.y) * k, a]).sort((a, b) => a[0] - b[0])[0];
   sel = c && c[0] < 24 ? c[1].id : null;
   open = sel && "map:" + sel;
   renderMap();

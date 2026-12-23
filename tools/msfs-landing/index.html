@@ -9,9 +9,9 @@
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
 <style>
-:root{--bg:#eef2f3;--panel:#fbfcfc;--line:#cfd9dc;--ink:#17262c;--mute:#566a72;--acc:#0b6478;--ok:#23773f;--warn:#b0452a;--chip:#dfe8ea;--land:#dbe5df;--coast:#a9bcb4;--on:#fff;
+:root{--bg:#eef2f3;--panel:#fbfcfc;--line:#cfd9dc;--ink:#17262c;--mute:#566a72;--acc:#0b6478;--ok:#23773f;--warn:#b0452a;--chip:#dfe8ea;--land:#dbe5df;--coast:#a9bcb4;--on:#fff;--g0:#b0452a;--g1:#5b45b5;--g2:#8a6200;
 --f:"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;--m:ui-monospace,"SF Mono",Consolas,Menlo,monospace}
-@media (prefers-color-scheme:dark){:root{--bg:#10181b;--panel:#182327;--line:#2c3b41;--ink:#e2ebed;--mute:#95a8af;--acc:#6cc5d9;--ok:#6fcf8d;--warn:#ff9273;--chip:#223137;--land:#24342f;--coast:#476058;--on:#0d1a1e;color-scheme:dark}}
+@media (prefers-color-scheme:dark){:root{--bg:#10181b;--panel:#182327;--line:#2c3b41;--ink:#e2ebed;--mute:#95a8af;--acc:#6cc5d9;--ok:#6fcf8d;--warn:#ff9273;--chip:#223137;--land:#24342f;--coast:#476058;--on:#0d1a1e;--g0:#ff9273;--g1:#b5a5ff;--g2:#e0b64f;color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f)}
@@ -83,7 +83,15 @@ textarea{min-height:110px;font:13px var(--m)}
 .mapbox{padding:8px;position:relative}.zoom{position:absolute;top:8px;right:8px;display:grid;gap:6px;z-index:1}.zoom .btn{width:46px;min-height:44px;padding:0;font-size:20px}.zoom #zAll{font-size:13px}.zoom .btn:disabled{opacity:.45;cursor:default}
 #svg .land{fill:var(--land);stroke:var(--coast);stroke-width:1;vector-effect:non-scaling-stroke}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute)}
-.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;border:2px solid var(--warn)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;border:2px solid var(--mute)}
+.kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.kinds button{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 6px;min-height:48px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:700 13px var(--f);cursor:pointer}
+.kinds button small{font:12px var(--m);color:var(--mute)}
+.kinds button[aria-pressed=false]{background:none;color:var(--mute);border-style:dashed}
+.kinds button[aria-pressed=false] span{text-decoration:line-through}.kinds button.off span{text-decoration:none}
+.kinds i{flex:none;width:14px;height:14px;border:3px solid var(--g0);border-radius:50%}
+.kinds .k1{width:12px;height:12px;border-color:var(--g1);border-radius:0}.kinds .k2{width:9px;height:9px;border-width:2px;border-color:var(--g2)}
+.kinds button[aria-pressed=false] i{opacity:.4}
 .legend .l1{background:var(--ok);border-color:var(--ok)}.legend .l2{background:var(--acc);border-color:var(--acc);border-radius:0;transform:rotate(45deg)}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);max-width:min(420px,calc(100% - 32px))}dialog::backdrop{background:#0008}dialog p{margin:0 0 14px}dialog .btns{justify-content:flex-end}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
@@ -131,8 +139,10 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 </section>
 <section id="map">
 <div class="maptop"><select id="mReg" aria-label="表示する地域"></select></div>
+<div class="kinds" id="kinds" role="group" aria-label="地図に出す空港の種類"></div>
 <div class="card mapbox"><div class="zoom"><button class="btn" id="zIn" aria-label="拡大">＋</button><button class="btn" id="zOut" aria-label="縮小">−</button><button class="btn" id="zAll">全体</button></div><svg id="svg" role="img" aria-label="空港の地図"></svg></div>
-<div class="legend"><span><i class="l2"></i>離陸空港</span><span><i class="l1"></i>着陸済み</span><span><i></i>未着陸</span></div>
+<div class="legend"><span><i class="l2"></i>離陸空港</span><span><i class="l1"></i>着陸済み（緑に塗りつぶし）</span><span><i></i>未着陸（種類ごとの色の枠）</span></div>
+<p class="note">上のボタンで、主要な空港・ICAOコードのある小さな飛行場・そのほかの飛行場を出したり隠したりできます。隠しても達成率は変わりません。</p>
 <p class="note">点を押すと空港の情報が出ます。2本指で広げるか、マウスのホイールか、右上の＋で拡大できます。拡大中はなぞると動きます。</p>
 <div class="list" id="mSel"></div>
 <p class="note" id="credit"></p>
