@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>全空港 着陸記録 | MSFS 2024</title>
-<meta name="description" content="Microsoft Flight Simulator 2024 で、国と離陸空港を決めて、その国の全空港に着陸するやり込みの記録帳。イタリア・日本・イギリス・フランス・アメリカに対応。">
+<meta name="description" content="Microsoft Flight Simulator 2024 で、国と離陸空港を決めて、その国の全空港に着陸するやり込みの記録帳。ヨーロッパ各国・日本・アメリカの45か国に対応。">
 <link rel="icon" href="../../assets/favicon.ico" sizes="any">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
@@ -71,6 +71,9 @@ textarea{min-height:110px;font:13px var(--m)}
 .cty button{display:grid;align-content:start;gap:6px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:inherit;font:14px/1.5 var(--f);cursor:pointer}
 .cty button[aria-current=true]{border:2px solid var(--acc);padding:13px 15px}
 .cty span{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.cty.sm{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
+.cty.sm button{padding:10px 12px;gap:2px}.cty.sm b{font-size:15px;line-height:1.4}
+.grp{margin:16px 0 8px;font-size:14px;color:var(--mute)}
 .cty b{font-size:18px}.cty span b+b{font:700 20px var(--m);color:var(--acc)}
 .cty small{color:var(--mute);font-size:13px}
 .empty{padding:26px;text-align:center;color:var(--mute)}
@@ -95,7 +98,8 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 <main class="wrap" id="pick" hidden>
 <h2>国を選ぶ</h2>
 <p class="note">選んだ国の全空港への着陸を目指します。次の画面で離陸空港を決めます。</p>
-<div class="cty" id="pickList"></div>
+<input type="search" id="pickQ" placeholder="国名で検索" aria-label="国を検索" autocomplete="off">
+<div id="pickList"></div>
 </main>
 <main class="wrap" id="busy" hidden><div class="empty" id="busyMsg" role="status"></div><div style="text-align:center"><span id="failB" hidden><button class="btn" id="retry">もう一度読み込む</button> <button class="btn" id="failBack">国を選び直す</button></span></div></main>
 <main class="wrap" id="start" hidden>
@@ -145,7 +149,8 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 <section id="world">
 <div class="card"><div class="big"><b id="wN"></b><span id="wT"></span></div><div class="facts" id="wF"></div></div>
 <h2>国別の進捗</h2>
-<div class="cty" id="wList"></div>
+<input type="search" id="wQ" placeholder="国名で検索" aria-label="国を検索" autocomplete="off">
+<div id="wList"></div>
 <p class="note">国を押すと、その国の記録に切り替わります。ほかの国の記録は残ります。</p>
 </section>
 <section id="set">

@@ -103,6 +103,7 @@ async function openCountry(c) {
   $("q").value = $("fSt").value = "";
   $("svg").innerHTML = D.regions.map((r) => `<path class="land" d="${r.d}"/>`).join("") + "<g></g>";
   $("credit").textContent = C.credit;
+  $("mReg").hidden = $("fReg").hidden = D.regions.length < 2;
   if (S.dep) { G.cur = c; save(); }
   render();
   return true;
@@ -184,7 +185,7 @@ function renderProg() {
   const per1 = Object.fromEntries(D.regions.map((r) => [r.id, [r, 0, 0]]));
   for (const a of T) { per1[a.reg][2]++; if (landed(a)) per1[a.reg][1]++; }
   const rs = Object.values(per1).filter((r) => r[2]);
-  $("facts").innerHTML = [[`制覇した${C.unit}`, rs.filter((r) => r[1] === r[2]).length + " / " + rs.length],
+  $("facts").innerHTML = [...(D.regions.length > 1 ? [[`制覇した${C.unit}`, rs.filter((r) => r[1] === r[2]).length + " / " + rs.length]] : []),
     ["着陸した空港までの距離の合計", nmTxt(far.reduce((s, f) => s + f[0], 0))],
     ["いちばん遠い着陸", far.length ? `${esc(far[0][1].code)}（${nmTxt(far[0][0])}）` : "—"]].map((f) => `<div>${f[0]}<b>${f[1]}</b></div>`).join("");
   if (picked && !todo.some((a) => a.id === picked)) picked = null;
@@ -192,6 +193,7 @@ function renderProg() {
   $("next").innerHTML = nx.map((a) => row(a, "next")).join("") || `<div class="empty">行き先は残っていません</div>`;
   $("near").hidden = !picked; $("rnd").hidden = !todo.length;
   $("regH").textContent = `${C.unit}ごとの進捗`;
+  $("regs").closest(".card").hidden = D.regions.length < 2;
   $("regs").innerHTML = rs.map(([r, a, b]) => `<button class="reg" data-reg="${r.id}"><span>${esc(r.ja)}<b>${a} / ${b}</b></span><div class="bar">${bar(a, b)}</div></button>`).join("");
   const rec = ALL.filter(landed).sort((a, b) => { const p = L()[a.id], q = L()[b.id]; return q.d.localeCompare(p.d) || q.t - p.t; }).slice(0, 5);
   $("recent").innerHTML = rec.map((a) => row(a, "rec")).join("") || `<div class="empty">着陸した空港にチェックをつけると、ここに並びます</div>`;
@@ -230,29 +232,36 @@ function renderList() {
 }
 
 /* ---------- 国別 ---------- */
-function cards() {
-  return COUNTRIES.map((c) => {
-    const s = G.c[c.id], u = s?.dep && s.sum;
-    const all = u ? u.all : c.tiers.filter((t) => c.on.includes(t[0])).reduce((n, t) => n + t[3], 0);
-    return `<button data-c="${c.id}" aria-current="${c.id === cur && !!S?.dep}"><span><b>${c.ja}</b><b>${u ? pctTxt(u.done, u.all) : ""}</b></span>
-<div class="bar">${bar(u ? u.done : 0, all)}</div>
-<small>${u ? `${u.done.toLocaleString()} / ${all.toLocaleString()} 空港・制覇した${c.unit} ${u.rd} / ${u.ra}` : `まだ始めていません・${all.toLocaleString()} 空港`}</small>
-${u ? `<small>離陸空港 ${esc(u.dep)}${u.d ? "・最後の着陸 " + esc(u.d.replace(/-/g, "/")) : ""}</small>` : ""}</button>`;
-  }).join("");
+function cards(q) {
+  const hit = COUNTRIES.filter((c) => !q || norm(c.ja + "|" + c.id).includes(norm(q)));
+  const on = hit.filter((c) => G.c[c.id]?.dep && G.c[c.id].sum), rest = hit.filter((c) => !on.includes(c));
+  const big = (c) => {
+    const u = G.c[c.id].sum;
+    return `<button data-c="${c.id}" aria-current="${c.id === cur && !!S?.dep}"><span><b>${c.ja}</b><b>${pctTxt(u.done, u.all)}</b></span>
+<div class="bar">${bar(u.done, u.all)}</div>
+<small>${u.done.toLocaleString()} / ${u.all.toLocaleString()} 空港${u.ra > 1 ? `・制覇した${c.unit} ${u.rd} / ${u.ra}` : ""}</small>
+<small>離陸空港 ${esc(u.dep)}${u.d ? "・最後の着陸 " + esc(u.d.replace(/-/g, "/")) : ""}</small></button>`;
+  };
+  const small = (c) => `<button data-c="${c.id}"><b>${c.ja}</b><small>${c.tiers.filter((t) => c.on.includes(t[0])).reduce((n, t) => n + t[3], 0).toLocaleString()} 空港</small></button>`;
+  const part = (name, A, f, cls) => (A.length ? `<h3 class="grp">${name}</h3><div class="cty${cls}">${A.map(f).join("")}</div>` : "");
+  return part("挑戦中", on, big, "") + ["アジア・北米", "ヨーロッパ"].map((a) => part(on.length ? a + "（まだ始めていない国）" : a, rest.filter((c) => c.area === a).sort((x, y) => x.ja.localeCompare(y.ja, "ja")), small, " sm")).join("")
+    || `<div class="empty">見つかりません</div>`;
 }
 function renderWorld() {
   const U = COUNTRIES.map((c) => G.c[c.id]?.dep && G.c[c.id].sum).filter(Boolean), t = (k) => U.reduce((n, u) => n + u[k], 0);
   $("wN").textContent = t("done").toLocaleString();
   $("wT").textContent = "空港に着陸（全部の国の合計）";
   $("wF").innerHTML = [["挑戦中の国", `${U.length} / ${COUNTRIES.length}`], ["制覇した国", U.filter((u) => u.all && u.done === u.all).length], ["始めた国の達成率", pctTxt(t("done"), t("all"))]].map((f) => `<div>${f[0]}<b>${f[1]}</b></div>`).join("");
-  $("wList").innerHTML = cards();
+  $("wList").innerHTML = cards($("wQ").value.trim());
 }
-function showPick() { opening++; show("pick"); $("pickList").innerHTML = cards(); }
+function showPick() { opening++; show("pick"); $("pickQ").value = ""; $("pickList").innerHTML = cards(); }
+$("pickQ").oninput = () => { $("pickList").innerHTML = cards($("pickQ").value.trim()); };
+$("wQ").oninput = () => { $("wList").innerHTML = cards($("wQ").value.trim()); };
 
 function renderSet() {
   $("setC").textContent = `${C.ja}の設定です。国を切り替えるには「国別」を開いてください。`;
   $("setDep").textContent = label(BY[S.dep]);
-  $("tiers").innerHTML = C.tiers.map(([t, n, d, num]) => `<label class="opt"><input type="checkbox" data-tier="${t}"${S.tiers.includes(t) ? " checked" : ""}><span>${n}（${num.toLocaleString()}）<small>${d}</small></span></label>`).join("");
+  $("tiers").innerHTML = C.tiers.filter((t) => t[3]).map(([t, n, d, num]) => `<label class="opt"><input type="checkbox" data-tier="${t}"${S.tiers.includes(t) ? " checked" : ""}><span>${n}（${num.toLocaleString()}）<small>${d}</small></span></label>`).join("");
   const ex = ALL.filter((a) => S.ex[a.id]);
   $("exList").innerHTML = ex.map((a) => `<div class="btns" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:6px"><span>${esc(label(a))}</span><button class="btn" data-unex="${esc(a.id)}">戻す</button></div>`).join("") || `<span class="note">ありません</span>`;
 }
@@ -282,12 +291,12 @@ function showStart(cancel) {
 }
 function fillDep(want) {
   const q = $("depQ").value.trim(), keep = want || $("depSel").value;
-  let F = ALL.filter((a) => (q ? match(a, q) : a.tier < 2 || a.id === keep)).sort((a, b) => a.tier - b.tier || a.code.localeCompare(b.code));
+  let F = ALL.filter((a) => (q ? match(a, q) : a.tier < 2 || ALL.length <= 60 || a.id === keep)).sort((a, b) => a.tier - b.tier || a.code.localeCompare(b.code));
   const n = F.length; F = F.slice(0, 300);
   $("depSel").innerHTML = F.map((a) => { const k = Object.values(S.runs[a.id]?.L || {}).filter((r) => r.on).length;
     return `<option value="${esc(a.id)}">${esc(label(a))}${k ? `（記録あり: ${k} 空港）` : ""}</option>`; }).join("") || `<option value="">見つかりません</option>`;
   if (n) $("depSel").value = F.some((a) => a.id === keep) ? keep : F[0].id;
-  $("depGo").disabled = !n; $("depMore").hidden = !!BASES[cur].more;
+  $("depGo").disabled = !n; $("depMore").hidden = !!BASES[cur].more || !C.tiers[C.tiers.length - 1][3];
 }
 // コードのない飛行場を読み込む。読み込めたら true
 async function needMore() {
@@ -325,7 +334,7 @@ document.addEventListener("click", async (ev) => {
   const b = ev.target.closest("button"); if (!b) return;
   const d = b.dataset;
   if (d.t) return go(d.t);
-  if (d.c) { tab = "prog"; window.scrollTo(0, 0); return openCountry(d.c); }
+  if (d.c) { tab = "prog"; $("wQ").value = ""; window.scrollTo(0, 0); return openCountry(d.c); }
   if (d.ck) {
     const r = rec(d.ck), a = BY[d.ck];
     r.on = !r.on;

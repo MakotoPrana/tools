@@ -11001,7 +11001,7 @@ MORE.US = [
 ["US-12890","US-12890","",4,"","Huettner Strip","Adelanto","US-CA",34.63649,-117.65316,87.6,358.8,0,"",null],
 ["US-12891","US-12891","",4,"","Hale Aviation Airstrip","Huron","US-CA",36.10158,-120.16499,48.4,312.6,0,"",null],
 ["US-12910","US-12910","",4,"","Painter Creek Airport","Painter Creek Lodge","US-AK",57.15562,-157.40983,176.6,701.9,0,"",424],
-["US-12961","US-12961","",4,"","Foger flavors","Kansas City, MO","US-MO",39.0997,94.5786,-1215.1,-1838.0,0,"",null],
+["US-12961","US-12961","",4,"","Foger flavors","Kansas City, MO","US-MO",39.0997,94.5786,-4.300000000000001,-2.0,0,"",null],
 ["US-13002","US-13002","",4,"","Ola Airstrip","Ola","US-ID",44.20579,-116.25109,163.7,137.9,239,"u",4085],
 ["US-1305","US-1305","",4,"","Bouse Airport","Bouse","US-AZ",33.93017,-114.00049,154.8,390.6,0,"",null],
 ["US-1306","US-1306","",4,"","Quartzsite Airport","Quartzsite","US-AZ",33.66185,-114.249,148.7,396.0,0,"",null],

@@ -1,0 +1,25 @@
+// build_data.py で作る。手で直さない
+// [id, コード, IATA, 区分, 日本語名, 名前, 所在地, 州, 緯度, 経度, 地図x, 地図y, 最長滑走路(m), 路面, 標高(ft)]
+MORE.BY = [
+["BY-0013","BY-0013","",3,"","VD Bolshoy Bokov Airfield","Mazyr","BY-HO",51.98348,29.16357,636.5,720.7,0,"",null],
+["BY-0016","BY-0016","",3,"","Gorki","Gorki","BY-MA",54.30052,30.94846,810.1,314.7,0,"",null],
+["BY-0027","BY-0027","",3,"","Kisyali Airfield","Kisyali","BY-MI",54.02826,26.92477,402.5,367.5,0,"",null],
+["BY-0028","BY-0028","",3,"","Vidzy Airstrip","Vidzy","BY-VI",55.37879,26.62602,376.4,133.4,0,"",466],
+["BY-0029","BY-0029","",3,"","Kliepačy Airstrip","","BY-BR",52.70404,24.37829,131.9,587.9,0,"",null],
+["BY-0031","BY-0031","",3,"","Suklina Airstrip","","BY-VI",55.25162,27.9213,504.0,156.6,0,"",null],
+["BY-0032","BY-0032","",3,"","Mazalovo Airstrip","Mazalovo","BY-MA",53.97328,31.58801,877.7,368.2,0,"",630],
+["BY-0033","BY-0033","",3,"","Stepanovo Airstrip","","BY-MA",53.32445,31.58792,883.4,480.3,0,"",null],
+["BY-0034","BY-0034","",3,"","Obsianka Airstrip","","BY-MA",54.2313,30.77433,793.0,327.4,0,"",null],
+["BY-0037","BY-0037","",3,"","Mestnyy Airfield","","BY-BR",51.995,24.71341,161.6,712.1,0,"",null],
+["BY-0041","BY-0041","",3,"","Avia-Mensk Airstrip","","BY-MI",53.83098,27.37638,448.2,402.1,0,"",null],
+["BY-0042","BY-0042","",3,"","Sula Airstrip","","BY-MI",53.74853,26.86462,395.6,415.8,0,"",null],
+["BY-0043","BY-0043","",3,"","Minkavichi Agricultural Airstrip","Minkavichi","BY-BR",52.36176,23.54422,40.8,642.1,0,"",null],
+["BY-0044","BY-0044","",3,"","Mihalin Airfield","Mihalin","BY-BR",51.98863,23.90717,75.6,708.8,0,"",null],
+["BY-0045","BY-0045","",3,"","Sivitsa Aerodrome","Sivitsa","BY-MI",54.10356,28.57771,570.7,354.9,0,"",null],
+["BY-0048","BY-0048","",3,"","Palačany Airstrip","Palačany","BY-MI",54.24219,26.72302,382.6,330.2,0,"",null],
+["BY-4247","BY-4247","",3,"","Pribytki Air Base","Gomel","BY-HO",52.305,31.1633,847.4,658.5,0,"",456],
+["BY-0040","XMBP","",3,"","Pinsk / Galevo Airfield","Galevo","BY-BR",52.15573,26.12896,313.3,689.6,0,"",280],
+["BY-9938","XMDU","",3,"","Shchuchyn Airport","Shchuchyn","BY-HR",53.59821,24.76322,179.1,435.3,725,"",575],
+["BY-0022","ZD7M","",3,"","Dzerzhinsky Highway Strip","Dzerzhinsky","BY-MI",53.68874,27.33957,444.2,426.7,2360,"p",690],
+["BY-9939","ZF5N","",3,"","Parakhonsk Airfield","Parakhonsk","BY-BR",52.21453,26.42579,345.0,680.2,0,"",497],
+];
