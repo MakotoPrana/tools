@@ -1,0 +1,25 @@
+// build_data.py で作る。手で直さない
+// [id, コード, IATA, 区分, 日本語名, 名前, 所在地, 州, 緯度, 経度, 地図x, 地図y, 最長滑走路(m), 路面, 標高(ft)]
+MORE.UY = [
+["UY-0016","1001","",3,"","La Rabida Airport","Costas del Tigre","UY-SJ",-34.72139,-56.61134,343.4,1031.1,0,"",104],
+["UY-0026","1003","",3,"","Estancia Don Tomás Airstrip","Paso Hospital","UY-RV",-31.66193,-54.66402,709.6,348.9,0,"",502],
+["UY-0027","1004","",3,"","Estancia El Monasterio Airstrip","Los Ajos","UY-RO",-33.83437,-54.0007,828.0,835.3,0,"",82],
+["UY-0024","1109","",3,"","OTA Agricultural Airport","Treinta y Tres","UY-TT",-33.2176,-54.33065,768.5,696.8,600,"u",184],
+["UY-0004","UY-0004","",3,"","Garcia Brum Airstrip","","UY-PA",-32.3963,-56.58826,343.7,512.3,0,"",448],
+["UY-0005","UY-0005","",3,"","Joaquín Lenzina Airport","Ansina","UY-TA",-31.86885,-55.49875,550.2,394.1,0,"",null],
+["UY-0006","UY-0006","",3,"","Ansina Airstrip","Ansina","UY-TA",-31.86906,-55.49164,551.5,394.1,0,"",null],
+["UY-0007","UY-0007","",3,"","La Lata Aeroclub Airport","Rivera","UY-RV",-30.9526,-55.5353,543.7,189.7,690,"u",743],
+["UY-0008","UY-0008","",3,"","Ricardo Raver Airport","Ecilda Paullier","UY-SJ",-34.31249,-57.04163,263.0,940.7,800,"u",92],
+["UY-0009","UY-0009","",3,"","Aeroclub Guichón Airfield","Guichón","UY-PA",-32.34625,-57.17086,233.2,502.2,500,"u",276],
+["UY-0010","UY-0010","",3,"","Saman Lascano Airport","Lascano","UY-RO",-33.75511,-54.14882,800.7,817.2,0,"",163],
+["UY-0011","UY-0011","",3,"","La Media Luna Airport","Yucutujá","UY-AR",-30.4053,-57.2756,207.5,69.5,900,"u",255],
+["UY-0015","UY-0015","",3,"","La Arcadia Airport","Puerto de Conchillas","UY-CO",-34.18717,-58.0733,71.3,915.9,0,"",59],
+["UY-0017","UY-0017","",3,"","Kiyú Airport","Kiyú","UY-SJ",-34.66828,-56.71273,324.6,1019.4,0,"",75],
+["UY-0018","UY-0018","",3,"","La Horqueta Airport","Puntas de Valdez","UY-SJ",-34.56547,-56.72975,321.3,996.5,0,"",144],
+["UY-0019","UY-0019","",3,"","Wings of Freedom Airport","Cuchilla Alta","UY-CA",-34.76568,-55.48423,551.1,1040.5,0,"",66],
+["UY-0020","UY-0020","",3,"","Cumbres de Carrasco Airport","Ciudad de la Costa","UY-CA",-34.76896,-55.95315,464.7,1041.1,0,"",83],
+["UY-0021","UY-0021","",3,"","La Rinconada Airport","La Paloma","UY-RO",-34.66773,-54.30602,768.5,1020.4,0,"",66],
+["UY-0022","UY-0022","",3,"","Nueva Helvecia Airport","Nueva Helvecia","UY-CO",-34.244,-57.20546,232.4,925.8,0,"",135],
+["UY-0023","UY-0023","",3,"","Los Alamos Airport","Aceguá","UY-CL",-31.80487,-54.26403,785.5,381.8,1000,"p",558],
+["UY-0029","UY-0029","",3,"","Cerro Cueva del Tigre Airfield","Estancia 'Los Olivos de Guaviyú'","UY-PA",-31.74174,-58.02671,68.4,370.1,0,"",58],
+];
