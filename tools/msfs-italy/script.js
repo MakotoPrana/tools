@@ -212,6 +212,11 @@ $("chDep").onclick = () => { showStart(true); window.scrollTo(0, 0); };
 /* ---------- 操作 ---------- */
 let toastT;
 function toast(m) { $("toast").textContent = m; $("toast").classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => $("toast").classList.remove("show"), 2600); }
+// 確認のダイアログ。はいを押したときだけ true
+function ask(msg, yes) {
+  const d = $("dlg"); $("dlgMsg").textContent = msg; $("dlgYes").textContent = yes; d.returnValue = ""; d.showModal();
+  return new Promise((ok) => d.addEventListener("close", () => ok(d.returnValue === "yes"), { once: true }));
+}
 const rec = (id) => (L()[id] ||= { on: false, d: "", ac: "", m: "", t: 0 });
 
 // 描き直しても、押していたボタンにキーボードのフォーカスを戻す
@@ -222,7 +227,7 @@ function rerender() {
   if (sc && at) [...sc.querySelectorAll(`[data-${at}]`)].find((b) => b.dataset[at] === v)?.focus({ preventScroll: true });
 }
 
-document.addEventListener("click", (ev) => {
+document.addEventListener("click", async (ev) => {
   const b = ev.target.closest("button"); if (!b) return;
   const d = b.dataset;
   if (d.t) return go(d.t);
@@ -241,7 +246,7 @@ document.addEventListener("click", (ev) => {
   else if (d.unex) { delete S.ex[d.unex]; save(); render(); }
   else if (d.del) {
     if (S.runs[d.del]) return toast("離陸空港として使った空港は削除できません");
-    if (!confirm(`${BY[d.del].code} を削除しますか？ この空港の着陸記録も消えます。`)) return;
+    if (!await ask(`${BY[d.del].code} を削除しますか？ この空港の着陸記録も消えます。`, "削除する")) return;
     S.custom = S.custom.filter((a) => a.id !== d.del);
     for (const k in S.runs) delete S.runs[k].L[d.del];
     if (sel === d.del) sel = null;
@@ -291,12 +296,12 @@ $("imp").onchange = async () => {
   let x = null; try { x = clean(JSON.parse(await f.text())); } catch (e) { /* 下で知らせる */ }
   $("imp").value = "";
   if (!x) return toast("このファイルは読み込めません");
-  if (!confirm("今の記録を、ファイルの内容で置き換えますか？")) return;
+  if (!await ask("今の記録を、ファイルの内容で置き換えますか？", "置き換える")) return;
   S = x; rebuild(); save(); open = sel = picked = null; go("prog"); toast("読み込みました");
 };
-$("reset").onclick = () => {
+$("reset").onclick = async () => {
   const n = Object.values(L()).filter((r) => r.on).length;
-  if (!confirm(`${label(BY[S.dep])} 発の着陸記録（${n} 空港）を消しますか？ 元に戻せません。`)) return;
+  if (!await ask(`${label(BY[S.dep])} 発の着陸記録（${n} 空港）を消しますか？ 元に戻せません。`, "消す")) return;
   S.runs[S.dep] = { L: {} }; save(); render(); toast("記録を消しました");
 };
 // 別のタブで変えたときに、古い内容で上書きしないようにする
