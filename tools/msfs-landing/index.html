@@ -132,6 +132,10 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 <div class="card"><div class="big"><b id="pct"></b><span id="cnt"></span></div><div class="bar" id="mainBar"></div><div class="facts" id="facts"></div></div>
 <div class="card"><h2>次の行き先</h2><div class="list" id="next"></div>
 <div class="btns" style="margin-top:10px"><button class="btn" id="rnd">ランダムで選ぶ</button><button class="btn" id="near" hidden>近い順に戻す</button></div></div>
+<h2>離陸空港ごとの進捗</h2>
+<div class="cty" id="deps"></div>
+<p class="note">押すと、その離陸空港の記録に切り替わります。着陸が1つもない離陸空港は、切り替えると一覧から消えます。</p>
+<div class="btns" style="margin:10px 0 16px"><button class="btn" id="addDep">別の離陸空港で始める</button></div>
 <div class="g2">
 <div class="card"><h2 id="regH"></h2><div id="regs"></div></div>
 <div class="card"><h2>最近の着陸</h2><div class="list" id="recent"></div></div>
@@ -163,7 +167,7 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 <h2>国別の進捗</h2>
 <input type="search" id="wQ" placeholder="国名で検索" aria-label="国を検索" autocomplete="off">
 <div id="wList"></div>
-<p class="note">国を押すと、その国の記録に切り替わります。ほかの国の記録は残ります。</p>
+<p class="note">国を押すと、その国の記録に切り替わります。ほかの国の記録は残ります。合計と達成率は、各国でいま使っている離陸空港の記録で計算しています。</p>
 </section>
 <section id="set">
 <p class="note" style="margin:0 0 10px" id="setC"></p>
@@ -184,7 +188,7 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 <div class="btns"><button class="btn" id="exp">ファイルに保存</button><button class="btn" id="impB">ファイルから読み込む</button><input type="file" id="imp" accept=".json,application/json" hidden></div></div>
 <div class="card stack"><div><h2>記録を消す</h2><p class="note">今の国の、今の離陸空港の着陸記録だけを消します。元に戻せません。</p></div><div><button class="btn" id="reset">この離陸空港の記録を消す</button></div></div>
 </div>
-<p class="note">空港データ: OurAirports（パブリックドメイン）。滑走路や標高はゲーム内と違う場合があります。距離は大圏距離、方位は真方位です。</p>
+<p class="note">空港データ: OurAirports（パブリックドメイン）。滑走路や標高はゲーム内と違う場合があります。距離は離陸空港からの片道の大圏距離で、1 nm = 1.852 km で換算しています。方位は真方位です。</p>
 </section>
 </main>
 </div>

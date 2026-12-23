@@ -27,7 +27,8 @@ function cleanCountry(c, x) {
   }
   if (typeof x.dep === "string") s.dep = x.dep;
   const u = x.sum;
-  if (isObj(u)) s.sum = { dep: String(u.dep ?? ""), done: +u.done || 0, all: +u.all || 0, rd: +u.rd || 0, ra: +u.ra || 0, d: String(u.d ?? "") };
+  if (isObj(u)) s.sum = { dep: String(u.dep ?? ""), done: +u.done || 0, all: +u.all || 0, rd: +u.rd || 0, ra: +u.ra || 0, d: String(u.d ?? ""),
+    deps: (Array.isArray(u.deps) ? u.deps : []).filter(isObj).map((p) => ({ dep: String(p.dep ?? ""), done: +p.done || 0 })) };
   return s;
 }
 function clean(x) {
@@ -84,7 +85,7 @@ async function openCountry(c) {
   try {
     await loadBase(c);
     const has = (id) => BASES[c].some((a) => a.id === id) || s.custom.some((a) => a.id === id);
-    if (s.tiers.includes(lastTier(CTY[c])) || (s.dep && !has(s.dep))) await loadMore(c);
+    if (s.tiers.includes(lastTier(CTY[c])) || [s.dep, ...Object.keys(s.runs).filter((k) => Object.values(s.runs[k].L).some((r) => r.on))].some((k) => k && !has(k))) await loadMore(c);
   } catch (e) {
     if (n !== opening) return false;
     $("busyMsg").textContent = `${CTY[c].ja}の空港データを読み込めませんでした。通信の状態を確認してください。`;
@@ -130,12 +131,18 @@ const inTier = (a) => a.tier === 0 || S.tiers.includes(a.tier);
 const targets = () => ALL.filter((a) => inTier(a) && !S.ex[a.id]);
 const title = (a) => a.ja || a.name;
 const label = (a) => `${a.code} ${title(a)}`;
+// 離陸空港ごとの集計。着陸が1つもない離陸空港は、いま使っているものだけ入れる
+const runStats = (T) => Object.keys(S.runs).filter((k) => BY[k]).map((k) => {
+  const l = S.runs[k].L, A = T.filter((a) => l[a.id]?.on), on = Object.values(l).filter((r) => r.on);
+  return { id: k, any: on.length, done: A.length, nm: A.reduce((s, a) => s + nav(a, BY[k]).nm, 0), d: on.reduce((m, r) => (r.d > m ? r.d : m), "") };
+}).filter((r) => r.any || r.id === S.dep).sort((p, q) => q.done - p.done || p.id.localeCompare(q.id));
 const summary = () => {
   const T = targets(), R = {};
   let done = 0;
   for (const a of T) { const on = landed(a), r = (R[a.reg] ||= [0, 0]); r[1]++; if (on) { done++; r[0]++; } }
   const V = Object.values(R);
-  return { dep: label(BY[S.dep]), done, all: T.length, rd: V.filter((r) => r[0] === r[1]).length, ra: V.length, d: Object.values(L()).filter((r) => r.on).reduce((m, r) => (r.d > m ? r.d : m), "") };
+  return { dep: label(BY[S.dep]), done, all: T.length, rd: V.filter((r) => r[0] === r[1]).length, ra: V.length, d: Object.values(L()).filter((r) => r.on).reduce((m, r) => (r.d > m ? r.d : m), ""),
+    deps: runStats(T).filter((r) => r.id !== S.dep).map((r) => ({ dep: label(BY[r.id]), done: r.done })) };
 };
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 // ひらがなでもカタカナの名前を探せるようにする
@@ -147,14 +154,15 @@ const match = (a, q) => {
 };
 
 /* ---------- 距離と方位 ---------- */
-function nav(a) {
-  const o = BY[S.dep], r = Math.PI / 180, p1 = o.lat * r, p2 = a.lat * r, dl = (a.lon - o.lon) * r;
+function nav(a, o = BY[S.dep]) {
+  const r = Math.PI / 180, p1 = o.lat * r, p2 = a.lat * r, dl = (a.lon - o.lon) * r;
   const h = Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
   const nm = 2 * 3440.065 * Math.asin(Math.sqrt(h));
   const brg = Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) / r;
   return { nm, brg: String(Math.round((brg + 360) % 360) || 360).padStart(3, "0") };
 }
 const nmTxt = (n) => Math.round(n).toLocaleString() + " nm";
+const kmTxt = (n) => Math.round(n * 1.852).toLocaleString() + " km";
 
 /* ---------- 空港の行 ---------- */
 let open = null; // 開いている行 "場所:id"
@@ -182,17 +190,21 @@ function renderProg() {
   $("pct").textContent = pctTxt(done.length, T.length);
   $("cnt").textContent = !T.length ? "対象の空港がありません。設定で選んでください" : todo.length ? `${done.length} / ${T.length} 空港に着陸（残り ${todo.length}）` : `${T.length} 空港すべてに着陸しました。制覇です`;
   $("mainBar").innerHTML = bar(done.length, T.length);
-  const far = done.map((a) => [nav(a).nm, a]).sort((p, q) => q[0] - p[0]);
+  const far = done.map((a) => [nav(a).nm, a]).sort((p, q) => q[0] - p[0]), total = far.reduce((s, f) => s + f[0], 0);
   const per1 = Object.fromEntries(D.regions.map((r) => [r.id, [r, 0, 0]]));
   for (const a of T) { per1[a.reg][2]++; if (landed(a)) per1[a.reg][1]++; }
   const rs = Object.values(per1).filter((r) => r[2]);
   $("facts").innerHTML = [...(D.regions.length > 1 ? [[`制覇した${C.unit}`, rs.filter((r) => r[1] === r[2]).length + " / " + rs.length]] : []),
-    ["着陸した空港までの距離の合計", nmTxt(far.reduce((s, f) => s + f[0], 0))],
+    ["総飛行距離（片道の合計）", `${nmTxt(total)}<br>${kmTxt(total)}`],
     ["いちばん遠い着陸", far.length ? `${esc(far[0][1].code)}（${nmTxt(far[0][0])}）` : "—"]].map((f) => `<div>${f[0]}<b>${f[1]}</b></div>`).join("");
   if (picked && !todo.some((a) => a.id === picked)) picked = null;
   const nx = picked ? [BY[picked]] : todo.map((a) => [a.id === S.dep ? 1e9 : nav(a).nm, a]).sort((a, b) => a[0] - b[0]).slice(0, 3).map((p) => p[1]);
   $("next").innerHTML = nx.map((a) => row(a, "next")).join("") || `<div class="empty">行き先は残っていません</div>`;
   $("near").hidden = !picked; $("rnd").hidden = !todo.length;
+  $("deps").innerHTML = runStats(T).map((r) => `<button data-dep="${esc(r.id)}" aria-current="${r.id === S.dep}"><span><b>${esc(label(BY[r.id]))}</b><b>${pctTxt(r.done, T.length)}</b></span>
+<div class="bar">${bar(r.done, T.length)}</div>
+<small>${r.done.toLocaleString()} / ${T.length.toLocaleString()} 空港${r.d ? "・最後の着陸 " + esc(r.d.replace(/-/g, "/")) : ""}</small>
+<small>総飛行距離 ${nmTxt(r.nm)}（${kmTxt(r.nm)}）</small>${r.id === S.dep ? "<small>いま表示中</small>" : ""}</button>`).join("");
   $("regH").textContent = `${C.unit}ごとの進捗`;
   $("regs").closest(".card").hidden = D.regions.length < 2;
   $("regs").innerHTML = rs.map(([r, a, b]) => `<button class="reg" data-reg="${r.id}"><span>${esc(r.ja)}<b>${a} / ${b}</b></span><div class="bar">${bar(a, b)}</div></button>`).join("");
@@ -354,7 +366,7 @@ function cards(q) {
     return `<button data-c="${c.id}" aria-current="${c.id === cur && !!S?.dep}"><span><b>${c.ja}</b><b>${pctTxt(u.done, u.all)}</b></span>
 <div class="bar">${bar(u.done, u.all)}</div>
 <small>${u.done.toLocaleString()} / ${u.all.toLocaleString()} 空港${u.ra > 1 ? `・制覇した${c.unit} ${u.rd} / ${u.ra}` : ""}</small>
-<small>離陸空港 ${esc(u.dep)}${u.d ? "・最後の着陸 " + esc(u.d.replace(/-/g, "/")) : ""}</small></button>`;
+<small>離陸空港 ${esc(u.dep)}${u.d ? "・最後の着陸 " + esc(u.d.replace(/-/g, "/")) : ""}</small>${u.deps.length ? `<small>ほかの離陸空港: ${u.deps.slice(0, 5).map((p) => `${esc(p.dep)} ${pctTxt(p.done, u.all)}`).join("、")}${u.deps.length > 5 ? ` ほか${u.deps.length - 5}か所` : ""}</small>` : ""}</button>`;
   };
   const small = (c) => `<button data-c="${c.id}"><b>${c.ja}</b><small>${c.tiers.filter((t) => c.on.includes(t[0])).reduce((n, t) => n + t[3], 0).toLocaleString()} 空港</small></button>`;
   const part = (name, A, f, cls) => (A.length ? `<h3 class="grp">${name}</h3><div class="cty${cls}">${A.map(f).join("")}</div>` : "");
@@ -424,7 +436,7 @@ $("depMore").onclick = async () => { if (await needMore() && !$("start").hidden)
 $("depGo").onclick = () => { S.dep = $("depSel").value; L(); G.cur = cur; save(); open = sel = picked = null; go("prog"); };
 $("depCancel").onclick = () => render();
 $("depBack").onclick = $("failBack").onclick = showPick;
-$("chDep").onclick = () => { showStart(true); window.scrollTo(0, 0); };
+$("chDep").onclick = $("addDep").onclick = () => { showStart(true); window.scrollTo(0, 0); };
 
 /* ---------- 操作 ---------- */
 let toastT;
@@ -450,6 +462,10 @@ document.addEventListener("click", async (ev) => {
   if (d.t) return go(d.t);
   if (d.kind) return toggleKind(+d.kind);
   if (d.c) { tab = "prog"; $("wQ").value = ""; window.scrollTo(0, 0); return openCountry(d.c); }
+  if (d.dep) {
+    if (d.dep !== S.dep) { S.dep = d.dep; open = sel = picked = null; save(); toast(`${label(BY[S.dep])} 発の記録に切り替えました`); }
+    return go("prog");
+  }
   if (d.ck) {
     const r = rec(d.ck), a = BY[d.ck];
     r.on = !r.on;
