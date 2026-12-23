@@ -7,6 +7,7 @@ const CTY = Object.fromEntries(COUNTRIES.map((c) => [c.id, c]));
 /* ---------- 保存 ---------- */
 // G.c[国].runs[離陸空港のid].L[空港のid] = {on: 着陸済みか, d: 日付, ac: 機体, m: メモ, t: チェックした時刻}
 // G.hide = 地図に出さない空港の種類 (KINDS の番号)
+// G.air = {fav: よく使う機体の名前, add: 自分で登録した [名前, 種類]}。着陸の記録には機体の名前をそのまま入れる
 // G.c[国].sum = 国別の画面に出す集計。空港データを読み込んでいない国でも出せるように、保存のたびに控えておく
 const blank = (c) => ({ dep: null, tiers: CTY[c].on.slice(), ex: {}, custom: [], runs: {}, sum: null });
 const isObj = (o) => !!o && typeof o === "object" && !Array.isArray(o);
@@ -31,16 +32,21 @@ function cleanCountry(c, x) {
     deps: (Array.isArray(u.deps) ? u.deps : []).filter(isObj).map((p) => ({ dep: String(p.dep ?? ""), done: +p.done || 0 })) };
   return s;
 }
+const cleanAir = (x) => {
+  const uniq = (A, f) => A.filter((v, i) => A.findIndex((w) => f(w) === f(v)) === i);
+  const add = (Array.isArray(x?.add) ? x.add : []).filter((a) => Array.isArray(a) && typeof a[0] === "string" && a[0].trim()).map((a) => [a[0].trim().slice(0, 80), String(a[1] ?? "")]);
+  return { fav: uniq((Array.isArray(x?.fav) ? x.fav : []).filter((n) => typeof n === "string" && n), (n) => n), add: uniq(add, (a) => a[0]) };
+};
 function clean(x) {
   if (isObj(x) && x.v === 1 && isObj(x.runs)) x = { v: 2, cur: "IT", c: { IT: x } };
   if (!isObj(x) || x.v !== 2 || !isObj(x.c)) return null;
-  const g = { v: 2, cur: CTY[x.cur] ? x.cur : null, hide: (Array.isArray(x.hide) ? x.hide : []).filter((k) => [0, 1, 2].includes(k)), c: {} };
+  const g = { v: 2, cur: CTY[x.cur] ? x.cur : null, hide: (Array.isArray(x.hide) ? x.hide : []).filter((k) => [0, 1, 2].includes(k)), air: cleanAir(x.air), c: {} };
   for (const c in x.c) if (CTY[c] && isObj(x.c[c])) g.c[c] = cleanCountry(c, x.c[c]);
   return g;
 }
 function load() {
   for (const k of [KEY, OLD_KEY]) try { const g = clean(JSON.parse(localStorage.getItem(k))); if (g) return g; } catch (e) { /* 次を試す */ }
-  return { v: 2, cur: null, hide: [], c: {} };
+  return { v: 2, cur: null, hide: [], air: cleanAir(), c: {} };
 }
 function save() {
   if (S?.dep) S.sum = summary();
@@ -164,6 +170,52 @@ function nav(a, o = BY[S.dep]) {
 const nmTxt = (n) => Math.round(n).toLocaleString() + " nm";
 const kmTxt = (n) => Math.round(n * 1.852).toLocaleString() + " km";
 
+/* ---------- 機体 ---------- */
+const OWN = "自分で登録した機体", EDITION = { S: "スタンダード版", D: "デラックス版", P: "プレミアムデラックス版", A: "アビエーター版", M: "発売後の追加機体" };
+const MASTER = AIRCRAFT.flatMap(([kind, E]) => Object.entries(E).flatMap(([e, A]) => A.map((name) => ({ name, kind, ed: EDITION[e] }))));
+const byName = (a, b) => a.name.localeCompare(b.name, "en", { numeric: true });
+const planes = () => [...G.air.add.map(([name, kind]) => ({ name, kind, ed: OWN, own: true })), ...MASTER];
+// 最近の着陸で使った機体を新しい順に
+function recentPlanes(n) {
+  const t = {};
+  for (const s of Object.values(G.c)) for (const k in s.runs) for (const r of Object.values(s.runs[k].L)) if (r.on && r.ac) t[r.ac] = Math.max(t[r.ac] || 0, r.t);
+  return Object.keys(t).sort((a, b) => t[b] - t[a]).slice(0, n);
+}
+function planeOptions(now) {
+  const P = planes(), known = new Set(P.map((p) => p.name)), fav = G.air.fav.filter((n) => known.has(n));
+  let hit = !now;
+  const opt = (n) => { const on = !hit && n === now; if (on) hit = true; return `<option value="${esc(n)}"${on ? " selected" : ""}>${esc(n)}</option>`; };
+  const part = (label, A) => (A.length ? `<optgroup label="${esc(label)}">${A.map(opt).join("")}</optgroup>` : "");
+  const recent = recentPlanes(5).filter((n) => !fav.includes(n));
+  return `<option value="">選んでいません</option>${now && !known.has(now) && !recent.includes(now) ? opt(now) : ""}<option value="+">＋ 一覧に無い機体を登録…</option>`
+    + part("よく使う機体", fav) + part("最近使った機体", recent) + part(OWN, P.filter((p) => p.own).sort(byName).map((p) => p.name))
+    + AIRCRAFT.map(([k]) => part(k, P.filter((p) => !p.own && p.kind === k).sort(byName).map((p) => p.name))).join("");
+}
+function renderPlanes() {
+  const q = norm($("acQ").value), F = planes().filter((p) => !q || norm(p.name + "|" + p.kind + "|" + p.ed).includes(q));
+  const line = (p) => `<div class="acr"><span>${esc(p.name)}<small>${esc(p.own ? p.kind : p.ed)}</small></span>${p.own ? `<button class="del" data-acdel="${esc(p.name)}" aria-label="${esc(p.name)} を削除">削除</button>` : ""}<button data-fav="${esc(p.name)}" aria-pressed="${G.air.fav.includes(p.name)}" aria-label="${esc(p.name)} をよく使う機体にする">${G.air.fav.includes(p.name) ? "★" : "☆"}</button></div>`;
+  $("acL").innerHTML = [[OWN, F.filter((p) => p.own)], ...AIRCRAFT.map(([k]) => [k, F.filter((p) => !p.own && p.kind === k)])]
+    .filter((g) => g[1].length).map(([k, A]) => `<h3>${esc(k)}（${A.length}）</h3>${A.sort(byName).map(line).join("")}`).join("") || `<div class="none">見つかりません。「機体を登録する」で追加できます</div>`;
+}
+// 機体を登録するダイアログ。登録した (またはすでにある) 名前を返す。やめたら null
+function askPlane() {
+  const d = $("ad"); let got = null;
+  $("adN").value = $("adE").textContent = "";
+  $("adK").innerHTML = [...AIRCRAFT.map((a) => a[0]), "そのほか"].map((k) => `<option>${esc(k)}</option>`).join("");
+  $("adX").onclick = () => d.close();
+  $("adF").onsubmit = (e) => {
+    e.preventDefault();
+    const name = $("adN").value.trim().replace(/\s+/g, " "), same = planes().find((p) => norm(p.name) === norm(name));
+    if (!name || name === "+") { $("adE").textContent = "機体の名前を入れてください"; return; }
+    if (!same) { G.air.add.push([name, $("adK").value]); save(); }
+    got = same ? same.name : name;
+    toast(same ? `${got} はすでに登録されています` : `${got} を登録しました`);
+    d.close();
+  };
+  d.showModal();
+  return new Promise((ok) => d.addEventListener("close", () => ok(got), { once: true }));
+}
+
 /* ---------- 空港の行 ---------- */
 let open = null; // 開いている行 "場所:id"
 function row(a, where) {
@@ -173,7 +225,7 @@ function row(a, where) {
 <button class="op" data-op="${esc(k)}" aria-expanded="${open === k}"><span class="n"><b><span class="code">${esc(a.code)}</span>${esc(title(a))}</b><small>${esc(REG[a.reg].ja)}${!a.ja && a.city ? "・" + esc(a.city) : ""}${on && r.d ? "・" + esc(r.d.replace(/-/g, "/")) + " 着陸" : ""}${isDep ? "・離陸空港" : ""}</small></span>
 <span class="d">${isDep ? "—" : nmTxt(n.nm)}<small>${isDep ? "" : n.brg + "°"}</small></span></button></div>`;
   if (open === k) h += `<div class="body"><dl class="kv"><dt>名前</dt><dd>${esc(a.name)}${a.iata ? "（" + esc(a.iata) + "）" : ""}</dd>${a.city ? `<dt>所在地</dt><dd>${esc(a.city)}</dd>` : ""}<dt>最長滑走路</dt><dd>${rw}</dd>${a.elev != null ? `<dt>標高</dt><dd>${a.elev.toLocaleString()} ft</dd>` : ""}<dt>緯度・経度</dt><dd>${a.lat}, ${a.lon}</dd></dl>
-<div class="fields"><label>着陸日<input type="date" data-f="d" data-id="${i}" value="${esc(r.d)}"></label><label>機体<input data-f="ac" data-id="${i}" value="${esc(r.ac)}" maxlength="80" list="acs"></label><label>メモ<input data-f="m" data-id="${i}" value="${esc(r.m)}" maxlength="500"></label></div>
+<div class="fields"><label>着陸日<input type="date" data-f="d" data-id="${i}" value="${esc(r.d)}"></label><label>機体<select data-f="ac" data-id="${i}">${planeOptions(r.ac)}</select></label><label>メモ<input data-f="m" data-id="${i}" value="${esc(r.m)}" maxlength="500"></label></div>
 <div class="btns">${where === "map" ? "" : `<button class="btn" data-map="${i}">地図で見る</button>`}${a.tier === 0 ? `<button class="btn" data-del="${i}">追加した空港を削除</button>` : `<button class="btn" data-ex="${i}">対象から外す</button>`}</div></div>`;
   return h + "</div>";
 }
@@ -388,6 +440,7 @@ function renderSet() {
   $("setC").textContent = `${C.ja}の設定です。国を切り替えるには「国別」を開いてください。`;
   $("setDep").textContent = label(BY[S.dep]);
   $("tiers").innerHTML = C.tiers.filter((t) => t[3]).map(([t, n, d, num]) => `<label class="opt"><input type="checkbox" data-tier="${t}"${S.tiers.includes(t) ? " checked" : ""}><span>${n}（${num.toLocaleString()}）<small>${d}</small></span></label>`).join("");
+  renderPlanes();
   const ex = ALL.filter((a) => S.ex[a.id]);
   $("exList").innerHTML = ex.map((a) => `<div class="btns" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:6px"><span>${esc(label(a))}</span><button class="btn" data-unex="${esc(a.id)}">戻す</button></div>`).join("") || `<span class="note">ありません</span>`;
 }
@@ -405,7 +458,6 @@ function render() {
   document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", b.dataset.t === tab));
   ["prog", "map", "list", "world", "set"].forEach((t) => { $(t).hidden = t !== tab; });
   ({ prog: renderProg, map: renderMap, list: renderList, world: renderWorld, set: renderSet })[tab]();
-  $("acs").innerHTML = [...new Set(Object.values(L()).map((r) => r.ac).filter(Boolean))].map((x) => `<option value="${esc(x)}">`).join("");
 }
 function go(t) { tab = t; render(); window.scrollTo(0, 0); }
 
@@ -462,6 +514,16 @@ document.addEventListener("click", async (ev) => {
   if (d.t) return go(d.t);
   if (d.kind) return toggleKind(+d.kind);
   if (d.c) { tab = "prog"; $("wQ").value = ""; window.scrollTo(0, 0); return openCountry(d.c); }
+  if (d.fav) {
+    G.air.fav = G.air.fav.includes(d.fav) ? G.air.fav.filter((n) => n !== d.fav) : [...G.air.fav, d.fav];
+    const y = $("acL").scrollTop; save(); renderPlanes(); $("acL").scrollTop = y;
+    return [...$("acL").querySelectorAll("[data-fav]")].find((e) => e.dataset.fav === d.fav)?.focus({ preventScroll: true });
+  }
+  if (d.acdel) {
+    if (!await ask(`${d.acdel} を機体の一覧から削除しますか？ この機体で飛んだ着陸の記録は残ります。`, "削除する")) return;
+    G.air.add = G.air.add.filter((a) => a[0] !== d.acdel); G.air.fav = G.air.fav.filter((n) => n !== d.acdel);
+    save(); return renderPlanes();
+  }
   if (d.dep) {
     if (d.dep !== S.dep) { S.dep = d.dep; open = sel = picked = null; save(); toast(`${label(BY[S.dep])} 発の記録に切り替えました`); }
     return go("prog");
@@ -490,7 +552,12 @@ document.addEventListener("click", async (ev) => {
 });
 document.addEventListener("change", async (ev) => {
   const e = ev.target, d = e.dataset;
-  if (d.f) { rec(d.id)[d.f] = e.value; save(); if (d.f === "d" && tab !== "prog") rerender(); }
+  if (d.f === "ac" && e.value === "+") {
+    const L0 = L(), name = await askPlane();
+    if (L0 !== L()) return;
+    if (name) { rec(d.id).ac = name; save(); }
+    e.innerHTML = planeOptions(L0[d.id]?.ac || ""); e.focus();
+  } else if (d.f) { rec(d.id)[d.f] = e.value; save(); if (d.f === "d" && tab !== "prog") rerender(); }
   else if (d.tier) {
     const t = +d.tier;
     if (e.checked && t === lastTier(C) && !await needMore()) { e.checked = false; return; }
@@ -546,6 +613,7 @@ const landings = (g) => Object.values(g.c).reduce((n, s) => n + Object.values(s.
 // g の記録を G に合わせる。どちらかで着陸済みなら着陸済みにし、両方にある内容は G のほうを残す。合わさった国を返す
 function mergeIn(g) {
   const both = [];
+  G.air = cleanAir({ fav: [...G.air.fav, ...g.air.fav], add: [...G.air.add, ...g.air.add] });
   const has = (c) => !!G.c[c] && landings({ c: { c: G.c[c] } }) > 0;
   if (!has(G.cur)) G.cur = g.cur || G.cur;
   for (const c in g.c) {
@@ -593,6 +661,8 @@ async function pasteMv() {
   if (!to) showPick(); else if (!await openCountry(to)) return;
   toast(`取り込みました。着陸の記録が ${(landings(G) - n).toLocaleString()} 件増えました`);
 }
+$("acQ").oninput = renderPlanes;
+$("acAdd").onclick = async () => { const n = await askPlane(); if (n) { $("acQ").value = n; renderPlanes(); } };
 $("copy").onclick = () => openMv(true);
 $("paste").onclick = $("pasteP").onclick = () => openMv(false);
 $("reset").onclick = async () => {

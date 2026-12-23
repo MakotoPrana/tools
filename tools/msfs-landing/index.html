@@ -83,6 +83,11 @@ textarea{min-height:110px;font:13px var(--m)}
 .mapbox{padding:8px;position:relative}.zoom{position:absolute;top:8px;right:8px;display:grid;gap:6px;z-index:1}.zoom .btn{width:46px;min-height:44px;padding:0;font-size:20px}.zoom #zAll{font-size:13px}.zoom .btn:disabled{opacity:.45;cursor:default}
 #svg .land{fill:var(--land);stroke:var(--coast);stroke-width:1;vector-effect:non-scaling-stroke}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute)}
+.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+#acL{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:8px}#acL .none{padding:12px;color:var(--mute);font-size:14px}
+#acL h3{position:sticky;top:0;margin:0;padding:7px 12px;font-size:13px;color:var(--mute);background:var(--bg)}
+.acr{display:flex;align-items:center;gap:8px;padding:2px 6px 2px 12px;border-top:1px solid var(--line);font-size:14px}.acr span{flex:1;min-width:0;overflow-wrap:anywhere}.acr small{display:block;color:var(--mute);font-size:12px}
+.acr button{flex:none;min-width:44px;min-height:44px;border:0;background:none;color:var(--mute);font:20px/1 var(--f);cursor:pointer}.acr button[aria-pressed=true]{color:var(--g2)}.acr .del{font-size:13px}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;border:2px solid var(--mute)}
 .kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
 .kinds button{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 6px;min-height:48px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:700 13px var(--f);cursor:pointer}
@@ -185,6 +190,10 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 <label>緯度（北緯がプラス）<input id="aLa" type="number" step="any" min="-90" max="90" required></label>
 <label>経度（東経がプラス、西経はマイナス）<input id="aLo" type="number" step="any" min="-180" max="180" required></label>
 </div><div><button class="btn">追加する</button></div></form>
+<div class="card stack"><div><h2>機体</h2><p class="note">着陸の記録で選べる機体です。☆を押した機体は、選ぶときに「よく使う機体」としていちばん上に出ます。どの国でも共通です。</p></div>
+<div><button class="btn" id="acAdd">機体を登録する</button></div>
+<input type="search" id="acQ" placeholder="機体名・種類で検索" aria-label="機体を検索" autocomplete="off"><div id="acL"></div>
+<p class="note" style="margin:0">MSFS 2024 に登場する機体を、2026年12月時点の公開情報から登録しています。持っていない版の機体も含みます。</p></div>
 <div class="card stack"><div><h2>バックアップ</h2><p class="note">すべての国の記録をまとめて扱います。記録はこのブラウザだけに保存されます。別の端末に移すときや、念のための控えに使ってください。</p></div>
 <div class="btns"><button class="btn" id="exp">ファイルに保存</button><button class="btn" id="impB">ファイルから読み込む</button><input type="file" id="imp" accept=".json,application/json" hidden></div>
 <div><p class="note" style="margin:0 0 8px">ファイルを使わず、文字をコピーして移すこともできます。取り込む側の記録は消えず、両方が合わさります。</p><div class="btns"><button class="btn" id="copy">記録を文字でコピー</button><button class="btn" id="paste">文字を貼り付けて取り込む</button></div></div></div>
@@ -196,10 +205,11 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);c
 </div>
 <dialog id="dlg"><form method="dialog"><p id="dlgMsg"></p><div class="btns"><button class="btn" value="">やめる</button><button class="btn pri" id="dlgYes" value="yes"></button></div></form></dialog>
 <dialog id="mv"><form method="dialog"><h2 id="mvH"></h2><p class="note" id="mvN"></p><textarea id="mvT" aria-labelledby="mvH" autocomplete="off" spellcheck="false"></textarea><p id="mvE" role="alert"></p><div class="btns"><button class="btn" value="">閉じる</button><button type="button" class="btn pri" id="mvGo"></button></div></form></dialog>
-<datalist id="acs"></datalist>
+<dialog id="ad"><form id="adF"><h2>機体を登録</h2><div class="stack"><label class="f">機体の名前<input id="adN" required maxlength="80" autocomplete="off" placeholder="例: Fenix A320"></label><label class="f">種類<select id="adK"></select></label><p id="adE" class="note" role="alert" style="margin:0"></p></div><div class="btns"><button type="button" class="btn" id="adX">やめる</button><button class="btn pri">登録する</button></div></form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="data/countries.js"></script>
+<script src="data/aircraft.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
