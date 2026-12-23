@@ -370,7 +370,7 @@ function cards(q) {
   };
   const small = (c) => `<button data-c="${c.id}"><b>${c.ja}</b><small>${c.tiers.filter((t) => c.on.includes(t[0])).reduce((n, t) => n + t[3], 0).toLocaleString()} 空港</small></button>`;
   const part = (name, A, f, cls) => (A.length ? `<h3 class="grp">${name}</h3><div class="cty${cls}">${A.map(f).join("")}</div>` : "");
-  return part("挑戦中", on, big, "") + ["アジア・北米", "ヨーロッパ"].map((a) => part(on.length ? a + "（まだ始めていない国）" : a, rest.filter((c) => c.area === a).sort((x, y) => x.ja.localeCompare(y.ja, "ja")), small, " sm")).join("")
+  return part("挑戦中", on, big, "") + ["アジア", "北米", "中米・カリブ海", "南米", "ヨーロッパ"].map((a) => part(on.length ? a + "（まだ始めていない国）" : a, rest.filter((c) => c.area === a).sort((x, y) => x.ja.localeCompare(y.ja, "ja")), small, " sm")).join("")
     || `<div class="empty">見つかりません</div>`;
 }
 function renderWorld() {

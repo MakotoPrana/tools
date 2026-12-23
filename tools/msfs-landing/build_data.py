@@ -59,7 +59,7 @@ COUNTRIES = {
                       "+proj=aea +lat_1=19 +lat_2=22 +lat_0=20.5 +lon_0=-157.5 +ellps=WGS84", "20%", "20km2", (355, 690, 150))]),
 }
 for v in COUNTRIES.values():
-    v["area"] = "アジア・北米" if v["ja"] in ("日本", "アメリカ") else "ヨーロッパ"
+    v["area"] = {"日本": "アジア", "アメリカ": "北米"}.get(v["ja"], "ヨーロッパ")
 
 # ヨーロッパのそのほかの国。国: (日本語名, 地域の呼び方, ICAOコードの頭, 初めの離陸空港)
 # 地域の呼び方が空の国は小さいので地域に分けない。空港の無い国 (アンドラ・リヒテンシュタイン・モナコ・バチカン) は入れない
@@ -85,14 +85,48 @@ EUROPE = {
     "SE": ("スウェーデン", "県", "ES", "ESSA"), "CH": ("スイス", "州", "LS", "LSZH"),
     "TR": ("トルコ", "県", "LT", "LTFM"), "UA": ("ウクライナ", "州", "UK", "UKBB"),
 }
+# 南北アメリカ。独立国と、大陸にあるフランス領ギアナ、グリーンランド。カリブ海などのほかの海外領土は入れない
+AMERICAS = {
+    "北米": {
+        "CA": ("カナダ", "州・準州", "C[A-Z]", "CYYZ"), "MX": ("メキシコ", "州", "MM", "MMMX"), "GL": ("グリーンランド", "", "BG", "BGGH")},
+    "中米・カリブ海": {
+        "GT": ("グアテマラ", "県", "MG", "MGGT"), "BZ": ("ベリーズ", "州", "MZ", "MZBZ"), "SV": ("エルサルバドル", "県", "MS", "MSLP"),
+        "HN": ("ホンジュラス", "県", "MH", "MHSC"), "NI": ("ニカラグア", "県", "MN", "MNMG"), "CR": ("コスタリカ", "州", "MR", "MROC"),
+        "PA": ("パナマ", "県・自治区", "MP", "MPTO"), "CU": ("キューバ", "州", "MU", "MUHA"), "JM": ("ジャマイカ", "教区", "MK", "MKJP"),
+        "HT": ("ハイチ", "県", "MT", "MTPP"), "DO": ("ドミニカ共和国", "州", "MD", "MDSD"), "BS": ("バハマ", "地区", "MY", "MYNN"),
+        "BB": ("バルバドス", "", "TB", "TBPB"), "TT": ("トリニダード・トバゴ", "", "TT", "TTPP"), "GD": ("グレナダ", "", "TG", "TGPY"),
+        "LC": ("セントルシア", "", "TL", "TLPL"), "VC": ("セントビンセント・グレナディーン", "", "TV", "TVSA"),
+        "DM": ("ドミニカ国", "", "TD", "TDPD"), "AG": ("アンティグア・バーブーダ", "", "TA", "TAPA"),
+        "KN": ("セントクリストファー・ネイビス", "", "TK", "TKPK")},
+    "南米": {
+        "CO": ("コロンビア", "県", "SK|SQ", "SKBO"), "VE": ("ベネズエラ", "州", "SV", "SVMI"), "GY": ("ガイアナ", "州", "SY", "SYCJ"),
+        "SR": ("スリナム", "地方", "SM", "SMJP"), "GF": ("フランス領ギアナ", "", "SO", "SOCA"), "BR": ("ブラジル", "州", "S[BDIJNSW]", "SBGR"),
+        "EC": ("エクアドル", "県", "SE", "SEQM"), "PE": ("ペルー", "県", "SP", "SPIM"), "BO": ("ボリビア", "県", "SL", "SLLP"),
+        "PY": ("パラグアイ", "県", "SG", "SGAS"), "CL": ("チリ", "州", "SC", "SCEL"), "AR": ("アルゼンチン", "州", "SA", "SAEZ"),
+        "UY": ("ウルグアイ", "県", "SU", "SUMU")},
+}
 # 離れた島などを左下や右下の空いた所に描く国。(州の id, 配置 (左, 上, 横幅))
 INSETS = {"NO": [("NO-21", (600, 800, 330))], "ES": [("ES-CN", (640, 800, 330))],
-          "PT": [("PT-20", (-1150, 1250, 950)), ("PT-30", (-650, 1850, 250))]}
-INSET_NOTE = {"NO": "スヴァールバル諸島とヤンマイエン島", "ES": "カナリア諸島", "PT": "アゾレス諸島とマデイラ諸島"}
-for c, (ja, unit, icao, dep) in EUROPE.items():
-    COUNTRIES[c] = dict(ja=ja, unit=unit or "地域", icao=f"(?:{icao})[A-Z]{{2}}", dep=dep, tiers=T3, on=[1, 2], area="ヨーロッパ", near=True,
+          "PT": [("PT-20", (-1150, 1250, 950)), ("PT-30", (-650, 1850, 250))],
+          "EC": [("EC-W", (-560, 250, 460))], "CL": [("CL-IP", (-280, 1000, 200)), ("CL-JF", (-280, 1500, 200))]}
+# 元のデータで、ほかの空港と同じ場所が二重に登録されているもの
+SAME = {"CA-1292", "MX-2118"}
+AMER = {c for g in AMERICAS.values() for c in g}
+INSET_NOTE = {"NO": "スヴァールバル諸島とヤンマイエン島", "ES": "カナリア諸島", "PT": "アゾレス諸島とマデイラ諸島",
+              "EC": "ガラパゴス諸島", "CL": "イースター島とファン・フェルナンデス諸島"}
+OTHERS = {c: (*v, area) for area, g in {"ヨーロッパ": EUROPE, **AMERICAS}.items() for c, v in g.items()}
+for c, (ja, unit, icao, dep, area) in OTHERS.items():
+    COUNTRIES[c] = dict(ja=ja, unit=unit or "地域", icao=f"(?:{icao})[A-Z]{{2}}", dep=dep, tiers=T3, on=[1, 2], area=area, near=True,
                         credit=NE + (INSET_NOTE[c] + "は位置と縮尺を変えて描いています。" if c in INSETS else ""))
-WHOLE = {c for c, v in EUROPE.items() if not v[1]}
+# 小さな飛行場がとても多いので、アメリカと同じ分け方にする
+COUNTRIES["BR"]["tiers"] = T4
+WHOLE = {c for c, v in OTHERS.items() if not v[1]}
+# 1つの州の中の離れた島を別の地域にする。(元の州, 新しい id, 日本語名, 現地名, 経度の範囲)
+SPLIT = [("CL-VS", "CL-IP", "イースター島", "Isla de Pascua", (-120, -100)),
+         ("CL-VS", "CL-JF", "ファン・フェルナンデス諸島など", "Archipiélago Juan Fernández", (-85, -77))]
+# 空港が無く、入れると本土が小さくなる離れた島の輪郭を省く。国: (経度の範囲, 緯度の範囲) の外を省く
+CLIP = {"BR": ((-75, -31), (-35, 6)), "CR": ((-86.5, -82), (8, 12)), "VE": ((-74, -59), (0, 13)), "CO": ((-82.5, -66), (-5, 13.7)),
+        "CL": ((-120, -66), (-57, -17))}
 # Natural Earth の region でまとめる国
 GROUPS = {
     "LV": {"Kurzeme": "クルゼメ", "Latgale": "ラトガレ", "Riga": "リガ", "Vidzeme": "ヴィゼメ", "Zemgale": "ゼムガレ"},
@@ -113,7 +147,16 @@ GROUPS = {
 }
 # Natural Earth の日本語名の直し
 FIX = {"CZ-PL": "プルゼニ州", "CZ-ZL": "ズリン州", "RU-ALT": "アルタイ地方", "UA-30": "キーウ", "UA-32": "キーウ州",
-       "UA-51": "オデーサ州", "LT-AL": "アリートゥス県", "RS-13": "ポモラヴリェ郡"}
+       "UA-51": "オデーサ州", "LT-AL": "アリートゥス県", "RS-13": "ポモラヴリェ郡",
+       "CA-BC": "ブリティッシュコロンビア州", "CA-NB": "ニューブランズウィック州", "CA-NL": "ニューファンドランド・ラブラドール州",
+       "PA-KY": "グナ・ヤラ自治区", "PA-NB": "ノベ・ブグレ自治区", "PE-LIM": "リマ県", "CL-AI": "アイセン州", "CL-MA": "マガジャネス州",
+       "CL-LI": "オイギンス州", "NI-AN": "北カリブ海岸自治地域", "NI-AS": "南カリブ海岸自治地域",
+       "DO-05": "ダハボン州", "DO-07": "エリアス・ピーニャ州", "DO-04": "バラオナ州", "DO-25": "サンティアゴ州", "DO-01": "国家地区",
+       "DO-23": "サン・ペドロ・デ・マコリス州", "BO-L": "ラパス県",
+       "GY-ES": "エセキボ諸島＝西デメララ州", "GY-PT": "ポタロ＝シパルニ州", "GY-BA": "バリマ＝ワイニ州", "GY-DE": "デメララ＝マハイカ州",
+       "SR-SI": "シパリウィニ地方", "SR-NI": "ニッケリー地方", "SR-MA": "マロワイネ地方", "SR-CR": "コロニー地方", "SR-SA": "サラマッカ地方",
+       "SR-WA": "ワニカ地方", "SR-CM": "コメワイネ地方", "SR-PR": "パラ地方", "SR-BR": "ブロコポンド地方",
+       "BS-MG": "マヤグアナ島", "BS-AK": "アクリンズ島", "BS-SE": "サウス・エルーセラ"}
 # Natural Earth は古い県のままなので、いまの県にまとめ直す
 NO_NEW = {"01": ("31", "エストフォル県"), "02": ("32", "アーケシュフース県"), "03": ("03", "オスロ"), "04": ("34", "インランデ県"),
           "05": ("34", "インランデ県"), "06": ("33", "ブスケルー県"), "07": ("39", "ヴェストフォル県"), "08": ("40", "テレマルク県"),
@@ -138,6 +181,8 @@ def country_of(p):
         return "UA"
     if p["iso_a2"] == "AX":
         return "FI"
+    if p["iso_3166_2"] == "FR-GF":
+        return "GF"
     if p["admin"] in ("Northern Cyprus", "Akrotiri Sovereign Base Area", "Dhekelia Sovereign Base Area"):
         return "CY"
     return p["iso_a2"]
@@ -146,6 +191,8 @@ def country_of(p):
 def region_of(c, p):
     """Natural Earth の1件が属する (州の id, 日本語名, 現地名)"""
     iso, ja = p["iso_3166_2"], p["name_ja"]
+    if "split" in p:
+        return p["split"]
     if c == "GB":
         i, ja = GB[p["geonunit"]]
         return i, ja, p["geonunit"]
@@ -204,7 +251,11 @@ def auto_maps(c, features):
             isl = "25km2"
         elif c == "GR":
             isl = "10km2"
-        out.append((cond, proj, "resolution=700x700" if c != "RU" else "resolution=1400x1400", isl, box))
+        elif c == "CA":
+            proj, isl = "+proj=lcc +lat_1=49 +lat_2=77 +lat_0=63 +lon_0=-92 +ellps=WGS84", "400km2"
+        elif c in ("GL", "CL", "AR", "BR") and not only:
+            isl = "60km2"
+        out.append((cond, proj, "resolution=1000x4500" if c == "CL" and not only else "resolution=1400x1400" if c in ("RU", "CA", "BR", "AR") else "resolution=700x700", isl, box))
     return out
 
 
@@ -286,6 +337,18 @@ def main():
         g = f["geometry"]
         if f["properties"]["iso_a2"] == "NO" and f["properties"]["iso_3166_2"] in NO_KEEP and g["type"] == "MultiPolygon":
             g["coordinates"] = [p for p in g["coordinates"] if p[0][0][0] > 0]
+    for c, ((x0, x1), (y0, y1)) in CLIP.items():
+        for f in features:
+            g = f["geometry"]
+            if f["properties"]["iso_a2"] == c and g["type"] == "MultiPolygon":
+                g["coordinates"] = [p for p in g["coordinates"] if x0 < p[0][0][0] < x1 and y0 < p[0][0][1] < y1]
+    for src, i, ja, name, (x0, x1) in SPLIT:
+        f = next(f for f in features if f["properties"]["iso_3166_2"] == src)
+        away = [p for p in f["geometry"]["coordinates"] if x0 < p[0][0][0] < x1]
+        f["geometry"]["coordinates"] = [p for p in f["geometry"]["coordinates"] if p not in away]
+        features.append({"type": "Feature", "properties": {**f["properties"], "iso_3166_2": i, "split": (i, ja, name)},
+                         "geometry": {"type": "MultiPolygon", "coordinates": away}})
+    features = [f for f in features if f["geometry"] and f["geometry"]["coordinates"]]
     runways = collections.defaultdict(list)
     with open(runways_csv, encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
@@ -294,7 +357,7 @@ def main():
     rows = collections.defaultdict(list)
     with open(airports_csv, encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
-            if r["type"].endswith("_airport"):
+            if r["type"].endswith("_airport") and not (r["iso_country"] in AMER and "uplicate" in r["name"]) and r["ident"] not in SAME:
                 rows[r["iso_country"]].append(r)
     (HERE / "data").mkdir(exist_ok=True)
     dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
@@ -351,7 +414,7 @@ def main():
         (HERE / f"data/{c}.js").write_text(
             f"{head}DATA.{c} = {{\nview: {dump(view)},\nregions: [\n{lines(regs)}\n],\n{fmt}airports: [\n{lines(main_rows)}\n]}};\n", "utf-8")
         (HERE / f"data/{c}-more.js").write_text(f"{head}{fmt}MORE.{c} = [\n{lines(more)}\n];\n", "utf-8")
-        if c in EUROPE:
+        if c in AMER:
             print("  ", " ".join(g["ja"] for g in regs))
         n = collections.Counter(r[3] for r in out)
         summary.append({"id": c, "ja": conf["ja"], "area": conf["area"], "unit": conf["unit"], "dep": conf["dep"], "on": conf["on"],
