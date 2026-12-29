@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ピアノ全曲録音記録</title>
-<meta name="claude:search" content="ピアノ作品の全曲録音の進捗を記録するトラッカー。作曲家ごと・ジャンルごとの達成率を鍵盤の図で見渡し、練習曲集の1曲、ソナタや協奏曲の1楽章ごとに、練習中・録音待ち・録音済を付ける。録音日、リンク、メモも残せる。収録済みの作曲家はショパン、ベートーヴェン、ビゼー、曲集はソナチネアルバムとソナタアルバム。レパートリー帳、練習記録、録音チェックリスト。">
-<meta name="description" content="ショパン、ベートーヴェン、ビゼーのピアノ作品、ソナチネアルバム・ソナタアルバムの全曲録音の進み具合を、曲・楽章ごとに記録するトラッカー。録音日・リンク・メモも残せます。">
+<meta name="claude:search" content="ピアノ作品の全曲録音の進捗を記録するトラッカー。作曲家ごと・ジャンルごとの達成率を鍵盤の図で見渡し、練習曲集の1曲、ソナタや協奏曲の1楽章ごとに、練習中・録音待ち・録音済を付ける。録音日、リンク、メモも残せる。収録済みの作曲家はショパン、ベートーヴェン、モーツァルト、ビゼー、曲集はソナチネアルバムとソナタアルバム。レパートリー帳、練習記録、録音チェックリスト。">
+<meta name="description" content="ショパン、ベートーヴェン、モーツァルト、ビゼーのピアノ作品、ソナチネアルバム・ソナタアルバムの全曲録音の進み具合を、曲・楽章ごとに記録するトラッカー。録音日・リンク・メモも残せます。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -130,7 +130,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
    works: 1行1作品「ジャンル|作品id|作品番号|曲名|中の曲(;区切り)|注記」
    中の曲: 「調 補足」。調は大文字=長調 / 小文字=短調、b=♭ #=♯（bb=変ロ短調）、-=調の表示なし。「@KK…」は曲ごとの目録番号
    先頭が「~」の作品は、中の曲を「第n番」でなく「第n楽章」と数える。「=」は番号を付けない
-   同じ作品idを2つのジャンルに書くと、同じ曲として記録が連動し、合計では1曲と数える
+   同じ作品idを2つのジャンルに書くと（別の作曲家の作品は「作曲家:作品id」）、同じ曲として記録が連動し、合計では1曲と数える
    保存データは「作曲家/作品id/何番目か」で記録しているので、既存行の作品idと中の曲の順番は変えないこと（追加は末尾へ） */
 const COMPOSERS=[
 {id:"chopin",name:"ショパン",full:"フレデリック・ショパン",
@@ -411,6 +411,194 @@ ref|anh5-2|Anh.5-2|~ソナチネ ヘ長調（伝ベートーヴェン）|F Alleg
 ref|op36t|Op.36|~交響曲第2番 ニ長調（ピアノ三重奏版）|D Adagio – Allegro con brio;A Larghetto;D Scherzo. Allegro;D Allegro molto
 ref|woo131|WoO 131|魔王（未完のスケッチ）|-
 `},
+{id:"mozart",name:"モーツァルト",full:"ヴォルフガング・アマデウス・モーツァルト",
+genres:[["son","ピアノソナタ",1],["var","変奏曲",1],["oth","幻想曲・ロンドなど",1],["kid","幼少期の小品",1],["duo","連弾・2台ピアノ",1],["con","ピアノ協奏曲",1],["sym","交響曲",1],["vn","ヴァイオリンソナタなど",1],["cha","ピアノ室内楽",1],["song","歌曲",1],["ref","偽作・未完など",0]],
+works:`
+son|k279|K.279|~ピアノソナタ第1番 ハ長調|C Allegro;F Andante;C Allegro
+son|k280|K.280|~ピアノソナタ第2番 ヘ長調|F Allegro assai;f Adagio;F Presto
+son|k281|K.281|~ピアノソナタ第3番 変ロ長調|Bb Allegro;Eb Andante amoroso;Bb Rondeau. Allegro
+son|k282|K.282|~ピアノソナタ第4番 変ホ長調|Eb Adagio;Bb Menuetto I – II;Eb Allegro
+son|k283|K.283|~ピアノソナタ第5番 ト長調|G Allegro;C Andante;G Presto
+son|k284|K.284|~ピアノソナタ第6番 ニ長調|D Allegro;A Rondeau en polonaise. Andante;D Tema con variazioni
+son|k309|K.309|~ピアノソナタ第7番 ハ長調|C Allegro con spirito;F Andante un poco adagio;C Rondeau. Allegretto grazioso
+son|k310|K.310|~ピアノソナタ第8番 イ短調|a Allegro maestoso;F Andante cantabile con espressione;a Presto
+son|k311|K.311|~ピアノソナタ第9番 ニ長調|D Allegro con spirito;G Andante con espressione;D Rondeau. Allegro
+son|k330|K.330|~ピアノソナタ第10番 ハ長調|C Allegro moderato;F Andante cantabile;C Allegretto
+son|k331|K.331|~ピアノソナタ第11番 イ長調「トルコ行進曲付き」|A Andante grazioso;A Menuetto;a Alla turca. Allegretto
+son|k332|K.332|~ピアノソナタ第12番 ヘ長調|F Allegro;Bb Adagio;F Allegro assai
+son|k333|K.333|~ピアノソナタ第13番 変ロ長調|Bb Allegro;Eb Andante cantabile;Bb Allegretto grazioso
+son|k457|K.457|~ピアノソナタ第14番 ハ短調|c Molto allegro;Eb Adagio;c Allegro assai
+son|k533|K.533|~ピアノソナタ第15番 ヘ長調|F Allegro;Bb Andante;F Rondo. Allegretto（K.494）
+son|k545|K.545|~ピアノソナタ第16番 ハ長調|C Allegro;G Andante;C Rondo. Allegretto
+son|k570|K.570|~ピアノソナタ第17番 変ロ長調|Bb Allegro;Eb Adagio;Bb Allegretto
+son|k576|K.576|~ピアノソナタ第18番 ニ長調|D Allegro;A Adagio;D Allegretto
+var|k24|K.24|グラーフのオランダ語歌曲による8つの変奏曲|G
+var|k25|K.25|「ウィレム・ファン・ナッサウ」による7つの変奏曲|D
+var|k54|K.54|アレグレットによる6つの変奏曲|F
+var|k179|K.179|フィッシャーのメヌエットによる12の変奏曲|C
+var|k180|K.180|サリエリの「わが愛しのアドーネ」による6つの変奏曲|G
+var|k264|K.264|「リゾンは森で眠っていた」による9つの変奏曲|C
+var|k265|K.265|「ああ、お母さん、あなたに申しましょう」による12の変奏曲（きらきら星変奏曲）|C
+var|k352|K.352|グレトリーの「サムニウム人の結婚」の行進曲による8つの変奏曲|F
+var|k353|K.353|「美しいフランソワーズ」による12の変奏曲|Eb
+var|k354|K.354|「私はランドール」による12の変奏曲|Eb
+var|k398|K.398|パイジェッロの「主に幸いあれ」による6つの変奏曲|F
+var|k455|K.455|グルックの「愚民が思うには」による10の変奏曲|G
+var|k460|K.460|サルティの「2人が争えば」による変奏曲|A
+var|k500|K.500|アレグレットによる12の変奏曲|Bb
+var|k573|K.573|デュポールのメヌエットによる9つの変奏曲|D
+var|k613|K.613|「女ほど素敵なものはない」による8つの変奏曲|F
+oth|k394|K.394|前奏曲（幻想曲）とフーガ|=C 前奏曲;=C フーガ
+oth|k396|K.396|幻想曲|c|未完の断片をシュタードラーが補筆した曲です。
+oth|k397|K.397|幻想曲|d
+oth|k475|K.475|幻想曲|c
+oth|k485|K.485|ロンド|D
+oth|k511|K.511|ロンド|a
+oth|k540|K.540|アダージョ|b
+oth|k574|K.574|小さなジーグ|G
+oth|k355|K.355|メヌエット|D
+oth|k399|K.399|組曲|C 序曲;c アルマンド;Eb クーラント
+oth|k312|K.312|アレグロ|g
+oth|k400|K.400|アレグロ（シュタードラー補筆）|Bb
+oth|k401|K.401|フーガ|g
+oth|k395|K.395|カプリッチョ|C
+oth|k453a|K.453a|小葬送行進曲|c
+kid|nan||「ナンネルの音楽帳」の小品|=C アンダンテ@K.1a;=C アレグロ@K.1b;=F アレグロ@K.1c;=F メヌエット@K.1d;=G メヌエット@K.1e;=C メヌエット@K.1f;=F メヌエット@K.2;=Bb アレグロ@K.3;=F メヌエット@K.4;=F メヌエット@K.5;=C アレグロ@K.9a;=Bb アンダンテ（断片）@K.9b
+kid|lon|K.15|「ロンドンのスケッチブック」|=- 第1曲@K.15a;=- 第2曲@K.15b;=- 第3曲@K.15c;=- 第4曲@K.15d;=- 第5曲@K.15e;=- 第6曲@K.15f;=- 第7曲@K.15g;=- 第8曲@K.15h;=- 第9曲@K.15i;=- 第10曲@K.15k;=- 第11曲@K.15l;=- 第12曲@K.15m;=- 第13曲@K.15n;=- 第14曲@K.15o;=- 第15曲@K.15p;=- 第16曲@K.15q;=- 第17曲@K.15r;=- 第18曲@K.15s;=- 第19曲@K.15t;=- 第20曲@K.15u;=- 第21曲@K.15v;=- 第22曲@K.15w;=- 第23曲@K.15x;=- 第24曲@K.15y;=- 第25曲@K.15z;=- 第26曲@K.15aa;=- 第27曲@K.15bb;=- 第28曲@K.15cc;=- 第29曲@K.15dd;=- 第30曲@K.15ee;=- 第31曲@K.15ff;=- 第32曲@K.15gg;=- 第33曲@K.15hh;=- 第34曲@K.15ii;=- 第35曲@K.15kk;=- 第36曲@K.15ll;=- 第37曲@K.15mm;=- 第38曲@K.15nn;=- 第39曲@K.15oo;=- 第40曲@K.15pp;=- 第41曲@K.15qq;=- 第42曲@K.15rr;=- 第43曲@K.15ss
+kid|k33b|K.33B|クラヴィーア小品|F
+kid|k94|K.94|メヌエット|D
+con|k37|K.37|~ピアノ協奏曲第1番 ヘ長調|-;-;-|他の作曲家のソナタを編曲した作品です。
+con|k39|K.39|~ピアノ協奏曲第2番 変ロ長調|-;-;-|他の作曲家のソナタを編曲した作品です。
+con|k40|K.40|~ピアノ協奏曲第3番 ニ長調|-;-;-|他の作曲家のソナタを編曲した作品です。
+con|k41|K.41|~ピアノ協奏曲第4番 ト長調|-;-;-|他の作曲家のソナタを編曲した作品です。
+con|k107-1|K.107-1|~ピアノ協奏曲 ニ長調（J.C.バッハの編曲）|-;-;-
+con|k107-2|K.107-2|~ピアノ協奏曲 ト長調（J.C.バッハの編曲）|-;-
+con|k107-3|K.107-3|~ピアノ協奏曲 変ホ長調（J.C.バッハの編曲）|-;-
+con|k175|K.175|~ピアノ協奏曲第5番 ニ長調|D Allegro;G Andante ma un poco adagio;D Allegro
+con|k238|K.238|~ピアノ協奏曲第6番 変ロ長調|Bb Allegro aperto;Eb Andante un poco adagio;Bb Rondeau. Allegro
+con|k242|K.242|~ピアノ協奏曲第7番 ヘ長調（3台ピアノ）|F Allegro;Bb Adagio;F Rondeau. Tempo di Menuetto
+con|k246|K.246|~ピアノ協奏曲第8番 ハ長調|C Allegro aperto;F Andante;C Rondeau. Tempo di Menuetto
+con|k271|K.271|~ピアノ協奏曲第9番 変ホ長調「ジュノム」|Eb Allegro;c Andantino;Eb Rondeau. Presto
+con|k365|K.365|~ピアノ協奏曲第10番 変ホ長調（2台ピアノ）|Eb Allegro;Bb Andante;Eb Rondeau. Allegro
+con|k413|K.413|~ピアノ協奏曲第11番 ヘ長調|F Allegro;Bb Larghetto;F Tempo di Menuetto
+con|k414|K.414|~ピアノ協奏曲第12番 イ長調|A Allegro;D Andante;A Rondeau. Allegretto
+con|k415|K.415|~ピアノ協奏曲第13番 ハ長調|C Allegro;F Andante;C Rondeau. Allegro
+con|k449|K.449|~ピアノ協奏曲第14番 変ホ長調|Eb Allegro vivace;Bb Andantino;Eb Allegro ma non troppo
+con|k450|K.450|~ピアノ協奏曲第15番 変ロ長調|Bb Allegro;Eb Andante;Bb Allegro
+con|k451|K.451|~ピアノ協奏曲第16番 ニ長調|D Allegro assai;G Andante;D Rondeau. Allegro di molto
+con|k453|K.453|~ピアノ協奏曲第17番 ト長調|G Allegro;C Andante;G Allegretto – Presto
+con|k456|K.456|~ピアノ協奏曲第18番 変ロ長調|Bb Allegro vivace;g Andante un poco sostenuto;Bb Allegro vivace
+con|k459|K.459|~ピアノ協奏曲第19番 ヘ長調|F Allegro;C Allegretto;F Allegro assai
+con|k466|K.466|~ピアノ協奏曲第20番 ニ短調|d Allegro;Bb Romance;d Rondo. Allegro assai
+con|k467|K.467|~ピアノ協奏曲第21番 ハ長調|C Allegro maestoso;F Andante;C Allegro vivace assai
+con|k482|K.482|~ピアノ協奏曲第22番 変ホ長調|Eb Allegro;c Andante;Eb Allegro
+con|k488|K.488|~ピアノ協奏曲第23番 イ長調|A Allegro;f# Adagio;A Allegro assai
+con|k491|K.491|~ピアノ協奏曲第24番 ハ短調|c Allegro;Eb Larghetto;c Allegretto
+con|k503|K.503|~ピアノ協奏曲第25番 ハ長調|C Allegro maestoso;F Andante;C Allegretto
+con|k537|K.537|~ピアノ協奏曲第26番 ニ長調「戴冠式」|D Allegro;A Larghetto;D Allegretto
+con|k595|K.595|~ピアノ協奏曲第27番 変ロ長調|Bb Allegro;Eb Larghetto;Bb Allegro
+con|k382|K.382|ピアノと管弦楽のためのロンド|D
+con|k386|K.386|ピアノと管弦楽のためのロンド|A
+sym|k16|K.16|~交響曲第1番 変ホ長調|-;-;-
+sym|k19|K.19|~交響曲第4番 ニ長調|-;-;-
+sym|k22|K.22|~交響曲第5番 変ロ長調|-;-;-
+sym|k43|K.43|~交響曲第6番 ヘ長調|-;-;-;-
+sym|k45|K.45|~交響曲第7番 ニ長調|-;-;-;-
+sym|k48|K.48|~交響曲第8番 ニ長調|-;-;-;-
+sym|k73|K.73|~交響曲第9番 ハ長調|-;-;-;-
+sym|k74|K.74|~交響曲第10番 ト長調|-;-;-
+sym|k84|K.84|~交響曲第11番 ニ長調|-;-;-
+sym|k110|K.110|~交響曲第12番 ト長調|-;-;-;-
+sym|k112|K.112|~交響曲第13番 ヘ長調|-;-;-;-
+sym|k114|K.114|~交響曲第14番 イ長調|-;-;-;-
+sym|k124|K.124|~交響曲第15番 ト長調|-;-;-;-
+sym|k128|K.128|~交響曲第16番 ハ長調|-;-;-
+sym|k129|K.129|~交響曲第17番 ト長調|-;-;-
+sym|k130|K.130|~交響曲第18番 ヘ長調|-;-;-;-
+sym|k132|K.132|~交響曲第19番 変ホ長調|-;-;-;-
+sym|k133|K.133|~交響曲第20番 ニ長調|-;-;-;-
+sym|k134|K.134|~交響曲第21番 イ長調|-;-;-;-
+sym|k162|K.162|~交響曲第22番 ハ長調|-;-;-
+sym|k181|K.181|~交響曲第23番 ニ長調|-;-;-
+sym|k182|K.182|~交響曲第24番 変ロ長調|-;-;-
+sym|k183|K.183|~交響曲第25番 ト短調|g Allegro con brio;Eb Andante;g Menuetto;g Allegro
+sym|k184|K.184|~交響曲第26番 変ホ長調|-;-;-
+sym|k199|K.199|~交響曲第27番 ト長調|-;-;-
+sym|k200|K.200|~交響曲第28番 ハ長調|-;-;-;-
+sym|k201|K.201|~交響曲第29番 イ長調|A Allegro moderato;D Andante;A Menuetto;A Allegro con spirito
+sym|k202|K.202|~交響曲第30番 ニ長調|-;-;-;-
+sym|k297|K.297|~交響曲第31番 ニ長調「パリ」|-;-;-
+sym|k318|K.318|交響曲第32番 ト長調|G
+sym|k319|K.319|~交響曲第33番 変ロ長調|-;-;-;-
+sym|k338|K.338|~交響曲第34番 ハ長調|-;-;-
+sym|k385|K.385|~交響曲第35番 ニ長調「ハフナー」|D Allegro con spirito;G Andante;D Menuetto;D Presto
+sym|k425|K.425|~交響曲第36番 ハ長調「リンツ」|C Adagio – Allegro spiritoso;F Andante;C Menuetto;C Presto
+sym|k504|K.504|~交響曲第38番 ニ長調「プラハ」|D Adagio – Allegro;G Andante;D Presto
+sym|k543|K.543|~交響曲第39番 変ホ長調|Eb Adagio – Allegro;Ab Andante con moto;Eb Menuetto. Allegretto;Eb Finale. Allegro
+sym|k550|K.550|~交響曲第40番 ト短調|g Molto allegro;Eb Andante;g Menuetto. Allegretto;g Allegro assai
+sym|k551|K.551|~交響曲第41番 ハ長調「ジュピター」|C Allegro vivace;F Andante cantabile;C Menuetto. Allegretto;C Molto allegro
+duo|k19d|K.19d|~4手のためのソナタ ハ長調|C Allegro;C Menuetto;C Rondeau. Allegretto
+duo|k381|K.381|~4手のためのソナタ ニ長調|D Allegro;G Andante;D Allegro molto
+duo|k358|K.358|~4手のためのソナタ 変ロ長調|Bb Allegro;Eb Adagio;Bb Molto presto
+duo|k497|K.497|~4手のためのソナタ ヘ長調|F Adagio – Allegro di molto;Bb Andante;F Allegro
+duo|k521|K.521|~4手のためのソナタ ハ長調|C Allegro;F Andante;C Allegretto
+duo|k501|K.501|アンダンテと5つの変奏曲（4手）|G
+duo|k448|K.448|~2台のピアノのためのソナタ ニ長調|D Allegro con spirito;G Andante;D Allegro molto
+duo|k426|K.426|フーガ（2台ピアノ）|c
+vn|k6|K.6|~ヴァイオリンソナタ ハ長調|-;-;-;-
+vn|k7|K.7|~ヴァイオリンソナタ ニ長調|-;-;-
+vn|k8|K.8|~ヴァイオリンソナタ 変ロ長調|-;-;-
+vn|k9|K.9|~ヴァイオリンソナタ ト長調|-;-;-
+vn|k10|K.10|~ヴァイオリンソナタ 変ロ長調|-;-;-
+vn|k11|K.11|~ヴァイオリンソナタ ト長調|-;-;-
+vn|k12|K.12|~ヴァイオリンソナタ イ長調|-;-
+vn|k13|K.13|~ヴァイオリンソナタ ヘ長調|-;-;-
+vn|k14|K.14|~ヴァイオリンソナタ ハ長調|-;-;-
+vn|k15|K.15|~ヴァイオリンソナタ 変ロ長調|-;-
+vn|k26|K.26|~ヴァイオリンソナタ 変ホ長調|-;-;-
+vn|k27|K.27|~ヴァイオリンソナタ ト長調|-;-
+vn|k28|K.28|~ヴァイオリンソナタ ハ長調|-;-
+vn|k29|K.29|~ヴァイオリンソナタ ニ長調|-;-
+vn|k30|K.30|~ヴァイオリンソナタ ヘ長調|-;-
+vn|k31|K.31|~ヴァイオリンソナタ 変ロ長調|-;-
+vn|k296|K.296|~ヴァイオリンソナタ ハ長調|C Allegro vivace;F Andante sostenuto;C Rondeau. Allegro
+vn|k301|K.301|~ヴァイオリンソナタ ト長調|G Allegro con spirito;G Allegro
+vn|k302|K.302|~ヴァイオリンソナタ 変ホ長調|Eb Allegro;Eb Rondeau. Andante grazioso
+vn|k303|K.303|~ヴァイオリンソナタ ハ長調|C Adagio – Molto allegro;C Tempo di Menuetto
+vn|k304|K.304|~ヴァイオリンソナタ ホ短調|e Allegro;e Tempo di Menuetto
+vn|k305|K.305|~ヴァイオリンソナタ イ長調|A Allegro di molto;A Tema con variazioni. Andante grazioso
+vn|k306|K.306|~ヴァイオリンソナタ ニ長調|D Allegro con spirito;G Andante cantabile;D Allegretto
+vn|k376|K.376|~ヴァイオリンソナタ ヘ長調|F Allegro;Bb Andante;F Rondeau. Allegretto grazioso
+vn|k377|K.377|~ヴァイオリンソナタ ヘ長調|F Allegro;d Tema con variazioni. Andante;F Tempo di Menuetto
+vn|k378|K.378|~ヴァイオリンソナタ 変ロ長調|Bb Allegro moderato;Eb Andantino sostenuto e cantabile;Bb Rondeau. Allegro
+vn|k379|K.379|~ヴァイオリンソナタ ト長調|G Adagio – Allegro;G Tema con variazioni. Andantino cantabile
+vn|k380|K.380|~ヴァイオリンソナタ 変ホ長調|Eb Allegro;g Andante con moto;Eb Rondeau. Allegro
+vn|k454|K.454|~ヴァイオリンソナタ 変ロ長調|Bb Largo – Allegro;Eb Andante;Bb Allegretto
+vn|k481|K.481|~ヴァイオリンソナタ 変ホ長調|Eb Molto allegro;Ab Adagio;Eb Allegretto con variazioni
+vn|k526|K.526|~ヴァイオリンソナタ イ長調|A Molto allegro;D Andante;A Presto
+vn|k547|K.547|~ヴァイオリンソナタ ヘ長調|F Andante cantabile;F Allegro;F Andante con variazioni
+vn|k359|K.359|「羊飼いの娘セリメーヌ」による12の変奏曲|G
+vn|k360|K.360|「泉のほとりで」による6つの変奏曲|g
+cha|k254|K.254|~ピアノ三重奏曲第1番 変ロ長調（ディヴェルティメント）|Bb Allegro assai;Eb Adagio;Bb Rondeau. Tempo di Menuetto
+cha|k496|K.496|~ピアノ三重奏曲第2番 ト長調|G Allegro;C Andante;G Allegretto
+cha|k502|K.502|~ピアノ三重奏曲第3番 変ロ長調|Bb Allegro;Eb Larghetto;Bb Allegretto
+cha|k542|K.542|~ピアノ三重奏曲第4番 ホ長調|E Allegro;A Andante grazioso;E Allegro
+cha|k548|K.548|~ピアノ三重奏曲第5番 ハ長調|C Allegro;F Andante cantabile;C Allegro
+cha|k564|K.564|~ピアノ三重奏曲第6番 ト長調|G Allegro;C Andante;G Allegretto
+cha|k498|K.498|~ケーゲルシュタット・トリオ 変ホ長調|Eb Andante;Bb Menuetto;Eb Rondeaux. Allegretto
+cha|k478|K.478|~ピアノ四重奏曲第1番 ト短調|g Allegro;Bb Andante;G Rondo. Allegro moderato
+cha|k493|K.493|~ピアノ四重奏曲第2番 変ホ長調|Eb Allegro;Ab Larghetto;Eb Allegretto
+cha|k452|K.452|~ピアノと管楽のための五重奏曲 変ホ長調|Eb Largo – Allegro moderato;Bb Larghetto;Eb Allegretto
+song|songs||歌曲|=- ダフネよ、汝がバラ色の頬に@K.52;=- 歓喜に寄す@K.53;=- いかにわれ不幸になる@K.147;=- おお、聖なる絆よ@K.148;=- 大らかな落ち着き@K.149;=- ひそかなる愛@K.150;=- 低き身分にある喜び@K.151;=- 静けさはほほえみつつ@K.152;=- 鳥よ、年ごとに@K.307;=- 寂しく暗い森で@K.308;=- 満足（ミラー詩）@K.349;=- おいで、愛しのツィターよ@K.351;=- 希望に寄す@K.390;=- 孤独に寄す@K.391;=- 結社員の旅@K.468;=- 魔法使い@K.472;=- 満足（ヴァイセ詩）@K.473;=- 偽りの世@K.474;=- すみれ@K.476;=- 老婆@K.517;=- 秘めごと@K.518;=- 別離の歌@K.519;=- ルイーゼが不実な恋人の手紙を焼いたとき@K.520;=- ラウラに寄せる夕べの想い@K.523;=- クローエに@K.524;=- 小さなフリードリヒの誕生日@K.529;=- 夢の姿@K.530;=- 小さな紡ぎ娘@K.531;=- 戦いの門出に@K.552;=- 春への憧れ@K.596;=- 春の初めに@K.597;=- 子供の遊び@K.598
+ref|k547a|K.547a|~ピアノソナタ ヘ長調（偽作とされる）|F Allegro;F Rondo. Allegretto
+ref|k357|K.357|~4手のためのソナタ ト長調（未完）|G Allegro;G Andante
+ref|k402|K.402|ヴァイオリンソナタ イ長調（未完）|A
+ref|k403|K.403|ヴァイオリンソナタ ハ長調（未完）|C
+ref|k404|K.404|ヴァイオリンソナタ ハ長調（未完）|C
+ref|k372|K.372|ヴァイオリンソナタ楽章 変ロ長調（未完）|Bb
+ref|k442|K.442|ピアノ三重奏曲 ニ短調（断片の補筆）|d
+ref|k350|K.350|モーツァルトの子守歌（フリース作）|-
+`},
 {id:"bizet",name:"ビゼー",full:"ジョルジュ・ビゼー",
 genres:[["sol","ピアノ独奏曲",1],["arr","独奏用編曲",1],["sym","交響曲・カルメン",1],["duo","連弾",1],["song","歌曲",1]],
 works:`
@@ -456,14 +644,14 @@ sb1|cl36-4|Op.36-4|~10. クレメンティ：ソナチネ ヘ長調|F Con spirit
 sb1|cl36-5|Op.36-5|~11. クレメンティ：ソナチネ ト長調|G Presto;C Allegretto moderato;G Rondo. Allegro molto
 sb1|cl36-6|Op.36-6|~12. クレメンティ：ソナチネ ニ長調|D Allegro con spirito;D Rondo. Allegretto spiritoso
 sb1|h35|Hob.XVI:35|~13. ハイドン：ソナタ ハ長調|C Allegro con brio;F Adagio;C Finale. Allegro|ソナタアルバム1の第1番と同じ曲です。記録は連動します。
-sb1|k545|K.545|~14. モーツァルト：ソナタ ハ長調|C Allegro;G Andante;C Rondo. Allegretto|ソナタアルバム1の第6番と同じ曲です。記録は連動します。
+sb1|mozart:k545|K.545|~14. モーツァルト：ソナタ ハ長調|C Allegro;G Andante;C Rondo. Allegretto|ソナタアルバム1の第6番と同じ曲です。記録は連動します。
 sb1|du20-1|Op.20-1|~17. デュセック：ソナチネ ト長調|G Allegro non tanto;G Rondo. Allegretto (Tempo di minuetto)
 sb1|bach846|BWV 846|18. バッハ：前奏曲 ハ長調（平均律 第1巻より）|C
 sb1|hay19|Op.74-3|19. ハイドン：アダージョ ホ長調（弦楽四重奏曲「騎士」より）|E
 sb1|hay20|Op.74-2|20. ハイドン：アンダンテ・グラツィオーソ 変ロ長調（弦楽四重奏曲より）|Bb
 sb1|hay21|Op.74-2|21. ハイドン：アレグロ ヘ長調（弦楽四重奏曲より）|F
 sb1|hay22|Hob.I:94|22. ハイドン：アンダンテ ハ長調（交響曲「驚愕」より）|C
-sb1|k485|K.485|23. モーツァルト：ロンド ニ長調|D
+sb1|mozart:k485|K.485|23. モーツァルト：ロンド ニ長調|D
 sb1|sch935|D 935-3|26. シューベルト：即興曲 変ロ長調（主題）|Bb
 sb1|sch593|D 593-1|27. シューベルト：スケルツォ 変ロ長調|Bb
 sb1|sch664|D 664|28. シューベルト：アンダンテ（ソナタ第13番 第2楽章）|-
@@ -502,23 +690,23 @@ sa1|h27|Hob.XVI:27|~2. ハイドン：ソナタ ト長調|G Allegro con brio;G M
 sa1|h37|Hob.XVI:37|~3. ハイドン：ソナタ ニ長調|D Allegro con brio;d Largo e sostenuto;D Finale. Presto ma non troppo
 sa1|h36|Hob.XVI:36|~4. ハイドン：ソナタ 嬰ハ短調|c# Moderato;A Scherzando. Allegro con brio;c# Menuetto. Moderato
 sa1|h34|Hob.XVI:34|~5. ハイドン：ソナタ ホ短調|e Presto;G Adagio;e Vivace molto
-sa1|k545|K.545|~6. モーツァルト：ソナタ ハ長調|C Allegro;G Andante;C Rondo. Allegretto|ソナチネアルバム1の第14番と同じ曲です。記録は連動します。
-sa1|k547a|K.547a|~7. モーツァルト：ソナタ ヘ長調|F Allegro;F Rondo. Allegretto
-sa1|k332|K.332|~8. モーツァルト：ソナタ ヘ長調|F Allegro;Bb Adagio;F Allegro assai
-sa1|k283|K.283|~9. モーツァルト：ソナタ ト長調|G Allegro;C Andante;G Presto
-sa1|k331|K.331|~10. モーツァルト：ソナタ イ長調「トルコ行進曲付き」|A Andante grazioso;A Menuetto;a Alla turca. Allegretto
+sa1|mozart:k545|K.545|~6. モーツァルト：ソナタ ハ長調|C Allegro;G Andante;C Rondo. Allegretto|ソナチネアルバム1の第14番と同じ曲です。記録は連動します。
+sa1|mozart:k547a|K.547a|~7. モーツァルト：ソナタ ヘ長調|F Allegro;F Rondo. Allegretto
+sa1|mozart:k332|K.332|~8. モーツァルト：ソナタ ヘ長調|F Allegro;Bb Adagio;F Allegro assai
+sa1|mozart:k283|K.283|~9. モーツァルト：ソナタ ト長調|G Allegro;C Andante;G Presto
+sa1|mozart:k331|K.331|~10. モーツァルト：ソナタ イ長調「トルコ行進曲付き」|A Andante grazioso;A Menuetto;a Alla turca. Allegretto
 sa2|h40|Hob.XVI:40|~16. ハイドン：ソナタ ト長調|G Allegretto e innocente;G Presto
 sa2|h49|Hob.XVI:49|~17. ハイドン：ソナタ 変ホ長調|Eb Allegro;Bb Adagio e cantabile;Eb Finale. Tempo di Minuet
 sa2|h28|Hob.XVI:28|~18. ハイドン：ソナタ 変ホ長調|Eb Allegro moderato;Eb Menuetto;Eb Finale. Presto
-sa2|k280|K.280|~19. モーツァルト：ソナタ ヘ長調|F Allegro assai;f Adagio;F Presto
-sa2|k333|K.333|~20. モーツァルト：ソナタ 変ロ長調|Bb Allegro;Eb Andante cantabile;Bb Allegretto grazioso
-sa2|k533|K.533|~21. モーツァルト：ソナタ ヘ長調|F Allegro;Bb Andante;F Rondo. Allegretto（K.494）
-sa2|k310|K.310|~22. モーツァルト：ソナタ イ短調|a Allegro maestoso;F Andante cantabile con espressione;a Presto
+sa2|mozart:k280|K.280|~19. モーツァルト：ソナタ ヘ長調|F Allegro assai;f Adagio;F Presto
+sa2|mozart:k333|K.333|~20. モーツァルト：ソナタ 変ロ長調|Bb Allegro;Eb Andante cantabile;Bb Allegretto grazioso
+sa2|mozart:k533|K.533|~21. モーツァルト：ソナタ ヘ長調|F Allegro;Bb Andante;F Rondo. Allegretto（K.494）
+sa2|mozart:k310|K.310|~22. モーツァルト：ソナタ イ短調|a Allegro maestoso;F Andante cantabile con espressione;a Presto
 `}];
 
 const NOTE={c:"ハ",d:"ニ",e:"ホ",f:"ヘ",g:"ト",a:"イ",b:"ロ"};
 const kname=k=>k==="-"?"":(k[1]==="#"?"嬰":k[1]==="b"?"変":"")+NOTE[k[0].toLowerCase()]+(k[0]===k[0].toLowerCase()?"短調":"長調");
-const opn=s=>{const m=/^Op\.(\d+)(?:-(\d+))?/.exec(s);if(m)return +m[1]+(+m[2]||0)/100;const w=/^(?:WoO|WD) (\d+)/.exec(s);return w?1000+ +w[1]:5000};
+const opn=s=>{const m=/^Op\.(\d+)(?:-(\d+))?/.exec(s);if(m)return +m[1]+(+m[2]||0)/100;const w=/^(?:WoO |WD |K\.)(\d+)/.exec(s);return w?1000+ +w[1]:5000};
 /* 1曲=1トラックに展開 */
 COMPOSERS.filter(c=>!c.soon).forEach(c=>{c.groups=c.works.trim().split("\n").map((l,ix)=>{
   let [g,id,op,t,its,note]=l.split("|");const mv=t[0]==="~";if(mv)t=t.slice(1);
@@ -526,15 +714,16 @@ COMPOSERS.filter(c=>!c.soon).forEach(c=>{c.groups=c.works.trim().split("\n").map
   G.items=parts.map((p,i)=>{let plain=p[0]==="=";if(plain)p=p.slice(1);let [body,cat]=p.split("@");const sp=body.indexOf(" "),k=sp<0?body:body.slice(0,sp),x=sp<0?"":body.slice(sp+1).trim(),kn=kname(k);
     const no=plain?"":mv?`第${i+1}楽章`:`第${i+1}番`;
     const label=multi?(mv?[no,x]:[no,kn,x]).filter(Boolean).join(" "):[!kn||/[長短]調/.test(t)?t:t.replace(/（.*）$/,"")+" "+kn+(t.match(/（.*）$/)||[""])[0],x].filter(Boolean).join(" ");
-    return {key:`${c.id}/${id}/${i+1}`,rid:`${g}:${c.id}/${id}/${i+1}`,g,G,label,op:cat||(multi?(op&&!mv&&!plain?`${op}-${i+1}`:multi&&plain?"":op):op),kn,full:multi?`${t} ${label}`:label,n:opn(cat||op)}});
+    const key=(id.includes(":")?id.replace(":","/"):`${c.id}/${id}`)+`/${i+1}`;return {key,rid:`${g}:${key}`,g,G,label,op:cat||(multi?(op&&!mv&&!plain?`${op}-${i+1}`:multi&&plain?"":op):op),kn,full:multi?`${t} ${label}`:label,n:opn(cat||op)}});
   return G})});
 
 /* ========== 状態 ========== */
 const ST=["未着手","練習中","録音待ち","録音済"],FILL=["0%","30%","62%","100%"],LSK="piano-tracker-v1";
 /* items[key]={s:状態,d:録音日,u:リンク,m:メモ,x:対象外,t:更新時刻} / custom[id]={c,g,n,o,del,t} / opt[name]={v,t} */
 let S={items:{},custom:{},opt:{}};
-const load=o=>{const r={items:{},custom:{},opt:{}};for(const k in r)if(o&&o[k]&&typeof o[k]==="object")for(const i in o[k])if(o[k][i]&&typeof o[k][i]==="object")r[k][i]=o[k][i];return r};
+const load=o=>{const r={items:{},custom:{},opt:{}};for(const k in r)if(o&&o[k]&&typeof o[k]==="object")for(const i in o[k])if(o[k][i]&&typeof o[k][i]==="object"){const n=k==="items"?i.replace(/^sonaten\/(k\d+a?\/)/,"mozart/$1"):i;if(!r[k][n]||(+o[k][i].t||0)>(+r[k][n].t||0))r[k][n]=o[k][i]}return r};
 try{S=load(JSON.parse(localStorage.getItem(LSK)||"null"))}catch(e){}
+/* load: 以前「ソナタ集」に付けたモーツァルトの記録は、モーツァルト側の記録に読み替える */
 /* 項目ごとに新しいほうを採る。端末をまたいでも片方の記録が消えない */
 function merge(b){let ch=false;for(const k in S)for(const i in b[k])if(!S[k][i]||(+b[k][i].t||0)>(+S[k][i].t||0)){S[k][i]=b[k][i];ch=true}return ch}
 const ahead=b=>Object.keys(S).some(k=>Object.keys(S[k]).some(i=>!b[k][i]||(+S[k][i].t||0)>(+b[k][i].t||0)));
