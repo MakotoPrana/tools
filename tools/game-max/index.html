@@ -342,7 +342,8 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 </div>
 <div class="card mt-reg">
 <h2>実績を登録</h2>
-<div class="mt-in"><select id="mtSel" aria-label="やったこと"></select><button class="btn pri" id="mtReg">登録</button></div>
+<div class="mt-in"><select id="mtSel" aria-label="やったこと"></select></div>
+<div class="mt-bin"><input type="number" inputmode="numeric" min="1" max="99" id="mtRN" value="1" aria-label="登録する回数"><span>回</span><button class="btn pri" id="mtReg">登録</button></div>
 <div class="mt-sub"><span class="mini" id="mtNext"></span><button class="btn sm" id="mtUndo">直前の登録を取り消す</button></div>
 </div>
 <div class="mt-warn" id="mtWarn" role="status" hidden></div>
@@ -5063,7 +5064,7 @@ function renderMicro(){const m=MT();m.rows=m.rows.filter(r=>r.sel);const g=m.goa
   const opts=[];g.forEach((v,i)=>{if(v&&!opts.some(o=>o.v===v))opts.push({v,i})});
   const nxName=nx>=0?g[nx]:"";if(mtPick&&!opts.some(o=>o.v===mtPick))mtPick=null;const cur=mtPick||nxName||(opts[0]||{}).v||"";
   $("mtSel").innerHTML=opts.length?opts.map(o=>`<option value="${esc(o.v)}"${o.v===cur?" selected":""}>${esc(o.v)}（${catOf(m,o.i)==="e"?"運動":"知識"}）${o.v===nxName?" ← 次":""}</option>`).join(""):`<option value="">先に下の「目標」を入力してください</option>`;
-  $("mtSel").disabled=$("mtReg").disabled=!opts.length;$("mtSel").classList.toggle("isnext",!!cur&&cur===nxName);
+  $("mtSel").disabled=$("mtReg").disabled=$("mtRN").disabled=!opts.length;$("mtSel").classList.toggle("isnext",!!cur&&cur===nxName);
   $("mtNext").textContent=nxName?`次の知識の目標：「${nxName}」`:"";$("mtUndo").disabled=!m.rows.length;
   /* 警告：同じカテゴリの中で、達成率の最大と最小の差が5ポイント以上 */
   const warns=[];[["k","知識"],["e","運動"]].forEach(([c,cn])=>{const L=g.map((v,i)=>({v,i,T:+m.tg[i]||0})).filter(x=>x.v&&x.T>0&&catOf(m,x.i)===c).map(x=>Object.assign(x,{p:Math.min(100,cnt(x.v)/x.T*100)}));
@@ -5076,9 +5077,13 @@ function renderMicro(){const m=MT();m.rows=m.rows.filter(r=>r.sel);const g=m.goa
 $("mtBReg").addEventListener("click",()=>{const n=Math.floor(+$("mtBN").value);if(!(n>=1&&n<=999)){toast("戦闘回数は1〜999で入れてください");return}const m=MT();(m.blog=m.blog||[]).push({n,at:Date.now()});saveMicro();renderMicro();toast(`戦闘${n}回を登録しました`)});
 $("mtBUndo").addEventListener("click",()=>{const m=MT(),bl=m.blog||[];if(!bl.length)return;const x=bl[bl.length-1];if(!confirm(`直前の戦闘登録（${x.n}回）を取り消しますか？`))return;bl.pop();saveMicro();renderMicro();toast("直前の戦闘登録を取り消しました")});
 $("mtSel").addEventListener("change",e=>{mtPick=e.target.value;renderMicro()});
-$("mtReg").addEventListener("click",()=>{const m=MT();const v=$("mtSel").value;if(!v)return;const no=(m.rows.length?Math.max(...m.rows.map(r=>r.no||0)):0)+1;const at=Date.now();
-  m.rows.push({no,sel:v,at,done:at});mtPick=null;saveMicro();renderMicro();toast(`「${v}」を登録しました（${no}回目）`)});
-$("mtUndo").addEventListener("click",()=>{const m=MT();if(!m.rows.length)return;const r=m.rows[m.rows.length-1];if(!confirm(`直前の登録（${r.no}回目「${r.sel}」）を取り消しますか？`))return;m.rows.pop();saveMicro();renderMicro();toast("直前の登録を取り消しました")});
+$("mtReg").addEventListener("click",()=>{const m=MT();const v=$("mtSel").value;if(!v)return;const n=Math.floor(+$("mtRN").value);if(!(n>=1&&n<=99)){toast("回数は1〜99で入れてください");return}
+  let no=(m.rows.length?Math.max(...m.rows.map(r=>r.no||0)):0);const first=no+1,at=Date.now();for(let k=0;k<n;k++)m.rows.push({no:++no,sel:v,at,done:at});
+  mtPick=null;$("mtRN").value=1;saveMicro();renderMicro();toast(n>1?`「${v}」を${n}回登録しました（${first}〜${no}回目）`:`「${v}」を登録しました（${no}回目）`)});
+/* 直前の登録：同じ「登録」ボタンでまとめて入れた分を一度に取り消す */
+$("mtUndo").addEventListener("click",()=>{const m=MT();if(!m.rows.length)return;const r=m.rows[m.rows.length-1];
+  let c=0;for(let i=m.rows.length-1;i>=0&&m.rows[i].at===r.at&&m.rows[i].sel===r.sel;i--)c++;
+  if(!confirm(c>1?`直前の登録（「${r.sel}」${c}回分）を取り消しますか？`:`直前の登録（${r.no}回目「${r.sel}」）を取り消しますか？`))return;m.rows.splice(m.rows.length-c,c);saveMicro();renderMicro();toast("直前の登録を取り消しました")});
 $("mtGoals").addEventListener("change",e=>{const t=e.target,m=MT();
   if(t.dataset.ci!=null){m.cat[+t.dataset.ci]=t.value==="e"?"e":"k"}else if(t.dataset.ti!=null){const v=t.value;m.tg[+t.dataset.ti]=v===""?null:clamp(v,99999)}else if(t.dataset.gi!=null){m.goals[+t.dataset.gi]=t.value.trim().slice(0,30)}else return;saveMicro();renderMicro()});
 $("mtGoals").addEventListener("click",e=>{const mv=e.target.closest("[data-gmv]");if(mv){const [i,d]=mv.dataset.gmv.split("|").map(Number),j=i+d,m=MT();if(j<0||j>=m.goals.length)return;
