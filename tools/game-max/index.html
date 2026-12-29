@@ -343,6 +343,8 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 .mt-reg-e h2{color:var(--ok)}
 .mt-hist .tag{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;margin-right:6px;border-radius:6px;background:var(--chip);color:var(--acc)}
 .mt-hist .tag.ex{color:var(--ok)}
+.mtg .nums .gn{flex:1 1 100%;font-size:12px;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px;margin:0}
 
 .an-year{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 14px}
 .an-year b{font:700 22px var(--fn);min-width:5.5em;text-align:center}
@@ -362,6 +364,13 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 .an-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin-top:6px}
 .an-goal{display:grid;gap:10px}
 .an-goal>.an-head input{font-weight:700;font-size:17px}
+.an-opt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px;font-size:13px;color:var(--mute)}
+.an-opt select{min-height:36px;padding:2px 8px;border-radius:8px;font-size:14px}
+.an-opt label{display:flex;align-items:center;gap:6px}
+.an-opt input.n{width:6em;min-height:36px}
+.an-g .tag,.an-act .tag{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;margin-right:6px;border-radius:6px;background:var(--chip);color:var(--acc)}
+.an-act .tag.ex{color:var(--ok)}
+.an-head .btn.sm{white-space:nowrap}
 .rec{display:grid;grid-template-columns:minmax(0,1fr) 6.5em auto;gap:6px;margin-top:10px}
 .rec input{min-height:44px}
 .res{list-style:none;margin:8px 0 0;padding:0;font-size:13px}
@@ -395,7 +404,7 @@ input.n{font-family:var(--fn);text-align:right}
 </style><header class="wrap">
 <div class="eyebrow">ANNUAL GOALS · ALL GAMES</div>
 <h1>年間目標</h1>
-<div class="sub">年間目標とアクションを決め、何月にやるかまで計画します。月ごとのKPIと、進行中のアクションの実績も記録します。<span id="sync">保存先：確認中…</span></div>
+<div class="sub">年間目標とアクションを決め、何月にやるかまで計画します。アクションの実績はマイクロタスクで登録します。月ごとのKPIも記録します。<span id="sync">保存先：確認中…</span></div>
 </header>
 <nav><div class="wrap" role="tablist">
 <button role="tab" data-t="anNow" aria-selected="true">進行中</button>
@@ -406,11 +415,11 @@ input.n{font-family:var(--fn);text-align:right}
 <main class="wrap">
 <div class="an-year"><button id="yPrev" aria-label="前の年">‹</button><b id="yLbl"></b><button id="yNext" aria-label="次の年">›</button></div>
 <section id="anNow">
-<div class="card"><h2>進行中のアクション</h2><p class="note" style="margin:0 0 10px">★を付けたアクションです。やったことを入れて「記録」を押すと実績になります。数量（回数・ページ数など）は空欄でもかまいません。</p><div class="stack" id="nowList"></div></div>
+<div class="card"><h2>進行中のアクション</h2><p class="note" style="margin:0 0 10px">★を付けたアクションです。マイクロタスクに並び、そこで登録した実績がここに入ります。「＋1 登録」でもその場で1回分を登録できます。</p><div class="stack" id="nowList"></div></div>
 <div class="card" style="margin-top:14px"><h2 id="mPlanH">今月の計画</h2><div class="stack" id="mPlan"></div></div>
 </section>
 <section id="anPlan" hidden>
-<p class="note" style="margin:0 0 12px">年間目標ごとにアクションを登録し、やる月を押して計画します。★を押すと進行中になります。</p>
+<p class="note" style="margin:0 0 12px">年間目標ごとにアクションを登録し、やる月を押して計画します。★を押すと進行中になり、マイクロタスクに並びます。知識・運動の区分と目標数はマイクロタスクと共通です。</p>
 <div class="stack" id="goalList"></div>
 <div class="btns"><button class="btn pri" id="addGoal">＋ 年間目標を追加</button></div>
 </section>
@@ -749,10 +758,12 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 .mt-reg-e h2{color:var(--ok)}
 .mt-hist .tag{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;margin-right:6px;border-radius:6px;background:var(--chip);color:var(--acc)}
 .mt-hist .tag.ex{color:var(--ok)}
+.mtg .nums .gn{flex:1 1 100%;font-size:12px;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px;margin:0}
 </style><header class="wrap">
 <div class="eyebrow">MICRO TASKS · ALL GAMES</div>
 <h1>マイクロタスク</h1>
-<div class="sub">どのゲームを遊んでいても、ここに記録します（全ゲーム共通）。<span id="sync">保存先：確認中…</span></div>
+<div class="sub">どのゲームを遊んでいても、ここに記録します（全ゲーム共通）。実績は年間目標のアクションの実績になります。<span id="sync">保存先：確認中…</span></div>
 </header>
 <main class="wrap">
 <section id="micro">
@@ -780,10 +791,10 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 <div class="mt-warn" id="mtWarn" role="status" hidden></div>
 <details class="card mt-hist"><summary>登録の履歴 <span class="mini" id="mtHN"></span></summary><ol id="mtHist"></ol></details>
 <div class="card">
-<h2>目標</h2>
-<p class="note" style="margin:0 0 10px">戦闘を1回するごとに、現実の小さなタスクを知識と運動で1つずつこなします。戦闘したら上の「戦闘を登録」で回数を記録し、こなしたタスクは「知識の実績を登録」「運動の実績を登録」でそれぞれ登録します。知識・運動ごとに「戦闘回数 − 達成数」が残りです。目標は知識・運動それぞれの中で上から順に回し（サーキット）、次にやる目標に色が付きます。▲▼で順番を入れ替えられます。同じカテゴリの中で達成率（実績数÷目標数）の差が5ポイント以上開くと警告が出ます。この記録は総合達成率には含めず、登録した時点ですぐ保存されます。</p>
+<h2>マイクロタスクで回すアクション</h2>
+<p class="note" style="margin:0 0 10px">年間目標のアクションのうち、★（進行中）のものが並びます。戦闘を1回するごとに、知識と運動のアクションを1つずつこなして登録します。知識・運動それぞれの中で上から順に回し（サーキット）、次にやるものに色が付きます。▲▼で順番を入れ替えられます。同じカテゴリの中で達成率（実績数÷目標数）の差が5ポイント以上開くと警告が出ます。新しいアクションは「年間目標」で登録して★を付けるか、下のボタンで「そのほか」に追加します。</p>
 <div class="mt-goals" id="mtGoals"></div>
-<div style="margin-top:10px"><button class="btn sm" id="mtGAdd">＋ 目標を追加</button></div>
+<div style="margin-top:10px"><button class="btn sm" id="mtGAdd">＋ アクションを追加（そのほか）</button></div>
 </div>
 </section>
 </main>
@@ -1541,6 +1552,8 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 .mt-reg-e h2{color:var(--ok)}
 .mt-hist .tag{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;margin-right:6px;border-radius:6px;background:var(--chip);color:var(--acc)}
 .mt-hist .tag.ex{color:var(--ok)}
+.mtg .nums .gn{flex:1 1 100%;font-size:12px;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px;margin:0}
 </style>
 <header class="wrap">
 <div class="eyebrow">DRAGON QUEST II · SMARTPHONE</div>
@@ -5459,198 +5472,173 @@ details.cl>summary .mini{margin-left:auto}
 
 const GAMES={};
 GAMES["annual"]=function(ROOT,document,window,addEventListener,confirm){
-const LSK="game-max-annual-v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1800)}
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const clamp=(v,mx)=>Math.max(0,Math.min(mx,Math.round(+v||0)));
 const num=v=>v===""||v==null||isNaN(+v)?null:+v;
+const P=()=>PLAN.d;
+const catA=a=>a.cat==="e"?"e":"k";
+const CN={k:"知識",e:"運動"};
+/* すべての年のアクション（年→目標→アクションの順） */
+const acts=()=>Object.keys(P().years).sort().flatMap(y=>P().years[y].goals.flatMap(g=>g.acts.map(a=>({y,g,a}))));
+const actById=id=>acts().find(x=>x.a.id===id);
+/* マイクロタスクで回す順：★（進行中）のアクションを、マイクロタスクで並べ替えた順に */
+function onActs(){const o=P().mt.order;return acts().filter(x=>x.a.on).map((x,i)=>[x,i]).sort((p,q)=>{const a=o.indexOf(p[0].a.id),b=o.indexOf(q[0].a.id);return (a<0?1e6+p[1]:a)-(b<0?1e6+q[1]:b)}).map(p=>p[0])}
+const cntA=id=>P().mt.rows.filter(r=>r.aid===id).length;
+function addRows(a,n){const m=P().mt;let no=m.rows.length?Math.max(...m.rows.map(r=>r.no||0)):0;const first=no+1,at=Date.now();for(let k=0;k<n;k++)m.rows.push({no:++no,aid:a.id,c:catA(a),at});return [first,no]}
 const fmtD=t=>new Date(t).toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"});
 const NOW=new Date(),CY=NOW.getFullYear(),CM=NOW.getMonth()+1;
-const blankA=()=>({years:{},y:CY,tab:"anNow",ts:0});
-let A=(()=>{try{const r=JSON.parse(localStorage.getItem(LSK));if(r)return Object.assign(blankA(),r)}catch(e){}return blankA()})();
-let docRef=null,saveTimer=null,kM=null;
-const YD=()=>{const d=A.years[A.y]||(A.years[A.y]={goals:[],kpi:{}});if(!Array.isArray(d.goals))d.goals=[];if(!d.kpi)d.kpi={};d.goals.forEach(g=>{if(!Array.isArray(g.acts))g.acts=[];g.acts.forEach(a=>{if(!Array.isArray(a.m))a.m=[];if(!Array.isArray(a.res))a.res=[]})});return d};
-function save(){A.ts=Date.now();try{localStorage.setItem(LSK,JSON.stringify(A))}catch(e){}
-  clearTimeout(saveTimer);if(docRef)saveTimer=setTimeout(()=>{docRef.set({state:JSON.stringify(A)}).then(()=>$("sync").textContent="保存先：アカウント（同期済み）").catch(()=>$("sync").textContent="保存先：この端末（同期に失敗）")},700)}
-const unwrap=s=>{if(!s)return null;if(typeof s.data==="function")return s.data();if(s.data&&typeof s.data==="object")return s.data;return s};
-(async()=>{try{
-  if(!window.claude||!claude.use){$("sync").textContent="保存先：この端末";return}
-  const timer=setTimeout(()=>{if(!docRef)$("sync").textContent="保存先：この端末"},10000);
-  const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
-  if(!d||!u){clearTimeout(timer);$("sync").textContent="保存先：この端末";return}
-  const id=await u.id();const ref=d.collection("data/users/"+id).doc("annual");
-  const v=unwrap(await ref.get());clearTimeout(timer);docRef=ref;
-  if(v&&v.state){const r=JSON.parse(v.state);if((r.ts||0)>(A.ts||0)){A=Object.assign(blankA(),r);try{localStorage.setItem(LSK,JSON.stringify(A))}catch(e){}renderAll()}else if((A.ts||0)>(r.ts||0))save()}
-  else if(A.ts)save();
-  $("sync").textContent="保存先：アカウント（同期済み）";
-}catch(e){$("sync").textContent="保存先：この端末"}})();
-/* 参照 */
-const allActs=()=>YD().goals.flatMap(g=>g.acts.map(a=>({g,a})));
-const findAct=id=>allActs().find(x=>x.a.id===id);
+let kM=null;
+const YD=()=>{const d=P(),Y=d.years[d.y]||(d.years[d.y]={goals:[],kpi:{}});return Y};
+const yActs=()=>YD().goals.flatMap(g=>g.acts.map(a=>({g,a})));
 const mList=a=>a.m.slice().sort((x,y)=>x-y);
 const mText=a=>a.m.length?mList(a).join("・")+"月":"未計画";
-const thisM=()=>A.y===CY?CM:null;
-const resSum=a=>{const n=a.res.length,q=a.res.reduce((s,r)=>s+(r.v==null?0:+r.v),0),hasQ=a.res.some(r=>r.v!=null);return {n,q,hasQ}};
+const thisM=()=>P().y===CY?CM:null;
+const save=()=>PLAN.save("annual");
+const newAct=()=>({id:PLAN.uid(),name:"",m:[],on:false,cat:"k",tg:null});
+const catTag=a=>`<span class="tag${catA(a)==="e"?" ex":""}">${CN[catA(a)]}</span>`;
 /* 進行中 */
-function actCard(g,a,withRec){const r=resSum(a);
-  return `<div class="an-act${a.on?" on":""}"><div class="an-head"><button class="star" data-star="${a.id}" aria-pressed="${!!a.on}" aria-label="${esc(a.name||"アクション")}を進行中にする">${a.on?"★":"☆"}</button><div style="flex:1;min-width:0"><div class="an-g">${esc(g.name||"（無題の目標）")}</div><b>${esc(a.name||"（無題のアクション）")}</b></div></div>
-  <div class="an-meta"><span>計画：${mText(a)}</span><span>実績：${r.n}件${r.hasQ?`（合計 ${r.q.toLocaleString()}）`:""}</span></div>
-  ${withRec?`<div class="rec"><input class="t" id="rm-${a.id}" placeholder="やったこと" aria-label="${esc(a.name)}でやったこと" maxlength="60"><input class="n" type="number" inputmode="decimal" id="rv-${a.id}" placeholder="数量" aria-label="数量（任意）"><button class="btn pri" data-rec="${a.id}">記録</button></div>
-  ${a.res.length?`<ul class="res">${a.res.slice(-5).reverse().map(x=>`<li><span class="d">${fmtD(x.at)}</span><span>${esc(x.memo||"—")}</span><span class="q">${x.v==null?"":x.v.toLocaleString()}</span><button data-rdel="${a.id}|${x.id}" aria-label="この実績を削除">×</button></li>`).join("")}</ul>${a.res.length>5?`<div class="an-meta">ほか${a.res.length-5}件</div>`:""}`:""}`:""}</div>`}
-function renderNow(){const L=allActs(),on=L.filter(x=>x.a.on);
-  $("nowList").innerHTML=on.length?on.map(({g,a})=>actCard(g,a,true)).join(""):`<p class="empty">進行中のアクションはまだありません。「目標と計画」でアクションの☆を押すと、ここに出ます。</p>`;
-  const m=thisM();$("mPlanH").textContent=m?`今月（${m}月）の計画`:`${A.y}年の計画`;
+function actCard(g,a,withRec){const n=cntA(a.id),T=+a.tg||0;const rows=P().mt.rows.filter(r=>r.aid===a.id);
+  return `<div class="an-act${a.on?" on":""}"><div class="an-head"><button class="star" data-star="${a.id}" aria-pressed="${!!a.on}" aria-label="${esc(a.name||"アクション")}を進行中にする">${a.on?"★":"☆"}</button><div style="flex:1;min-width:0"><div class="an-g">${catTag(a)}${esc(g.name||"（無題の目標）")}</div><b>${esc(a.name||"（無題のアクション）")}</b></div>${withRec?`<button class="btn pri sm" data-reg="${a.id}">＋1 登録</button>`:""}</div>
+  <div class="an-meta"><span>計画：${mText(a)}</span><span>実績：${T?`${n} / ${T}`:n}回</span></div>${T?`<div class="bar"><i style="width:${Math.min(100,n/T*100)}%"></i></div>`:""}
+  ${withRec&&rows.length?`<ul class="res">${rows.slice(-3).reverse().map(r=>`<li><span class="d">${fmtD(r.at)}</span><span>${r.no}回目${r.memo?"　"+esc(r.memo):""}</span><span class="q"></span><button data-rdel="${r.no}" aria-label="${r.no}回目の実績を削除">×</button></li>`).join("")}</ul>`:""}</div>`}
+function renderNow(){const L=yActs(),on=L.filter(x=>x.a.on);
+  $("nowList").innerHTML=on.length?on.map(({g,a})=>actCard(g,a,true)).join(""):`<p class="empty">${P().y}年の進行中のアクションはまだありません。「目標と計画」でアクションの☆を押すと、こことマイクロタスクに出ます。</p>`;
+  const m=thisM();$("mPlanH").textContent=m?`今月（${m}月）の計画`:`${P().y}年の計画`;
   const pl=m?L.filter(x=>x.a.m.includes(m)):[];
   $("mPlan").innerHTML=m?(pl.length?pl.map(({g,a})=>actCard(g,a,false)).join(""):`<p class="empty">今月やる予定のアクションはありません。</p>`):`<p class="empty">今年ではないので、今月の計画は出しません。「計画表」で1年分を確認できます。</p>`}
 /* 目標と計画 */
 function renderPlan(){const d=YD(),m=thisM();
   $("goalList").innerHTML=d.goals.length?d.goals.map((g,gi)=>`<div class="card an-goal"><div class="an-head"><span class="an-g">目標${gi+1}</span><input class="t" data-gname="${g.id}" value="${esc(g.name)}" placeholder="例：英検2級に合格する" maxlength="40" aria-label="年間目標${gi+1}"><button class="btn sm" data-gdel="${g.id}">削除</button></div>
-  ${g.acts.map((a,ai)=>`<div class="an-act${a.on?" on":""}"><div class="an-head"><button class="star" data-star="${a.id}" aria-pressed="${!!a.on}" aria-label="進行中">${a.on?"★":"☆"}</button><input class="t" data-aname="${a.id}" value="${esc(a.name)}" placeholder="例：単語帳を1冊終える" maxlength="40" aria-label="目標${gi+1}のアクション${ai+1}"><button class="btn sm" data-adel="${a.id}">削除</button></div>
+  ${g.acts.map((a,ai)=>`<div class="an-act${a.on?" on":""}"><div class="an-head"><button class="star" data-star="${a.id}" aria-pressed="${!!a.on}" aria-label="進行中">${a.on?"★":"☆"}</button><input class="t" data-aname="${a.id}" value="${esc(a.name)}" placeholder="例：英単語を1つ覚える" maxlength="40" aria-label="目標${gi+1}のアクション${ai+1}"><button class="btn sm" data-adel="${a.id}">削除</button></div>
+  <div class="an-opt"><select data-acat="${a.id}" aria-label="カテゴリ"><option value="k"${catA(a)==="k"?" selected":""}>知識</option><option value="e"${catA(a)==="e"?" selected":""}>運動</option></select><label>目標数 <input class="n" type="number" inputmode="numeric" min="0" data-atg="${a.id}" value="${a.tg==null?"":a.tg}" placeholder="—"></label><span>実績 ${cntA(a.id)}回</span></div>
   <div class="months" role="group" aria-label="やる月">${Array.from({length:12},(_,k)=>k+1).map(k=>`<button data-am="${a.id}|${k}" aria-pressed="${a.m.includes(k)}"${k===m?' class="now"':""}>${k}月</button>`).join("")}</div>
-  <div class="an-meta"><span>計画：${mText(a)}</span><span>実績：${a.res.length}件</span></div></div>`).join("")}
-  <div><button class="btn sm" data-aadd="${g.id}">＋ アクションを追加</button></div></div>`).join(""):`<div class="card"><p class="empty">${A.y}年の年間目標はまだありません。下のボタンから追加します。</p></div>`}
+  <div class="an-meta"><span>計画：${mText(a)}</span></div></div>`).join("")}
+  <div><button class="btn sm" data-aadd="${g.id}">＋ アクションを追加</button></div></div>`).join(""):`<div class="card"><p class="empty">${P().y}年の年間目標はまだありません。下のボタンから追加します。</p></div>`}
 /* 月間KPI */
 function renderKpi(){const d=YD();if(!kM)kM=thisM()||1;
-  $("kpiH").textContent=`${A.y}年${kM}月のKPI`;
+  $("kpiH").textContent=`${P().y}年${kM}月のKPI`;
   $("kMonths").innerHTML=Array.from({length:12},(_,k)=>k+1).map(k=>{const n=(d.kpi[k]||[]).length;return `<button role="tab" data-km="${k}" aria-selected="${k===kM}">${k}月<span class="n">${n?n+"件":"—"}</span></button>`}).join("");
   const L=d.kpi[kM]||[];
   $("kpiList").innerHTML=L.length?L.map((x,i)=>`<div class="kpi" id="k-${x.id}"><div class="an-head"><input class="t" data-kf="${x.id}|name" value="${esc(x.name)}" placeholder="例：勉強時間" maxlength="40" aria-label="KPI${i+1}の名前"><button class="btn sm" data-kdel="${x.id}">削除</button></div>
   <div class="f"><label>目標<input class="n" type="number" inputmode="decimal" data-kf="${x.id}|tg" value="${x.tg==null?"":x.tg}"></label><label>実績<input class="n" type="number" inputmode="decimal" data-kf="${x.id}|ac" value="${x.ac==null?"":x.ac}"></label><label>単位<input class="t" data-kf="${x.id}|unit" value="${esc(x.unit)}" placeholder="時間" maxlength="8"></label></div>
   <div class="row"><span class="pc" id="kp-${x.id}"></span></div><div class="bar"><i id="kb-${x.id}"></i></div></div>`).join(""):`<p class="empty">${kM}月のKPIはまだありません。</p>`;
-  L.forEach(kpiBar);$("copyKpi").disabled=kM===1&&!(A.years[A.y-1]&&A.years[A.y-1].kpi&&(A.years[A.y-1].kpi[12]||[]).length)}
+  L.forEach(kpiBar);const py=P().years[P().y-1];$("copyKpi").disabled=kM===1&&!(py&&py.kpi&&(py.kpi[12]||[]).length)}
 function kpiBar(x){const p=x.tg>0&&x.ac!=null?x.ac/x.tg*100:null;const e=$("kp-"+x.id);if(!e)return;
   e.textContent=p==null?(x.ac!=null?`実績 ${x.ac.toLocaleString()}${x.unit||""}`:"目標と実績を入れると達成率が出ます"):`${x.ac.toLocaleString()} / ${x.tg.toLocaleString()}${x.unit||""}　${p.toFixed(1)}%`;
   $("kb-"+x.id).style.width=(p==null?0:Math.min(100,p))+"%";$("k-"+x.id).classList.toggle("ok",p!=null&&p>=100)}
 /* 計画表 */
 function renderTable(){const d=YD(),m=thisM(),M=Array.from({length:12},(_,k)=>k+1);
   if(!d.goals.some(g=>g.acts.length)){$("ptab").innerHTML=`<p class="empty">アクションを登録すると、ここに1年分の計画が並びます。</p>`;return}
-  const cnt=M.map(k=>allActs().filter(x=>x.a.m.includes(k)).length);
+  const cnt=M.map(k=>yActs().filter(x=>x.a.m.includes(k)).length);
   $("ptab").innerHTML=`<table class="ptab"><thead><tr><th scope="col">アクション</th>${M.map(k=>`<th scope="col"${k===m?' class="cm"':""}>${k}</th>`).join("")}</tr></thead><tbody>${d.goals.map(g=>`<tr class="gr"><td colspan="13">${esc(g.name||"（無題の目標）")}</td></tr>${g.acts.map(a=>`<tr><td>${a.on?"★ ":""}${esc(a.name||"（無題）")}</td>${M.map(k=>`<td class="${a.m.includes(k)?"p":""}${k===m?" cm":""}">${a.m.includes(k)?"●":""}</td>`).join("")}</tr>`).join("")}`).join("")}</tbody><tfoot><tr><td>アクション数</td>${cnt.map((c,i)=>`<td${i+1===m?' class="cm"':""}>${c||""}</td>`).join("")}</tr></tfoot></table>`}
-function renderAll(){$("yLbl").textContent=A.y+"年";renderNow();renderPlan();renderKpi();renderTable()}
+function renderAll(){$("yLbl").textContent=P().y+"年";renderNow();renderPlan();renderKpi();renderTable()}
 /* タブ */
 const TABS=["anNow","anPlan","anKpi","anTable"];
-function tab(t){if(!TABS.includes(t))t="anNow";A.tab=t;document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));TABS.forEach(x=>$(x).hidden=x!==t);
-  if(t==="anNow")renderNow();if(t==="anTable")renderTable();try{localStorage.setItem(LSK,JSON.stringify(A))}catch(e){}}
+let curTab="anNow";
+function tab(t){if(!TABS.includes(t))t="anNow";curTab=t;document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));TABS.forEach(x=>$(x).hidden=x!==t);
+  if(t==="anNow")renderNow();if(t==="anTable")renderTable();if(P().tab!==t){P().tab=t;try{localStorage.setItem("game-max-plan-v1",JSON.stringify(P()))}catch(e){}}}
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.t)));
-$("yPrev").addEventListener("click",()=>{A.y--;kM=null;save();renderAll()});
-$("yNext").addEventListener("click",()=>{A.y++;kM=null;save();renderAll()});
+$("yPrev").addEventListener("click",()=>{P().y--;kM=null;save();renderAll()});
+$("yNext").addEventListener("click",()=>{P().y++;kM=null;save();renderAll()});
+const findAct=id=>yActs().find(x=>x.a.id===id);
 /* 操作（画面全体で受ける） */
 ROOT.addEventListener("click",e=>{const t=e.target.closest("button");if(!t||!ROOT.contains(t))return;const d=YD(),D=t.dataset;
-  if(D.star){const x=findAct(D.star);if(!x)return;x.a.on=!x.a.on;save();renderAll();toast(x.a.on?`「${x.a.name||"アクション"}」を進行中にしました`:"進行中を外しました");return}
+  if(D.star){const x=findAct(D.star);if(!x)return;x.a.on=!x.a.on;if(x.a.on&&!P().mt.order.includes(x.a.id))P().mt.order.push(x.a.id);save();renderAll();toast(x.a.on?`「${x.a.name||"アクション"}」を進行中にしました（マイクロタスクに並びます）`:"進行中を外しました");return}
   if(D.am){const [id,k]=D.am.split("|"),x=findAct(id);if(!x)return;const n=+k,i=x.a.m.indexOf(n);if(i>=0)x.a.m.splice(i,1);else x.a.m.push(n);save();t.setAttribute("aria-pressed",i<0);t.closest(".an-act").querySelector(".an-meta span").textContent="計画："+mText(x.a);return}
-  if(D.aadd){const g=d.goals.find(g=>g.id===D.aadd);if(!g)return;const a={id:uid(),name:"",m:[],on:false,res:[]};g.acts.push(a);save();renderPlan();const el=ROOT.querySelector(`[data-aname="${a.id}"]`);if(el)el.focus();return}
-  if(D.adel){const x=findAct(D.adel);if(!x)return;if(!confirm(`アクション「${x.a.name||"無題"}」を削除しますか？（実績${x.a.res.length}件も消えます）`))return;x.g.acts=x.g.acts.filter(a=>a!==x.a);save();renderAll();toast("アクションを削除しました");return}
-  if(D.gdel){const g=d.goals.find(g=>g.id===D.gdel);if(!g)return;if(!confirm(`年間目標「${g.name||"無題"}」とそのアクション${g.acts.length}件を削除しますか？`))return;d.goals=d.goals.filter(x=>x!==g);save();renderAll();toast("年間目標を削除しました");return}
-  if(D.rec){const x=findAct(D.rec);if(!x)return;const memo=$("rm-"+x.a.id).value.trim().slice(0,60),v=num($("rv-"+x.a.id).value);if(!memo&&v==null){toast("やったことか数量を入れてください");return}
-    x.a.res.push({id:uid(),at:Date.now(),memo,v});save();renderNow();toast(`「${x.a.name||"アクション"}」に実績を記録しました`);return}
-  if(D.rdel){const [aid,rid]=D.rdel.split("|"),x=findAct(aid);if(!x)return;if(!confirm("この実績を削除しますか？"))return;x.a.res=x.a.res.filter(r=>r.id!==rid);save();renderNow();return}
+  if(D.aadd){const g=d.goals.find(g=>g.id===D.aadd);if(!g)return;const a=newAct();g.acts.push(a);save();renderPlan();const el=ROOT.querySelector(`[data-aname="${a.id}"]`);if(el)el.focus();return}
+  if(D.adel){const x=findAct(D.adel);if(!x)return;const n=cntA(x.a.id);if(!confirm(`アクション「${x.a.name||"無題"}」を削除しますか？${n?`（実績${n}回分も消えます）`:""}`))return;x.g.acts=x.g.acts.filter(a=>a!==x.a);P().mt.rows=P().mt.rows.filter(r=>r.aid!==x.a.id);save();renderAll();toast("アクションを削除しました");return}
+  if(D.gdel){const g=d.goals.find(g=>g.id===D.gdel);if(!g)return;if(!confirm(`年間目標「${g.name||"無題"}」とそのアクション${g.acts.length}件（実績を含む）を削除しますか？`))return;const ids=new Set(g.acts.map(a=>a.id));d.goals=d.goals.filter(x=>x!==g);P().mt.rows=P().mt.rows.filter(r=>!ids.has(r.aid));save();renderAll();toast("年間目標を削除しました");return}
+  if(D.reg){const x=findAct(D.reg);if(!x)return;if(!x.a.name){toast("先にアクション名を入れてください");return}const [,no]=addRows(x.a,1);save();renderNow();toast(`${CN[catA(x.a)]}「${x.a.name}」を登録しました（${no}回目）`);return}
+  if(D.rdel){const no=+D.rdel,m=P().mt;const r=m.rows.find(r=>r.no===no);if(!r)return;if(!confirm(`${no}回目の実績を削除しますか？`))return;m.rows=m.rows.filter(x=>x!==r);save();renderNow();return}
   if(D.km){kM=+D.km;renderKpi();return}
   if(D.kdel){const L=d.kpi[kM]||[];const x=L.find(k=>k.id===D.kdel);if(!x)return;if(!confirm(`KPI「${x.name||"無題"}」を削除しますか？`))return;d.kpi[kM]=L.filter(k=>k!==x);save();renderKpi();return}
 });
 ROOT.addEventListener("change",e=>{const t=e.target,D=t.dataset,d=YD();
   if(D.gname){const g=d.goals.find(g=>g.id===D.gname);if(g){g.name=t.value.trim().slice(0,40);save();renderNow();renderTable()}return}
   if(D.aname){const x=findAct(D.aname);if(x){x.a.name=t.value.trim().slice(0,40);save();renderNow();renderTable()}return}
+  if(D.acat){const x=findAct(D.acat);if(x){x.a.cat=t.value==="e"?"e":"k";save();renderNow()}return}
+  if(D.atg){const x=findAct(D.atg);if(x){x.a.tg=t.value===""?null:clamp(t.value,99999);save();renderNow()}return}
   if(D.kf){const [id,f]=D.kf.split("|"),x=(d.kpi[kM]||[]).find(k=>k.id===id);if(!x)return;x[f]=f==="tg"||f==="ac"?num(t.value):t.value.trim().slice(0,f==="unit"?8:40);save();kpiBar(x);return}
 });
-ROOT.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".rec input")){const b=e.target.parentElement.querySelector("[data-rec]");if(b)b.click()}});
-$("addGoal").addEventListener("click",()=>{const d=YD(),g={id:uid(),name:"",acts:[{id:uid(),name:"",m:[],on:false,res:[]}]};d.goals.push(g);save();renderAll();const el=ROOT.querySelector(`[data-gname="${g.id}"]`);if(el)el.focus()});
-$("addKpi").addEventListener("click",()=>{const d=YD();const L=d.kpi[kM]||(d.kpi[kM]=[]);const x={id:uid(),name:"",tg:null,ac:null,unit:""};L.push(x);save();renderKpi();const el=ROOT.querySelector(`[data-kf="${x.id}|name"]`);if(el)el.focus()});
-$("copyKpi").addEventListener("click",()=>{const d=YD();const src=kM>1?(d.kpi[kM-1]||[]):((A.years[A.y-1]||{}).kpi||{})[12]||[];if(!src.length){toast("前の月にKPIがありません");return}
-  const L=d.kpi[kM]||(d.kpi[kM]=[]);const have=new Set(L.map(k=>k.name));let n=0;src.forEach(k=>{if(k.name&&have.has(k.name))return;L.push({id:uid(),name:k.name,tg:k.tg,ac:null,unit:k.unit});n++});save();renderKpi();toast(n?`前の月のKPIを${n}件コピーしました（実績は空欄）`:"同じ名前のKPIはもうあります")});
-renderAll();tab(A.tab);
+$("addGoal").addEventListener("click",()=>{const d=YD(),g={id:PLAN.uid(),name:"",acts:[newAct()]};d.goals.push(g);save();renderAll();const el=ROOT.querySelector(`[data-gname="${g.id}"]`);if(el)el.focus()});
+$("addKpi").addEventListener("click",()=>{const d=YD();const L=d.kpi[kM]||(d.kpi[kM]=[]);const x={id:PLAN.uid(),name:"",tg:null,ac:null,unit:""};L.push(x);save();renderKpi();const el=ROOT.querySelector(`[data-kf="${x.id}|name"]`);if(el)el.focus()});
+$("copyKpi").addEventListener("click",()=>{const d=YD();const src=kM>1?(d.kpi[kM-1]||[]):((P().years[P().y-1]||{}).kpi||{})[12]||[];if(!src.length){toast("前の月にKPIがありません");return}
+  const L=d.kpi[kM]||(d.kpi[kM]=[]);const have=new Set(L.map(k=>k.name));let n=0;src.forEach(k=>{if(k.name&&have.has(k.name))return;L.push({id:PLAN.uid(),name:k.name,tg:k.tg,ac:null,unit:k.unit});n++});save();renderKpi();toast(n?`前の月のKPIを${n}件コピーしました（実績は空欄）`:"同じ名前のKPIはもうあります")});
+PLAN.on(src=>{if(src==="status"){$("sync").textContent=PLAN.status;return}if(src!=="annual"){renderAll()}});
+$("sync").textContent=PLAN.status;renderAll();tab(P().tab);
 return {dirty:()=>0};
-
 };
 GAMES["micro"]=function(ROOT,document,window,addEventListener,confirm){
-const LSK="game-max-micro-v1";
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1800)}
 const clamp=(v,mx)=>Math.max(0,Math.min(mx,Math.round(+v||0)));
-const clone=o=>JSON.parse(JSON.stringify(o));
+const num=v=>v===""||v==null||isNaN(+v)?null:+v;
+const P=()=>PLAN.d;
+const catA=a=>a.cat==="e"?"e":"k";
+const CN={k:"知識",e:"運動"};
+/* すべての年のアクション（年→目標→アクションの順） */
+const acts=()=>Object.keys(P().years).sort().flatMap(y=>P().years[y].goals.flatMap(g=>g.acts.map(a=>({y,g,a}))));
+const actById=id=>acts().find(x=>x.a.id===id);
+/* マイクロタスクで回す順：★（進行中）のアクションを、マイクロタスクで並べ替えた順に */
+function onActs(){const o=P().mt.order;return acts().filter(x=>x.a.on).map((x,i)=>[x,i]).sort((p,q)=>{const a=o.indexOf(p[0].a.id),b=o.indexOf(q[0].a.id);return (a<0?1e6+p[1]:a)-(b<0?1e6+q[1]:b)}).map(p=>p[0])}
+const cntA=id=>P().mt.rows.filter(r=>r.aid===id).length;
+function addRows(a,n){const m=P().mt;let no=m.rows.length?Math.max(...m.rows.map(r=>r.no||0)):0;const first=no+1,at=Date.now();for(let k=0;k<n;k++)m.rows.push({no:++no,aid:a.id,c:catA(a),at});return [first,no]}
 const fmtD=t=>new Date(t).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
-const blankM=()=>({goals:["","",""],tg:[],cat:[],rows:[],blog:[],ts:0});
-/* 初回だけ、DQ2・DQ3トラッカーに記録していたマイクロタスクを引き継ぐ（同じ端末・同じサイトのときだけ読める） */
-function loadM(){try{const r=JSON.parse(localStorage.getItem(LSK));if(r)return Object.assign(blankM(),r)}catch(e){}
-  for(const k of["dq2-tracker-v1","dq3-tracker-v1"]){try{const r=JSON.parse(localStorage.getItem(k));const m=r&&r.mt;if(m&&((m.rows||[]).some(x=>x.sel)||(m.goals||[]).some(x=>x)||(m.blog||[]).length))return Object.assign(blankM(),clone(m),{ts:0})}catch(e){}}
-  return blankM()}
-let M=loadM(),docRef=null,saveTimer=null;
-const MT=()=>{const m=M;if(!Array.isArray(m.goals)||!m.goals.length)m.goals=[""];if(!Array.isArray(m.tg))m.tg=[];while(m.tg.length<m.goals.length)m.tg.push(null);if(!Array.isArray(m.cat))m.cat=[];while(m.cat.length<m.goals.length)m.cat.push("k");if(!Array.isArray(m.rows))m.rows=[];if(!Array.isArray(m.blog))m.blog=[];return m};
-function saveMicro(){M.ts=Date.now();try{localStorage.setItem(LSK,JSON.stringify(M))}catch(e){}
-  clearTimeout(saveTimer);if(docRef)saveTimer=setTimeout(()=>{docRef.set({state:JSON.stringify(M)}).then(()=>$("sync").textContent="保存先：アカウント（同期済み）").catch(()=>$("sync").textContent="保存先：この端末（同期に失敗）")},700)}
-const unwrap=s=>{if(!s)return null;if(typeof s.data==="function")return s.data();if(s.data&&typeof s.data==="object")return s.data;return s};
-(async()=>{try{
-  if(!window.claude||!claude.use){$("sync").textContent="保存先：この端末";return}
-  const timer=setTimeout(()=>{if(!docRef)$("sync").textContent="保存先：この端末"},10000);
-  const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
-  if(!d||!u){clearTimeout(timer);$("sync").textContent="保存先：この端末";return}
-  const id=await u.id();const ref=d.collection("data/users/"+id).doc("micro");
-  const v=unwrap(await ref.get());clearTimeout(timer);docRef=ref;
-  if(v&&v.state){const r=JSON.parse(v.state);if((r.ts||0)>(M.ts||0)){M=Object.assign(blankM(),r);try{localStorage.setItem(LSK,JSON.stringify(M))}catch(e){}renderMicro()}else if((M.ts||0)>(r.ts||0))saveMicro()}
-  else if(M.ts)saveMicro();
-  $("sync").textContent="保存先：アカウント（同期済み）";
-}catch(e){$("sync").textContent="保存先：この端末"}})();
-const PH=["例：腕立て10回","例：英単語を1つ覚える","例：机の上を1か所片付ける"];
-const catOf=(m,i)=>m.cat[i]==="e"?"e":"k";
-/* 目標の数が変わったときだけ入力欄を作り直す（入力中のフォーカスを保つため） */
-function buildGoals(n){$("mtGoals").innerHTML=Array.from({length:n},(_,i)=>`<div class="mtg"><label class="lb" for="mtG${i}">目標${i+1}<span class="nx">次</span></label><div class="mv"><button data-gmv="${i}|-1" aria-label="目標${i+1}を上へ"${i?"":" disabled"}>▲</button><button data-gmv="${i}|1" aria-label="目標${i+1}を下へ"${i<n-1?"":" disabled"}>▼</button></div><input id="mtG${i}" data-gi="${i}" maxlength="30" placeholder="${PH[i]||"例：ストレッチを1分"}"><div class="nums"><label>目標数 <input type="number" inputmode="numeric" min="0" id="mtT${i}" data-ti="${i}" placeholder="—"></label><span>実績数 <b id="mtA${i}">0</b></span><select class="cat" id="mtC${i}" data-ci="${i}" aria-label="目標${i+1}のカテゴリ"><option value="k">知識</option><option value="e">運動</option></select>${n>1?`<button class="btn sm del" data-gdel="${i}" aria-label="目標${i+1}を削除">削除</button>`:""}</div><div class="bar"><i id="mtB${i}"></i></div></div>`).join("");$("mtGoals").dataset.n=n}
-/* 実績のカテゴリ：登録したときのカテゴリ（古い記録は目標のカテゴリから判断） */
-function rowCat(m,r){if(r.c==="e"||r.c==="k")return r.c;const i=m.goals.findIndex(x=>(x||"").trim()===r.sel);return i>=0?catOf(m,i):"k"}
-/* 次の目標：カテゴリごとに、最後に登録した目標のひとつ下（最後なら一番上に戻る） */
-function nextIdx(m,g,c){const order=g.map((v,i)=>[v,i]).filter(([v,i])=>v&&catOf(m,i)===c);if(!order.length)return -1;const kn=new Set(order.map(([v])=>v));
-  const last=m.rows.filter(r=>r.sel&&kn.has(r.sel)&&rowCat(m,r)===c).sort((a,b)=>(b.done||b.at||0)-(a.done||a.at||0)||b.no-a.no)[0];const k=last?order.findIndex(([v])=>v===last.sel):-1;return order[k<0?0:(k+1)%order.length][1]}
 const CATS=[["k","知識"],["e","運動"]];
 const mtPick={k:null,e:null};
-function renderMicro(){const m=MT();m.rows=m.rows.filter(r=>r.sel);const g=m.goals.map(x=>(x||"").trim());if(+$("mtGoals").dataset.n!==g.length)buildGoals(g.length);
-  const cnt=v=>v?m.rows.filter(r=>r.sel===v).length:0;const nx={k:nextIdx(m,g,"k"),e:nextIdx(m,g,"e")};
-  g.forEach((v,i)=>{const el=$("mtG"+i);if(document.activeElement!==el)el.value=m.goals[i]||"";const t=$("mtT"+i);if(document.activeElement!==t)t.value=m.tg[i]==null?"":m.tg[i];
-    const c=$("mtC"+i);if(document.activeElement!==c)c.value=catOf(m,i);
-    const a=cnt(v),T=+m.tg[i]||0;
-    $("mtA"+i).textContent=T?`${a} / ${T}`:a;$("mtB"+i).style.width=(T?Math.min(100,a/T*100):0)+"%";
-    const box=el.closest(".mtg");box.classList.toggle("ok",T>0&&a>=T);box.classList.toggle("next",i===nx[catOf(m,i)]);box.classList.toggle("ex",catOf(m,i)==="e");box.classList.remove("lag")});
+function nextId(L,c){const order=L.filter(x=>catA(x.a)===c&&x.a.name);if(!order.length)return null;const ids=new Set(order.map(x=>x.a.id));
+  const last=P().mt.rows.filter(r=>ids.has(r.aid)&&r.c===c).sort((a,b)=>(b.at||0)-(a.at||0)||b.no-a.no)[0];const k=last?order.findIndex(x=>x.a.id===last.aid):-1;return order[k<0?0:(k+1)%order.length].a.id}
+function buildList(L){$("mtGoals").innerHTML=L.length?L.map((x,i)=>`<div class="mtg" data-id="${x.a.id}"><label class="lb" for="mtG${i}">${i+1}<span class="nx">次</span></label><div class="mv"><button data-gmv="${i}|-1" aria-label="${i+1}番目を上へ"${i?"":" disabled"}>▲</button><button data-gmv="${i}|1" aria-label="${i+1}番目を下へ"${i<L.length-1?"":" disabled"}>▼</button></div><input id="mtG${i}" data-gi="${i}" maxlength="40" placeholder="例：腕立て10回"><div class="nums"><span class="gn">${esc(x.y)}年・${esc(x.g.name||"（無題の目標）")}</span><label>目標数 <input type="number" inputmode="numeric" min="0" id="mtT${i}" data-ti="${i}" placeholder="—"></label><span>実績数 <b id="mtA${i}">0</b></span><select class="cat" id="mtC${i}" data-ci="${i}" aria-label="${i+1}番目のカテゴリ"><option value="k">知識</option><option value="e">運動</option></select><button class="btn sm del" data-goff="${i}">★を外す</button></div><div class="bar"><i id="mtB${i}"></i></div></div>`).join(""):`<p class="empty">進行中（★）のアクションがありません。「年間目標」でアクションに★を付けるか、下のボタンで追加します。</p>`;$("mtGoals").dataset.k=L.map(x=>x.a.id).join(",")}
+function renderMicro(){const m=P().mt,L=onActs();if($("mtGoals").dataset.k!==L.map(x=>x.a.id).join(","))buildList(L);
+  const nx={k:nextId(L,"k"),e:nextId(L,"e")};
+  L.forEach((x,i)=>{const a=x.a,el=$("mtG"+i);if(document.activeElement!==el)el.value=a.name||"";const t=$("mtT"+i);if(document.activeElement!==t)t.value=a.tg==null?"":a.tg;
+    const c=$("mtC"+i);if(document.activeElement!==c)c.value=catA(a);const n=cntA(a.id),T=+a.tg||0;
+    $("mtA"+i).textContent=T?`${n} / ${T}`:n;$("mtB"+i).style.width=(T?Math.min(100,n/T*100):0)+"%";
+    const box=el.closest(".mtg");box.classList.toggle("ok",T>0&&n>=T);box.classList.toggle("next",a.id===nx[catA(a)]);box.classList.toggle("ex",catA(a)==="e");box.classList.remove("lag")});
   /* 集計：戦闘1回につき、知識と運動をそれぞれ1つ */
-  const bl=m.blog||[],bat=bl.reduce((a,x)=>a+(+x.n||0),0);$("mtBat").textContent=bat;const over=[];
-  CATS.forEach(([c,cn])=>{const d=m.rows.filter(r=>rowCat(m,r)===c).length,rest=bat-d;const box=$("mtCat"+c);box.querySelector(".b").textContent=bat;
+  const bl=m.blog,bat=bl.reduce((s,x)=>s+(+x.n||0),0);$("mtBat").textContent=bat;const over=[];
+  CATS.forEach(([c,cn])=>{const d=m.rows.filter(r=>r.c===c).length,rest=bat-d;const box=$("mtCat"+c);box.querySelector(".b").textContent=bat;
     $("mtDone"+c).textContent=d;$("mtLeft"+c).textContent=Math.max(0,rest);box.classList.toggle("zero",rest<=0);if(rest<0)over.push(`${cn}が${-rest}多い`)});
   $("mtBLast").textContent=bl.length?`直前：${bl[bl.length-1].n}回（${fmtD(bl[bl.length-1].at)}）`+(over.length?` ／ 戦闘回数より${over.join("・")}`:""):"戦闘したら回数を入れて登録します。";$("mtBUndo").disabled=!bl.length;
   /* 登録欄（カテゴリごと） */
-  CATS.forEach(([c,cn])=>{const opts=[];g.forEach((v,i)=>{if(v&&catOf(m,i)===c&&!opts.some(o=>o.v===v))opts.push({v,i})});
-    const nxName=nx[c]>=0?g[nx[c]]:"";if(mtPick[c]&&!opts.some(o=>o.v===mtPick[c]))mtPick[c]=null;const cur=mtPick[c]||nxName||(opts[0]||{}).v||"";
-    $("mtSel"+c).innerHTML=opts.length?opts.map(o=>`<option value="${esc(o.v)}"${o.v===cur?" selected":""}>${esc(o.v)}${o.v===nxName?" ← 次":""}</option>`).join(""):`<option value="">下の「目標」で${cn}の目標を入力してください</option>`;
-    $("mtSel"+c).disabled=$("mtReg"+c).disabled=$("mtRN"+c).disabled=!opts.length;$("mtSel"+c).classList.toggle("isnext",!!cur&&cur===nxName);
-    $("mtNext"+c).textContent=nxName?`次の${cn}：「${nxName}」`:"";$("mtUndo"+c).disabled=!m.rows.some(r=>rowCat(m,r)===c)});
+  CATS.forEach(([c,cn])=>{const opts=L.filter(x=>catA(x.a)===c&&x.a.name);if(mtPick[c]&&!opts.some(x=>x.a.id===mtPick[c]))mtPick[c]=null;const cur=mtPick[c]||nx[c]||"";
+    $("mtSel"+c).innerHTML=opts.length?opts.map(x=>`<option value="${x.a.id}"${x.a.id===cur?" selected":""}>${esc(x.a.name)}${x.a.id===nx[c]?" ← 次":""}</option>`).join(""):`<option value="">${cn}の進行中アクションがありません</option>`;
+    $("mtSel"+c).disabled=$("mtReg"+c).disabled=$("mtRN"+c).disabled=!opts.length;$("mtSel"+c).classList.toggle("isnext",!!cur&&cur===nx[c]);
+    const nn=nx[c]&&actById(nx[c]);$("mtNext"+c).textContent=nn?`次の${cn}：「${nn.a.name}」`:"";$("mtUndo"+c).disabled=!m.rows.some(r=>r.c===c)});
   /* 警告：同じカテゴリの中で、達成率の最大と最小の差が5ポイント以上 */
-  const warns=[];CATS.forEach(([c,cn])=>{const L=g.map((v,i)=>({v,i,T:+m.tg[i]||0})).filter(x=>x.v&&x.T>0&&catOf(m,x.i)===c).map(x=>Object.assign(x,{p:Math.min(100,cnt(x.v)/x.T*100)}));
-    if(L.length<2)return;const hi=L.reduce((a,b)=>b.p>a.p?b:a),lo=L.reduce((a,b)=>b.p<a.p?b:a);const d=hi.p-lo.p;
-    if(d>=5){warns.push(`<b>⚠ ${cn}</b>：「${esc(hi.v)}」${hi.p.toFixed(1)}% と「${esc(lo.v)}」${lo.p.toFixed(1)}% の差が <b>${d.toFixed(1)}ポイント</b>あります。「${esc(lo.v)}」を優先して、差を5ポイント未満に戻しましょう。`);$("mtG"+lo.i).closest(".mtg").classList.add("lag")}});
+  const warns=[];CATS.forEach(([c,cn])=>{const W=L.map((x,i)=>({a:x.a,i,T:+x.a.tg||0})).filter(x=>x.a.name&&x.T>0&&catA(x.a)===c).map(x=>Object.assign(x,{p:Math.min(100,cntA(x.a.id)/x.T*100)}));
+    if(W.length<2)return;const hi=W.reduce((a,b)=>b.p>a.p?b:a),lo=W.reduce((a,b)=>b.p<a.p?b:a);const d=hi.p-lo.p;
+    if(d>=5){warns.push(`<b>⚠ ${cn}</b>：「${esc(hi.a.name)}」${hi.p.toFixed(1)}% と「${esc(lo.a.name)}」${lo.p.toFixed(1)}% の差が <b>${d.toFixed(1)}ポイント</b>あります。「${esc(lo.a.name)}」を優先して、差を5ポイント未満に戻しましょう。`);$("mtG"+lo.i).closest(".mtg").classList.add("lag")}});
   $("mtWarn").hidden=!warns.length;$("mtWarn").innerHTML=warns.join("<br>");
   /* 履歴（新しい順に50件まで） */
   $("mtHN").textContent=m.rows.length?`（${m.rows.length}件）`:"";
-  $("mtHist").innerHTML=m.rows.length?m.rows.slice(-50).reverse().map(r=>{const c=rowCat(m,r);return `<li><span class="no">${r.no}</span><span class="v"><span class="tag${c==="e"?" ex":""}">${c==="e"?"運動":"知識"}</span>${esc(r.sel)}</span><span class="mini">${fmtD(r.done||r.at)}</span></li>`}).join(""):`<li class="mini">まだ登録がありません。</li>`}
-$("mtBReg").addEventListener("click",()=>{const n=Math.floor(+$("mtBN").value);if(!(n>=1&&n<=999)){toast("戦闘回数は1〜999で入れてください");return}const m=MT();(m.blog=m.blog||[]).push({n,at:Date.now()});saveMicro();renderMicro();toast(`戦闘${n}回を登録しました`)});
-$("mtBUndo").addEventListener("click",()=>{const m=MT(),bl=m.blog||[];if(!bl.length)return;const x=bl[bl.length-1];if(!confirm(`直前の戦闘登録（${x.n}回）を取り消しますか？`))return;bl.pop();saveMicro();renderMicro();toast("直前の戦闘登録を取り消しました")});
+  $("mtHist").innerHTML=m.rows.length?m.rows.slice(-50).reverse().map(r=>{const x=actById(r.aid);return `<li><span class="no">${r.no}</span><span class="v"><span class="tag${r.c==="e"?" ex":""}">${CN[r.c]||"知識"}</span>${esc(x?x.a.name:"（削除したアクション）")}${r.memo?`<span class="mini">　${esc(r.memo)}</span>`:""}</span><span class="mini">${fmtD(r.at)}</span></li>`}).join(""):`<li class="mini">まだ登録がありません。</li>`}
+const sv=()=>{PLAN.save("micro");renderMicro()};
+$("mtBReg").addEventListener("click",()=>{const n=Math.floor(+$("mtBN").value);if(!(n>=1&&n<=999)){toast("戦闘回数は1〜999で入れてください");return}P().mt.blog.push({n,at:Date.now()});sv();toast(`戦闘${n}回を登録しました`)});
+$("mtBUndo").addEventListener("click",()=>{const bl=P().mt.blog;if(!bl.length)return;const x=bl[bl.length-1];if(!confirm(`直前の戦闘登録（${x.n}回）を取り消しますか？`))return;bl.pop();sv();toast("直前の戦闘登録を取り消しました")});
 CATS.forEach(([c,cn])=>{
   $("mtSel"+c).addEventListener("change",e=>{mtPick[c]=e.target.value;renderMicro()});
-  $("mtReg"+c).addEventListener("click",()=>{const m=MT();const v=$("mtSel"+c).value;if(!v)return;const n=Math.floor(+$("mtRN"+c).value);if(!(n>=1&&n<=99)){toast("回数は1〜99で入れてください");return}
-    let no=(m.rows.length?Math.max(...m.rows.map(r=>r.no||0)):0);const first=no+1,at=Date.now();for(let k=0;k<n;k++)m.rows.push({no:++no,sel:v,c,at,done:at});
-    mtPick[c]=null;$("mtRN"+c).value=1;saveMicro();renderMicro();toast(n>1?`${cn}「${v}」を${n}回登録しました（${first}〜${no}回目）`:`${cn}「${v}」を登録しました（${no}回目）`)});
+  $("mtReg"+c).addEventListener("click",()=>{const x=actById($("mtSel"+c).value);if(!x)return;const n=Math.floor(+$("mtRN"+c).value);if(!(n>=1&&n<=99)){toast("回数は1〜99で入れてください");return}
+    const [f,l]=addRows(x.a,n);mtPick[c]=null;$("mtRN"+c).value=1;sv();toast(n>1?`${cn}「${x.a.name}」を${n}回登録しました（${f}〜${l}回目）`:`${cn}「${x.a.name}」を登録しました（${l}回目）`)});
   /* 直前の登録：このカテゴリで、同じ「登録」ボタンでまとめて入れた分を一度に取り消す */
-  $("mtUndo"+c).addEventListener("click",()=>{const m=MT();const idx=m.rows.map((r,i)=>i).filter(i=>rowCat(m,m.rows[i])===c);if(!idx.length)return;const r=m.rows[idx[idx.length-1]];
-    const del=idx.filter(i=>m.rows[i].at===r.at&&m.rows[i].sel===r.sel);
-    if(!confirm(del.length>1?`直前の${cn}の登録（「${r.sel}」${del.length}回分）を取り消しますか？`:`直前の${cn}の登録（${r.no}回目「${r.sel}」）を取り消しますか？`))return;
-    const ds=new Set(del);m.rows=m.rows.filter((_,i)=>!ds.has(i));saveMicro();renderMicro();toast(`直前の${cn}の登録を取り消しました`)});
+  $("mtUndo"+c).addEventListener("click",()=>{const m=P().mt;const idx=m.rows.map((r,i)=>i).filter(i=>m.rows[i].c===c);if(!idx.length)return;const r=m.rows[idx[idx.length-1]];
+    const del=idx.filter(i=>m.rows[i].at===r.at&&m.rows[i].aid===r.aid);const x=actById(r.aid),nm=x?x.a.name:"削除したアクション";
+    if(!confirm(del.length>1?`直前の${cn}の登録（「${nm}」${del.length}回分）を取り消しますか？`:`直前の${cn}の登録（${r.no}回目「${nm}」）を取り消しますか？`))return;
+    const ds=new Set(del);m.rows=m.rows.filter((_,i)=>!ds.has(i));sv();toast(`直前の${cn}の登録を取り消しました`)});
 });
-$("mtGoals").addEventListener("change",e=>{const t=e.target,m=MT();
-  if(t.dataset.ci!=null){m.cat[+t.dataset.ci]=t.value==="e"?"e":"k"}else if(t.dataset.ti!=null){const v=t.value;m.tg[+t.dataset.ti]=v===""?null:clamp(v,99999)}else if(t.dataset.gi!=null){m.goals[+t.dataset.gi]=t.value.trim().slice(0,30)}else return;saveMicro();renderMicro()});
-$("mtGoals").addEventListener("click",e=>{const mv=e.target.closest("[data-gmv]");if(mv){const [i,d]=mv.dataset.gmv.split("|").map(Number),j=i+d,m=MT();if(j<0||j>=m.goals.length)return;
-    [m.goals[i],m.goals[j]]=[m.goals[j],m.goals[i]];[m.tg[i],m.tg[j]]=[m.tg[j],m.tg[i]];[m.cat[i],m.cat[j]]=[m.cat[j],m.cat[i]];saveMicro();renderMicro();const nb=$("mtGoals").querySelector(`[data-gmv="${j}|${d}"]`);if(nb&&!nb.disabled)nb.focus({preventScroll:true});return}
-  const b=e.target.closest("[data-gdel]");if(!b)return;const i=+b.dataset.gdel,m=MT();const v=(m.goals[i]||"").trim();
-  if(v&&!confirm(`目標「${v}」を削除しますか？（登録した実績は残ります）`))return;m.goals.splice(i,1);m.tg.splice(i,1);m.cat.splice(i,1);saveMicro();renderMicro();toast("目標を削除しました")});
-$("mtGAdd").addEventListener("click",()=>{const m=MT();if(m.goals.length>=20){toast("目標は20個までです");return}m.goals.push("");m.tg.push(null);m.cat.push("k");saveMicro();renderMicro();const el=$("mtG"+(m.goals.length-1));if(el)el.focus()});
-
-
-renderMicro();
+$("mtGoals").addEventListener("change",e=>{const t=e.target,L=onActs();const i=+(t.dataset.ci??t.dataset.ti??t.dataset.gi);const x=L[i];if(!x)return;
+  if(t.dataset.ci!=null)x.a.cat=t.value==="e"?"e":"k";else if(t.dataset.ti!=null)x.a.tg=t.value===""?null:clamp(t.value,99999);else if(t.dataset.gi!=null)x.a.name=t.value.trim().slice(0,40);else return;sv()});
+$("mtGoals").addEventListener("click",e=>{const L=onActs();const mv=e.target.closest("[data-gmv]");
+  if(mv){const [i,d]=mv.dataset.gmv.split("|").map(Number),j=i+d;if(j<0||j>=L.length)return;const o=L.map(x=>x.a.id);[o[i],o[j]]=[o[j],o[i]];P().mt.order=o;sv();const nb=$("mtGoals").querySelector(`[data-gmv="${j}|${d}"]`);if(nb&&!nb.disabled)nb.focus({preventScroll:true});return}
+  const b=e.target.closest("[data-goff]");if(!b)return;const x=L[+b.dataset.goff];if(!x)return;
+  if(!confirm(`「${x.a.name||"無題"}」の★（進行中）を外しますか？（アクションと実績は年間目標に残ります）`))return;x.a.on=false;sv();toast("★を外しました")});
+$("mtGAdd").addEventListener("click",()=>{const d=P(),Y=d.years[PLAN.CY]||(d.years[PLAN.CY]={goals:[],kpi:{}});let g=Y.goals.find(g=>g.name==="そのほか");if(!g){g={id:PLAN.uid(),name:"そのほか",acts:[]};Y.goals.push(g)}
+  const a={id:PLAN.uid(),name:"",m:[],on:true,cat:"k",tg:null};g.acts.push(a);const o=onActs().map(x=>x.a.id);d.mt.order=o;sv();const L=onActs();const el=$("mtG"+L.findIndex(x=>x.a.id===a.id));if(el)el.focus()});
+PLAN.on(src=>{if(src==="status"){$("sync").textContent=PLAN.status;return}if(src!=="micro")renderMicro()});
+$("sync").textContent=PLAN.status;renderMicro();
 return {dirty:()=>0};
 };
 GAMES["dq1"]=function(ROOT,document,window,addEventListener,confirm){
@@ -9475,6 +9463,48 @@ fillSelects();renderAll();
 }
 
 ;return {dirty:()=>{try{return diffs(C,S).length}catch(e){return 0}}}};
+
+/* ---------- 年間目標とマイクロタスクの共通の保存先 ----------
+   アクション（年間目標の下に登録）＝マイクロタスクで実績を入れる対象。★（進行中）のアクションがマイクロタスクに並ぶ。
+   旧データ（マイクロタスク単体・年間目標単体）は最初に読み込んだとき1回だけ移行する。マイクロタスクの目標は「そのほか」目標のアクションになる。 */
+const PLAN=(()=>{const LSK="game-max-plan-v1",CY=new Date().getFullYear();
+  const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  const unwrap=s=>{if(!s)return null;if(typeof s.data==="function")return s.data();if(s.data&&typeof s.data==="object")return s.data;return s};
+  function norm(d){d=d||{};if(!d.years||typeof d.years!=="object")d.years={};if(!d.y)d.y=CY;if(!d.mt)d.mt={};["rows","blog","order"].forEach(k=>{if(!Array.isArray(d.mt[k]))d.mt[k]=[]});
+    Object.values(d.years).forEach(Y=>{if(!Array.isArray(Y.goals))Y.goals=[];if(!Y.kpi)Y.kpi={};Y.goals.forEach(g=>{if(!Array.isArray(g.acts))g.acts=[];g.acts.forEach(a=>{if(!Array.isArray(a.m))a.m=[];if(a.cat!=="e")a.cat="k";if(a.tg===undefined)a.tg=null})})});return d}
+  function migrate(A,M){A=A||{};M=M||{};const d=norm({years:JSON.parse(JSON.stringify(A.years||{})),y:A.y||CY,tab:A.tab,mt:{rows:[],blog:(M.blog||[]).slice(),order:[]}});const raw=[];
+    Object.values(d.years).forEach(Y=>Y.goals.forEach(g=>g.acts.forEach(a=>{(a.res||[]).forEach(r=>raw.push({aid:a.id,c:a.cat,at:r.at||0,memo:r.memo||""}));delete a.res})));
+    const names=(M.goals||[]).map(x=>(x||"").trim()),mrows=(M.rows||[]).filter(r=>r.sel);
+    if(names.some(x=>x)||mrows.length){const Y=d.years[CY]||(d.years[CY]={goals:[],kpi:{}});let g=Y.goals.find(g=>g.name==="そのほか");if(!g){g={id:uid(),name:"そのほか",acts:[]};Y.goals.push(g)}
+      const by={};names.forEach((n,i)=>{if(!n||by[n])return;const a={id:uid(),name:n,m:[],on:true,cat:(M.cat||[])[i]==="e"?"e":"k",tg:(M.tg||[])[i]==null?null:M.tg[i]};g.acts.push(a);by[n]=a;d.mt.order.push(a.id)});
+      mrows.forEach(r=>{let a=by[r.sel];if(!a){a={id:uid(),name:r.sel,m:[],on:false,cat:r.c==="e"?"e":"k",tg:null};g.acts.push(a);by[r.sel]=a}raw.push({aid:a.id,c:r.c==="e"||r.c==="k"?r.c:a.cat,at:r.done||r.at||0})})}
+    raw.sort((a,b)=>a.at-b.at).forEach((r,i)=>{r.no=i+1;d.mt.rows.push(r)});d.ts=Math.max(A.ts||0,M.ts||0);return d}
+  function localMicro(){const r=rd("game-max-micro-v1");if(r)return r;for(const k of["dq2-tracker-v1","dq3-tracker-v1"]){const x=rd(k),m=x&&x.mt;if(m&&((m.rows||[]).some(r=>r.sel)||(m.goals||[]).some(v=>v)))return Object.assign({},m,{ts:0})}return null}
+  let D=rd(LSK);const fresh=!D;D=fresh?migrate(rd("game-max-annual-v1"),localMicro()):norm(D);
+  if(fresh&&D.ts)try{localStorage.setItem(LSK,JSON.stringify(D))}catch(e){}
+  let ref=null,timer=null,edited=false,status="保存先：確認中…";const LS=new Set();
+  const emit=src=>LS.forEach(f=>{try{f(src)}catch(e){console.error(e)}});
+  const setS=t=>{status=t;emit("status")};
+  const put=()=>{try{localStorage.setItem(LSK,JSON.stringify(D))}catch(e){}};
+  function save(src){edited=true;D.ts=Date.now();put();clearTimeout(timer);
+    if(ref)timer=setTimeout(()=>ref.set({state:JSON.stringify(D)}).then(()=>setS("保存先：アカウント（同期済み）")).catch(()=>setS("保存先：この端末（同期に失敗）")),700);emit(src)}
+  (async()=>{try{
+    if(!window.claude||!claude.use){setS("保存先：この端末");return}
+    const t=setTimeout(()=>{if(!ref)setS("保存先：この端末")},10000);
+    const [db,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+    if(!db||!u){clearTimeout(t);setS("保存先：この端末");return}
+    const col=db.collection("data/users/"+(await u.id()));const get=async k=>{const v=unwrap(await col.doc(k).get());return v&&v.state?JSON.parse(v.state):null};
+    const r=await get("plan");clearTimeout(t);ref=col.doc("plan");
+    if(r){if((r.ts||0)>(D.ts||0)){D=norm(r);put();emit("remote")}else if((D.ts||0)>(r.ts||0))save("sync")}
+    else{if(!edited){const [ra,rm]=await Promise.all([get("annual"),get("micro")]);const la=rd("game-max-annual-v1"),lm=localMicro();
+        const A=ra&&(ra.ts||0)>((la&&la.ts)||0)?ra:la,M=rm&&(rm.ts||0)>((lm&&lm.ts)||0)?rm:lm;
+        if(A!==la||M!==lm){D=migrate(A,M);put();emit("remote")}}
+      if(D.ts)save("sync")}
+    setS("保存先：アカウント（同期済み）");
+  }catch(e){console.error(e);setS("保存先：この端末")}})();
+  return {get d(){return D},save,on:f=>LS.add(f),get status(){return status},uid,CY};
+})();
 /* ---------- シェル：ゲームの切り替え ----------
    各ゲームは自分専用の入れ物（ROOT）の中だけで動く。表示していないゲームは入れ物ごと外して残しておくので、
    切り替えて戻ってきても入力途中の内容はそのまま。window/document へ付けたイベントは外している間だけ止める。 */
