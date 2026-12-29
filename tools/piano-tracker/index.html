@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ピアノ全曲録音記録</title>
-<meta name="claude:search" content="ピアノ作品の全曲録音の進捗を記録するトラッカー。作曲家ごと・ジャンルごとの達成率を鍵盤の図で見渡し、練習曲集の1曲、ソナタや協奏曲の1楽章ごとに、練習中・録音待ち・録音済を付ける。録音日、リンク、メモも残せる。収録済みの作曲家はショパンとベートーヴェン。レパートリー帳、練習記録、録音チェックリスト。">
-<meta name="description" content="ショパンとベートーヴェンのピアノ作品の全曲録音の進み具合を、曲・楽章ごとに記録するトラッカー。録音日・リンク・メモも残せます。">
+<meta name="claude:search" content="ピアノ作品の全曲録音の進捗を記録するトラッカー。作曲家ごと・ジャンルごとの達成率を鍵盤の図で見渡し、練習曲集の1曲、ソナタや協奏曲の1楽章ごとに、練習中・録音待ち・録音済を付ける。録音日、リンク、メモも残せる。収録済みの作曲家はショパンとベートーヴェン、曲集はソナチネアルバムとソナタアルバム。レパートリー帳、練習記録、録音チェックリスト。">
+<meta name="description" content="ショパンとベートーヴェンのピアノ作品、ソナチネアルバム・ソナタアルバムの全曲録音の進み具合を、曲・楽章ごとに記録するトラッカー。録音日・リンク・メモも残せます。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -25,7 +25,7 @@ h2{font-size:24px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--rec);outline-offset:2px}
-.comps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 22px;max-width:620px}
+.comps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0 22px;max-width:920px}
 .comps button{text-align:left;padding:12px 14px;border:0;border-radius:10px;background:#42295e;color:#fff}
 .comps button[aria-pressed=true]{background:#fff;color:#2b1840}
 .comps button:disabled{cursor:default;background:none;box-shadow:inset 0 0 0 1px #6b5286;color:#c9b8da}
@@ -130,6 +130,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
    works: 1行1作品「ジャンル|作品id|作品番号|曲名|中の曲(;区切り)|注記」
    中の曲: 「調 補足」。調は大文字=長調 / 小文字=短調、b=♭ #=♯（bb=変ロ短調）、-=調の表示なし。「@KK…」は曲ごとの目録番号
    先頭が「~」の作品は、中の曲を「第n番」でなく「第n楽章」と数える。「=」は番号を付けない
+   同じ作品idを2つのジャンルに書くと、同じ曲として記録が連動し、合計では1曲と数える
    保存データは「作曲家/作品id/何番目か」で記録しているので、既存行の作品idと中の曲の順番は変えないこと（追加は末尾へ） */
 const COMPOSERS=[
 {id:"chopin",name:"ショパン",full:"フレデリック・ショパン",
@@ -400,6 +401,81 @@ ref|anh5-1|Anh.5-1|~ソナチネ ト長調（伝ベートーヴェン）|G Moder
 ref|anh5-2|Anh.5-2|~ソナチネ ヘ長調（伝ベートーヴェン）|F Allegro assai;F Rondo. Allegro
 ref|op36t|Op.36|~交響曲第2番 ニ長調（ピアノ三重奏版）|D Adagio – Allegro con brio;A Larghetto;D Scherzo. Allegro;D Allegro molto
 ref|woo131|WoO 131|魔王（未完のスケッチ）|-
+`},
+{id:"sonaten",name:"ソナタ集",full:"ソナチネアルバム・ソナタアルバム（ベートーヴェンを除く）",
+genres:[["sb1","ソナチネアルバム1",1],["sb2","ソナチネアルバム2",1],["sa1","ソナタアルバム1",1],["sa2","ソナタアルバム2",1]],
+works:`
+sb1|ku20-1|Op.20-1|~1. クーラウ：ソナチネ ハ長調|C Allegro;F Andante;C Rondo. Allegro
+sb1|ku20-2|Op.20-2|~2. クーラウ：ソナチネ ト長調|G Allegro;- Adagio e sostenuto;G Allegro scherzando
+sb1|ku20-3|Op.20-3|~3. クーラウ：ソナチネ ヘ長調|F Allegro con spirito;- Larghetto;F Alla polacca
+sb1|ku55-1|Op.55-1|~4. クーラウ：ソナチネ ハ長調|C Allegro;C Vivace
+sb1|ku55-2|Op.55-2|~5. クーラウ：ソナチネ ト長調|G Allegretto;- Cantabile;G Allegro
+sb1|ku55-3|Op.55-3|~6. クーラウ：ソナチネ ハ長調|C Allegro con spirito;C Allegretto grazioso
+sb1|cl36-1|Op.36-1|~7. クレメンティ：ソナチネ ハ長調|C Allegro;F Andante;C Vivace
+sb1|cl36-2|Op.36-2|~8. クレメンティ：ソナチネ ト長調|G Allegretto;C Allegretto;G Allegro
+sb1|cl36-3|Op.36-3|~9. クレメンティ：ソナチネ ハ長調|C Spiritoso;G Un poco adagio;C Allegro
+sb1|cl36-4|Op.36-4|~10. クレメンティ：ソナチネ ヘ長調|F Con spirito;Bb Andante con espressione;F Rondo. Allegro vivace
+sb1|cl36-5|Op.36-5|~11. クレメンティ：ソナチネ ト長調|G Presto;C Allegretto moderato;G Rondo. Allegro molto
+sb1|cl36-6|Op.36-6|~12. クレメンティ：ソナチネ ニ長調|D Allegro con spirito;D Rondo. Allegretto spiritoso
+sb1|h35|Hob.XVI:35|~13. ハイドン：ソナタ ハ長調|C Allegro con brio;F Adagio;C Finale. Allegro|ソナタアルバム1の第1番と同じ曲です。記録は連動します。
+sb1|k545|K.545|~14. モーツァルト：ソナタ ハ長調|C Allegro;G Andante;C Rondo. Allegretto|ソナタアルバム1の第6番と同じ曲です。記録は連動します。
+sb1|du20-1|Op.20-1|~17. デュセック：ソナチネ ト長調|G Allegro non tanto;G Rondo. Allegretto (Tempo di minuetto)
+sb1|bach846|BWV 846|18. バッハ：前奏曲 ハ長調（平均律 第1巻より）|C
+sb1|hay19|Op.74-3|19. ハイドン：アダージョ ホ長調（弦楽四重奏曲「騎士」より）|E
+sb1|hay20|Op.74-2|20. ハイドン：アンダンテ・グラツィオーソ 変ロ長調（弦楽四重奏曲より）|Bb
+sb1|hay21|Op.74-2|21. ハイドン：アレグロ ヘ長調（弦楽四重奏曲より）|F
+sb1|hay22|Hob.I:94|22. ハイドン：アンダンテ ハ長調（交響曲「驚愕」より）|C
+sb1|k485|K.485|23. モーツァルト：ロンド ニ長調|D
+sb1|sch935|D 935-3|26. シューベルト：即興曲 変ロ長調（主題）|Bb
+sb1|sch593|D 593-1|27. シューベルト：スケルツォ 変ロ長調|Bb
+sb1|sch664|D 664|28. シューベルト：アンダンテ（ソナタ第13番 第2楽章）|-
+sb1|web7|Op.7|29. ウェーバー：ビアンキのアリアによる変奏曲 ハ長調（主題と第1変奏）|C
+sb1|men16|Op.16-1|30. メンデルスゾーン：幻想曲（カプリース）イ短調|a
+sb2|ku55-4|Op.55-4|~1. クーラウ：ソナチネ ヘ長調|F Allegro non tanto;- Andante con espressione;F Alla polacca
+sb2|ku55-5|Op.55-5|~2. クーラウ：ソナチネ ニ長調|D Tempo di marcia;D Vivace assai
+sb2|ku55-6|Op.55-6|~3. クーラウ：ソナチネ ハ長調|C Allegro maestoso;C Menuetto
+sb2|ku88-1|Op.88-1|~4. クーラウ：ソナチネ ハ長調|C Allegro;- Andantino;C Rondo. Allegro
+sb2|ku88-2|Op.88-2|~5. クーラウ：ソナチネ ト長調|G Allegro assai;- Andante cantabile;G Rondo. Vivace
+sb2|cl37-2|Op.37-2|~6. クレメンティ：ソナチネ ニ長調（原曲 Op.4-1）|D Allegro assai;D Menuetto
+sb2|cl38-1|Op.38-1|~7. クレメンティ：ソナチネ ト長調（原曲 Op.4-4）|G Allegro;G Tempo di menuetto. Andantino
+sb2|cl38-2|Op.38-2|~8. クレメンティ：ソナチネ 変ロ長調（原曲 Op.4-5）|Bb Allegro moderato;Bb Rondo. Allegretto
+sb2|cl38-3|Op.38-3|~9. クレメンティ：ソナチネ ヘ長調（原曲 Op.4-6）|F Moderato;F Romanze
+sb2|du20-4|Op.20-4|~12. デュセック：ソナチネ イ長調|A Moderato;A Menuetto. Tempo di ballo
+sb2|di151-1|Op.151-1|~13. ディアベリ：ソナチネ ト長調|G Andantino cantabile;C Scherzo. Allegro;G Rondo. Allegretto
+sb2|di151-2|Op.151-2|~14. ディアベリ：ソナチネ ハ長調|C Moderato;- Andante con espressione;C Rondo. Allegro
+sb2|di151-3|Op.151-3|~15. ディアベリ：ソナチネ ヘ長調|F Allegro moderato;- Andante cantabile;F Rondo. Allegretto
+sb2|bach939|BWV 939|16. バッハ：小前奏曲 ハ長調|C
+sb2|bach996|BWV 996|17. バッハ：ブーレ ホ短調|e
+sb2|bach772|BWV 772|18. バッハ：インヴェンション第1番 ハ長調|C
+sb2|han437|HWV 437|19. ヘンデル：サラバンド ニ短調|d
+sb2|boc11|Op.11-5|20. ボッケリーニ：メヌエット（弦楽五重奏曲より）|-
+sb2|hay21s|Op.3-5|21. ハイドン：セレナーデ ハ長調（弦楽四重奏曲より）|C
+sb2|hay22a||22. ハイドン：アンダンテ ニ長調|D
+sb2|ku31-1|Op.31-1|23. クーラウ：「ドン・ジョヴァンニ」からロンド ハ長調|C
+sb2|hum25||25. フンメル：ロンド ハ長調|C
+sb2|scm68-10|Op.68-10|26. シューマン：楽しき農夫|-
+sb2|scm124-6|Op.124-6|27. シューマン：子守歌|-
+sb2|scm68-14|Op.68-14|28. シューマン：小さな練習曲|-
+sb2|men19-4|Op.19-4|29. メンデルスゾーン：無言歌「信頼」|-
+sb2|men30-3|Op.30-3|30. メンデルスゾーン：無言歌「なぐさめ」|-
+sb2|tch39-15|Op.39-15|チャイコフスキー：イタリアの歌|-|版によって収録の有無や位置が異なります。
+sa1|h35|Hob.XVI:35|~1. ハイドン：ソナタ ハ長調|C Allegro con brio;F Adagio;C Finale. Allegro|ソナチネアルバム1の第13番と同じ曲です。記録は連動します。
+sa1|h27|Hob.XVI:27|~2. ハイドン：ソナタ ト長調|G Allegro con brio;G Menuetto;G Finale. Presto
+sa1|h37|Hob.XVI:37|~3. ハイドン：ソナタ ニ長調|D Allegro con brio;d Largo e sostenuto;D Finale. Presto ma non troppo
+sa1|h36|Hob.XVI:36|~4. ハイドン：ソナタ 嬰ハ短調|c# Moderato;A Scherzando. Allegro con brio;c# Menuetto. Moderato
+sa1|h34|Hob.XVI:34|~5. ハイドン：ソナタ ホ短調|e Presto;G Adagio;e Vivace molto
+sa1|k545|K.545|~6. モーツァルト：ソナタ ハ長調|C Allegro;G Andante;C Rondo. Allegretto|ソナチネアルバム1の第14番と同じ曲です。記録は連動します。
+sa1|k547a|K.547a|~7. モーツァルト：ソナタ ヘ長調|F Allegro;F Rondo. Allegretto
+sa1|k332|K.332|~8. モーツァルト：ソナタ ヘ長調|F Allegro;Bb Adagio;F Allegro assai
+sa1|k283|K.283|~9. モーツァルト：ソナタ ト長調|G Allegro;C Andante;G Presto
+sa1|k331|K.331|~10. モーツァルト：ソナタ イ長調「トルコ行進曲付き」|A Andante grazioso;A Menuetto;a Alla turca. Allegretto
+sa2|h40|Hob.XVI:40|~16. ハイドン：ソナタ ト長調|G Allegretto e innocente;G Presto
+sa2|h49|Hob.XVI:49|~17. ハイドン：ソナタ 変ホ長調|Eb Allegro;Bb Adagio e cantabile;Eb Finale. Tempo di Minuet
+sa2|h28|Hob.XVI:28|~18. ハイドン：ソナタ 変ホ長調|Eb Allegro moderato;Eb Menuetto;Eb Finale. Presto
+sa2|k280|K.280|~19. モーツァルト：ソナタ ヘ長調|F Allegro assai;f Adagio;F Presto
+sa2|k333|K.333|~20. モーツァルト：ソナタ 変ロ長調|Bb Allegro;Eb Andante cantabile;Bb Allegretto grazioso
+sa2|k533|K.533|~21. モーツァルト：ソナタ ヘ長調|F Allegro;Bb Andante;F Rondo. Allegretto（K.494）
+sa2|k310|K.310|~22. モーツァルト：ソナタ イ短調|a Allegro maestoso;F Andante cantabile con espressione;a Presto
 `}];
 
 const NOTE={c:"ハ",d:"ニ",e:"ホ",f:"ヘ",g:"ト",a:"イ",b:"ロ"};
@@ -412,7 +488,7 @@ COMPOSERS.filter(c=>!c.soon).forEach(c=>{c.groups=c.works.trim().split("\n").map
   G.items=parts.map((p,i)=>{let plain=p[0]==="=";if(plain)p=p.slice(1);let [body,cat]=p.split("@");const sp=body.indexOf(" "),k=sp<0?body:body.slice(0,sp),x=sp<0?"":body.slice(sp+1).trim(),kn=kname(k);
     const no=plain?"":mv?`第${i+1}楽章`:`第${i+1}番`;
     const label=multi?(mv?[no,x]:[no,kn,x]).filter(Boolean).join(" "):[!kn||/[長短]調/.test(t)?t:t.replace(/（.*）$/,"")+" "+kn+(t.match(/（.*）$/)||[""])[0],x].filter(Boolean).join(" ");
-    return {key:`${c.id}/${id}/${i+1}`,g,G,label,op:cat||(multi?(op&&!mv&&!plain?`${op}-${i+1}`:multi&&plain?"":op):op),kn,full:multi?`${t} ${label}`:label,n:opn(cat||op)}});
+    return {key:`${c.id}/${id}/${i+1}`,rid:`${g}:${c.id}/${id}/${i+1}`,g,G,label,op:cat||(multi?(op&&!mv&&!plain?`${op}-${i+1}`:multi&&plain?"":op):op),kn,full:multi?`${t} ${label}`:label,n:opn(cat||op)}});
   return G})});
 
 /* ========== 状態 ========== */
@@ -438,35 +514,36 @@ const today=()=>{const d=new Date(),z=n=>String(n).padStart(2,"0");return `${d.g
 
 let cur=COMPOSERS.find(c=>!c.soon&&c.id===opt("cur"))||COMPOSERS[0],open=null,undo=null,tt=0;
 const inScope=(c,g)=>opt(`g/${c.id}/${g}`,!!c.genres.find(x=>x[0]===g)[2]);
-const customs=c=>Object.entries(S.custom).filter(([,v])=>v.c===c.id&&!v.del).map(([id,v],i)=>{const g=c.genres.some(x=>x[0]===v.g)?v.g:c.genres[0][0];const it={key:`${c.id}/${id}/1`,cid:id,g,label:String(v.n),full:String(v.n),op:String(v.o||""),kn:"",n:opn(String(v.o||""))};it.G={g,id,op:it.op,t:it.label,multi:false,items:[it],ix:1e4+i};return it.G});
+const customs=c=>Object.entries(S.custom).filter(([,v])=>v.c===c.id&&!v.del).map(([id,v],i)=>{const g=c.genres.some(x=>x[0]===v.g)?v.g:c.genres[0][0];const it={key:`${c.id}/${id}/1`,rid:`${g}:${c.id}/${id}/1`,cid:id,g,label:String(v.n),full:String(v.n),op:String(v.o||""),kn:"",n:opn(String(v.o||""))};it.G={g,id,op:it.op,t:it.label,multi:false,items:[it],ix:1e4+i};return it.G});
 const groups=c=>c.groups.concat(customs(c));
 const tracks=c=>groups(c).filter(G=>inScope(c,G.g)).flatMap(G=>G.items);
+const uniq=a=>{const s=new Set();return a.filter(i=>!s.has(i.key)&&s.add(i.key))};
 const live=a=>a.filter(i=>!rec(i.key).x);
 const done=a=>a.filter(i=>st(i.key)===3).length;
 const pc=(a,b)=>b?Math.floor(a/b*1000)/10:0;
 
 /* ========== 表示 ========== */
 function head(){
-  $("comps").innerHTML=COMPOSERS.map(c=>{if(c.soon)return `<button disabled><b>${c.name}</b><span>準備中</span></button>`;const a=live(tracks(c)),d=done(a);return `<button data-c="${c.id}" aria-pressed="${c===cur}"><b>${c.name}</b><span>${d} / ${a.length}曲・${pc(d,a.length)}%</span></button>`}).join("");
-  const a=live(tracks(cur)),d=done(a),n=s=>a.filter(i=>st(i.key)===s).length;
+  $("comps").innerHTML=COMPOSERS.map(c=>{if(c.soon)return `<button disabled><b>${c.name}</b><span>準備中</span></button>`;const a=uniq(live(tracks(c))),d=done(a);return `<button data-c="${c.id}" aria-pressed="${c===cur}"><b>${c.name}</b><span>${d} / ${a.length}曲・${pc(d,a.length)}%</span></button>`}).join("");
+  const every=live(tracks(cur)),a=uniq(every),d=done(a),n=s=>a.filter(i=>st(i.key)===s).length;
   $("big").innerHTML=`${pc(d,a.length)}<small>%</small>`;
   $("nums").innerHTML=`<p>${cur.full}</p><p>録音済 <b>${d}</b> / ${a.length}曲（楽章を含む）</p><p>録音待ち <b>${n(2)}</b>　練習中 <b>${n(1)}</b>　未着手 <b>${n(0)}</b></p>`;
-  $("kbs").innerHTML=cur.genres.filter(g=>inScope(cur,g[0])).map(([g,nm])=>{const x=a.filter(i=>i.g===g),k=done(x);return `<button class="kb${x.length&&k===x.length?" full":""}" data-g="${g}"><b>${nm}</b><span class="keys${x.length>60?" many":""}" aria-hidden="true">${x.map(i=>`<i style="--p:${FILL[st(i.key)]}" title="${esc(i.full)}"></i>`).join("")}</span><em>${k} / ${x.length}</em></button>`}).join("");
+  $("kbs").innerHTML=cur.genres.filter(g=>inScope(cur,g[0])).map(([g,nm])=>{const x=every.filter(i=>i.g===g),k=done(x);return `<button class="kb${x.length&&k===x.length?" full":""}" data-g="${g}"><b>${nm}</b><span class="keys${x.length>60?" many":""}" aria-hidden="true">${x.map(i=>`<i style="--p:${FILL[st(i.key)]}" title="${esc(i.full)}"></i>`).join("")}</span><em>${k} / ${x.length}</em></button>`}).join("");
 }
-function row(i,full){const r=rec(i.key),s=st(i.key),o=open===i.key,url=/^https:\/\//.test(r.u||"")?r.u:"";
-  return `<div class="row s${s}${r.x?" off":""}" data-k="${esc(i.key)}"><div class="hd"><button class="ck" role="checkbox" aria-checked="${s===3}" aria-label="${esc(i.full)}を録音済にする" style="--p:${FILL[s]}"><i></i></button><button class="nm" aria-expanded="${o}"><span>${esc(full?i.full:i.label)}${i.op?` <small class="op">${esc(i.op)}</small>`:""}${r.m&&!o?`<br><small>${esc(r.m)}</small>`:""}</span><em>${r.x?"対象外":s===3&&r.d?esc(r.d.replace(/-/g,"/")):ST[s]}</em></button></div>${o?`<div class="pan"><div class="seg w" role="group" aria-label="状態">${ST.map((t,n)=>`<button data-s="${n}" aria-pressed="${n===s}">${t}</button>`).join("")}</div>
+function row(i,full){const r=rec(i.key),s=st(i.key),o=open===i.rid,url=/^https:\/\//.test(r.u||"")?r.u:"";
+  return `<div class="row s${s}${r.x?" off":""}" data-k="${esc(i.key)}" data-r="${esc(i.rid)}"><div class="hd"><button class="ck" role="checkbox" aria-checked="${s===3}" aria-label="${esc(i.full)}を録音済にする" style="--p:${FILL[s]}"><i></i></button><button class="nm" aria-expanded="${o}"><span>${esc(full?i.full:i.label)}${i.op?` <small class="op">${esc(i.op)}</small>`:""}${r.m&&!o?`<br><small>${esc(r.m)}</small>`:""}</span><em>${r.x?"対象外":s===3&&r.d?esc(r.d.replace(/-/g,"/")):ST[s]}</em></button></div>${o?`<div class="pan"><div class="seg w" role="group" aria-label="状態">${ST.map((t,n)=>`<button data-s="${n}" aria-pressed="${n===s}">${t}</button>`).join("")}</div>
 <label>録音日<input type="date" id="pd" data-f="d" value="${esc(r.d||"")}"></label><label>録音のリンク<input type="url" id="pu" data-f="u" placeholder="https://" value="${esc(r.u||"")}"></label><label class="w">メモ<textarea id="pm" data-f="m" rows="2" placeholder="使用楽譜、テイク、直したい箇所など">${esc(r.m||"")}</textarea></label>
 <div class="tail w"><a id="pl" target="_blank" rel="noopener" href="${esc(url||"#")}"${url?"":" hidden"}>録音を開く</a><label class="c"><input type="checkbox" id="px" data-f="x"${r.x?" checked":""}>この曲を集計から外す</label>${i.cid?`<button class="btn" data-del="${esc(i.cid)}">追加した曲を削除</button>`:""}</div></div>`:""}</div>`}
 const norm=s=>String(s).normalize("NFKC").toLowerCase().replace(/[\s.・]/g,"");
 function list(){
   const q=norm($("q").value),fg=$("fg").value,fs=$("fs").value,so=$("so").value;
   const ok=i=>(!fg||i.g===fg)&&(!fs||(fs==="t"?st(i.key)<3:st(i.key)===+fs))&&(!q||norm(`${i.full} ${i.G.t} ${i.G.op} ${i.op} ${i.kn} ${rec(i.key).m||""}`).includes(q));
-  const vis=G=>inScope(cur,G.g)?G.items.filter(i=>ok(i)||i.key===open):[];
-  let h="",n=0;const cn=x=>`<span>${done(live(x))} / ${live(x).length}</span>`;
+  const vis=G=>inScope(cur,G.g)?G.items.filter(i=>ok(i)||i.rid===open):[];
+  let h="",n=0;const seen=new Set(),cn=x=>`<span>${done(live(x))} / ${live(x).length}</span>`;
   if(so==="g"){const all=groups(cur);cur.genres.forEach(([g,nm])=>{const gs=all.filter(G=>G.g===g).map(G=>[G,vis(G)]).filter(x=>x[1].length);if(!gs.length)return;
       h+=`<div class="gh"><h2>${nm}</h2>${cn(all.filter(G=>G.g===g).flatMap(G=>G.items))}</div>`;
-      gs.forEach(([G,v])=>{n+=v.length;if(G.multi)h+=`<div class="sh"><div>${esc(G.t)} <small>${esc(G.op)}</small></div>${cn(G.items)}</div>`;h+=v.map(i=>row(i)).join("")+(G.note?`<p class="nt">${esc(G.note)}</p>`:"")})})}
-  else{let v=groups(cur).flatMap(vis);if(so==="d")v=v.filter(i=>rec(i.key).d&&st(i.key)===3).sort((a,b)=>rec(b.key).d<rec(a.key).d?-1:rec(b.key).d>rec(a.key).d?1:0);else v.sort((a,b)=>a.n-b.n||a.G.ix-b.G.ix);
+      gs.forEach(([G,v])=>{v.forEach(i=>seen.add(i.key));if(G.multi)h+=`<div class="sh"><div>${esc(G.t)} <small>${esc(G.op)}</small></div>${cn(G.items)}</div>`;h+=v.map(i=>row(i)).join("")+(G.note?`<p class="nt">${esc(G.note)}</p>`:"")})});n=seen.size}
+  else{let v=uniq(groups(cur).flatMap(vis));if(so==="d")v=v.filter(i=>rec(i.key).d&&st(i.key)===3).sort((a,b)=>rec(b.key).d<rec(a.key).d?-1:rec(b.key).d>rec(a.key).d?1:0);else v.sort((a,b)=>a.n-b.n||a.G.ix-b.G.ix);
     n=v.length;h=v.map(i=>row(i,true)).join("")}
   $("list").innerHTML=h||`<p class="empty">${so==="d"?"録音日の入った曲はまだありません。":"条件に合う曲はありません。"}</p>`;
   $("cnt").textContent=`${n}曲を表示`;
@@ -486,12 +563,12 @@ function put(k,p){S.items[k]={...rec(k),...p,t:Date.now()};save()}
 const find=k=>groups(cur).flatMap(G=>G.items).find(i=>i.key===k);
 function setS(k,s){const old={s:0,d:"",u:"",m:"",x:false,...rec(k)},p={s};if(s===3&&!old.d&&opt("auto",true))p.d=today();if(s<3&&old.s===3)p.d="";
   put(k,p);head();list();toast(`${find(k).full}：${ST[s]}`,()=>put(k,old))}
-const refocus=(k,sel)=>{for(const e of document.querySelectorAll(".row"))if(e.dataset.k===k){const b=e.querySelector(sel);if(b)b.focus({preventScroll:true})}};
-$("list").addEventListener("click",e=>{const r=e.target.closest(".row"),b=e.target.closest("button");if(!r||!b)return;const k=r.dataset.k;
+const refocus=(k,sel)=>{for(const e of document.querySelectorAll(".row"))if(e.dataset.r===k){const b=e.querySelector(sel);if(b)b.focus({preventScroll:true})}};
+$("list").addEventListener("click",e=>{const r=e.target.closest(".row"),b=e.target.closest("button");if(!r||!b)return;const k=r.dataset.k,id=r.dataset.r;
   if(b.dataset.del){const id=b.dataset.del,o=S.custom[id];S.custom[id]={...o,del:1,t:Date.now()};open=null;save();all();toast(`${o.n}を削除しました`,()=>{S.custom[id]={...o,t:Date.now()};save()});return}
-  if(b.dataset.s){setS(k,+b.dataset.s);refocus(k,`[data-s="${b.dataset.s}"]`)}
-  else if(b.className==="ck"){setS(k,st(k)===3?0:3);refocus(k,".ck")}
-  else if(b.className==="nm"){open=open===k?null:k;list();refocus(k,".nm")}});
+  if(b.dataset.s){setS(k,+b.dataset.s);refocus(id,`[data-s="${b.dataset.s}"]`)}
+  else if(b.className==="ck"){setS(k,st(k)===3?0:3);refocus(id,".ck")}
+  else if(b.className==="nm"){open=open===id?null:id;list();refocus(id,".nm")}});
 $("list").addEventListener("input",e=>{const f=e.target.dataset.f;if(!f||f==="x")return;put(e.target.closest(".row").dataset.k,{[f]:e.target.value});
   if(f==="u"){const v=e.target.value,y=/^https:\/\//.test(v);$("pl").hidden=!y;$("pl").href=y?v:"#"}});
 $("list").addEventListener("change",e=>{if(e.target.dataset.f==="x"){put(e.target.closest(".row").dataset.k,{x:e.target.checked});head();list()}});
