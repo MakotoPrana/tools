@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DQ4 導かれし者たちの記録</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="ドラクエ4（スマホ版）の導かれし者たち9人のレベル99・能力値、全呪文、装備と道具、ちいさなメダル、ストーリーの進み具合を記録するトラッカーと攻略ガイド。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Chakra+Petch:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: クリスタルを巡る旅の記録帳。静かで、残りがひと目でわかる
+   IDEA: 4つのクリスタルの光。進捗はクリスタルが満ちていくように
+   LAYOUT: 上部タブ（進捗/時限TODO/稼ぎどころ/ジョブ/ステータス/魔法/アイテム/そのほか/攻略/データ） */
+:root{
+--bg:#eceef6;--panel:#f9fafd;--line:#d3d8e8;--ink:#1a1f33;--mute:#5b6382;
+--acc:#1f5fa8;--acc2:#4a8ad6;--gold:#9a6b12;--ok:#2f7a4f;--warn:#b5482d;--chip:#e1e5f2;
+--fd:"Cinzel","Times New Roman",serif;--fj:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;--fn:"Chakra Petch","Zen Kaku Gothic New",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--bg:#10121c;--panel:#181b2a;--line:#2a2f47;--ink:#e2e5f3;--mute:#959bb8;
+--acc:#8ec0ff;--acc2:#bcdbff;--gold:#e6be62;--ok:#7bd89f;--warn:#ff8a6b;--chip:#20253a;color-scheme:dark}}
+:root[data-theme="dark"]{
+--bg:#10121c;--panel:#181b2a;--line:#2a2f47;--ink:#e2e5f3;--mute:#959bb8;
+--acc:#8ec0ff;--acc2:#bcdbff;--gold:#e6be62;--ok:#7bd89f;--warn:#ff8a6b;--chip:#20253a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--fj);overflow-x:clip}
+.wrap{max-width:1080px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.wrap{padding-block:18px 6px}
+.back{color:var(--mute);text-decoration:none;font-size:13px}
+.eyebrow{font:700 12px var(--fd);letter-spacing:.22em;color:var(--gold);margin-top:6px}
+h1{margin:2px 0 0;font:700 clamp(24px,5.6vw,36px)/1.15 var(--fj);text-wrap:balance}
+h2{margin:0 0 10px;font:700 19px/1.3 var(--fj);text-wrap:balance}
+h3{margin:0 0 6px;font:700 16px/1.35 var(--fj)}
+.sub{color:var(--mute);font-size:13px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;padding-block:8px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:1 0 auto;min-height:42px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--mute);font:700 14px var(--fj);cursor:pointer}
+nav button[aria-selected="true"]{background:var(--chip);color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+main.wrap{padding-block:16px 90px}
+section[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.goal{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
+.ring{position:relative;width:96px;aspect-ratio:1;max-width:100%}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;font:700 22px var(--fn);color:var(--acc)}
+.goal .k{font:700 11px var(--fd);letter-spacing:.18em;color:var(--mute)}
+.goal .t{font-weight:700;font-size:17px}
+.goal .n{font:500 14px var(--fn);color:var(--mute);font-variant-numeric:tabular-nums}
+.total{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:14px}
+.total .big{font:700 clamp(34px,9vw,52px)/1 var(--fn);color:var(--acc)}
+.bar{height:7px;border-radius:4px;background:var(--chip);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:4px;transition:width .4s}
+.bar.g i{background:linear-gradient(90deg,var(--gold),var(--acc2))}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.row b{font:500 14px var(--fn);white-space:nowrap;font-variant-numeric:tabular-nums}
+.stack{display:grid;gap:9px}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.todo li{display:flex;gap:8px;align-items:baseline;font-size:14px}
+.todo li span:first-child{flex:1}
+.pill{display:inline-block;font:700 11px var(--fj);padding:1px 8px;border-radius:999px;background:var(--chip);color:var(--mute);white-space:nowrap}
+.pill.w{color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn);background:transparent}
+.pill.ok{color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok);background:transparent}
+.pill.r{color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:transparent}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.controls input[type=search]{flex:1 1 220px}
+.controls select{flex:1 1 140px}
+input,select,textarea{font:16px var(--fj);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:42px}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{min-height:42px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:700 14px var(--fj);cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:700 13px var(--fn);cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+.count{font-size:13px;color:var(--mute);margin:2px 2px 8px}
+.list{display:grid;gap:6px}
+.it{background:var(--panel);border:1px solid var(--line);border-radius:11px}
+.it.done{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.it .hd{display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:54px}
+.lv{flex:none;width:38px;height:38px;border-radius:8px;display:grid;place-content:center;font:700 13px var(--fn);background:var(--chip);color:var(--mute);text-align:center;line-height:1}
+.lv small{display:block;font-size:9px;letter-spacing:.08em}
+.lv.rare{background:transparent;box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold)}
+.nm{flex:1;cursor:pointer}
+.nm .j{font-weight:700;line-height:1.3}
+.nm .e{font-size:12.5px;color:var(--mute);line-height:1.35}
+.qty{flex:none;display:flex;align-items:center;gap:4px}
+.qty input{width:64px;text-align:right;font:500 16px var(--fn);min-height:38px;padding:4px 6px}
+.qty .of{font:500 13px var(--fn);color:var(--mute);width:38px}
+.qty button{min-width:34px;min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:700 14px var(--fn);cursor:pointer;padding:0 6px}
+.qty button.mx{color:var(--acc)}
+.it.done .qty .of{color:var(--ok);font-weight:700}
+.body{border-top:1px solid var(--line);padding:10px 12px;display:grid;gap:8px;font-size:14px}
+.body label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.body label input{width:110px}
+.body label input.wide{flex:1 1 180px;width:auto}
+.more{display:flex;justify-content:center;margin-top:10px}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ch .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.ch .top .name{font-weight:700;font-size:18px}
+.ch .top .sc{font:700 14px var(--fn);color:var(--mute)}
+.ch.done .top .sc{color:var(--ok)}
+.st{display:grid;grid-template-columns:1fr;gap:5px}
+.sr{display:grid;grid-template-columns:4.6em 1fr 74px 40px;gap:8px;align-items:center}
+.sr.pmr{grid-template-columns:3em 1fr 40px 60px 40px 46px;gap:6px}
+.sr.pmr input{width:60px}
+.sr .sp{color:var(--ink);font-size:16px}
+.sr .l{font-size:14px;color:var(--mute)}
+.sr .bar{margin:0}
+.sr input{width:74px;text-align:right;font:500 15px var(--fn);min-height:36px;padding:3px 6px}
+.sr button{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--acc);font:700 11px var(--fn);cursor:pointer;padding:0}
+.sr.max .l{color:var(--ok);font-weight:700}
+.sr.max input{color:var(--ok)}
+.opts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:12px;font-size:14px}
+.opts label{display:flex;gap:6px;align-items:center}
+.opts input{min-height:auto;width:18px;height:18px}
+.guide{display:grid;gap:10px;max-width:820px}
+details.gd{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+details.gd>summary{cursor:pointer;padding:13px 16px;font-weight:700;font-size:16px;list-style:none;display:flex;gap:10px;align-items:baseline}
+details.gd>summary::-webkit-details-marker{display:none}
+details.gd>summary::before{content:"▸";color:var(--acc);transition:transform .15s}
+details.gd[open]>summary::before{transform:rotate(90deg)}
+details.gd .in{padding:0 16px 14px;font-size:15px}
+details.gd .in p{margin:0 0 10px}
+details.gd .in ul,details.gd .in ol{margin:0 0 10px;padding-left:1.3em}
+details.gd .in li{margin-bottom:4px}
+.tbl{overflow-x:auto;margin:0 0 10px}
+.tbl table{border-collapse:collapse;font-size:14px;min-width:460px;width:100%}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tbl th{color:var(--mute);font-weight:700;font-size:13px}
+.note{font-size:13px;color:var(--mute)}
+.callout{border-left:3px solid var(--warn);padding:6px 12px;background:var(--chip);border-radius:0 8px 8px 0;font-size:14px;margin:0 0 10px}
+kbd,.mono{font-family:var(--fn)}
+.form{display:grid;gap:10px}
+textarea{width:100%;min-height:120px;font:13px var(--fn)}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:14px}
+.xsec{margin:4px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.xsec h2{margin:0}
+.xsec b{font:700 14px var(--fn);color:var(--mute)}
+.gf .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.gf .top .name{flex:1;font-weight:700;font-size:16px}
+.gf .top input{width:70px;text-align:right;font:500 15px var(--fn);min-height:36px;padding:3px 6px}
+.tg{display:flex;flex-wrap:wrap;gap:5px}
+.tg button{min-height:32px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:700 12.5px var(--fj);cursor:pointer}
+.tg button[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.tg button:disabled{opacity:.4;cursor:default}
+.tg button.big{min-height:40px;padding:0 13px;font-size:14px}
+.gf.done{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:14px}
+.kv input,.kv select{width:100%;max-width:220px;font:500 16px var(--fn)}
+.mini{font:500 12px var(--fn);color:var(--mute)}
+.disc{margin:18px 0 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.disc:first-of-type{margin-top:0}
+.disc h2{margin:0;font-family:var(--fd);letter-spacing:.08em}
+.disc .mini{font-size:13px}
+.td{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer}
+.td .chk{flex:none;width:26px;height:26px;margin-top:2px;border-radius:7px;border:2px solid var(--line);display:grid;place-content:center;color:transparent;font-size:15px;background:transparent}
+.it.done .td .chk{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.it.done .td .j{text-decoration:line-through;text-decoration-color:var(--mute)}
+.td .j{font-weight:700;line-height:1.35}
+.td .e{font-size:13px;color:var(--mute);line-height:1.45;margin-top:2px}
+.td .dl{font-size:12.5px;color:var(--warn);margin-top:3px}
+.it.done .td .dl{color:var(--mute)}
+.td .why{font-size:12.5px;color:var(--acc);margin-top:3px}
+.it.done .td .why{color:var(--mute)}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.fchips button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:700 13px var(--fj);cursor:pointer}
+.fchips button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+details.cl{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+details.cl>summary{cursor:pointer;padding:12px 14px;font-weight:700;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;list-style:none}
+details.cl>summary::-webkit-details-marker{display:none}
+details.cl>summary::before{content:"▸";color:var(--acc);transition:transform .15s}
+details.cl[open]>summary::before{transform:rotate(90deg)}
+details.cl>summary .mini{margin-left:auto}
+.cr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 14px;border-top:1px solid var(--line);font-size:14px}
+.cr .n{font-weight:700}
+.cr .h{grid-column:1/-1;font-size:12.5px;color:var(--mute);line-height:1.45}
+.cr .c{font:500 13px var(--fn);color:var(--mute);white-space:nowrap}
+.cr.ok .c{color:var(--ok);font-weight:700}
+.cr.ok .n{color:var(--mute)}
+.e .src{color:var(--acc)}
+.sec-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.sec-h .mini{margin-left:auto}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:9px 14px;border-top:1px solid var(--line);cursor:pointer}
+.ck .chk{flex:none;width:24px;height:24px;margin-top:1px;border-radius:7px;border:2px solid var(--line);display:grid;place-content:center;color:transparent;font-size:14px}
+.ck.on .chk{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.ck .j{font-weight:700;font-size:14.5px;line-height:1.35}
+.ck.on .j{color:var(--mute);text-decoration:line-through}
+.ck .h{font-size:12.5px;color:var(--mute);line-height:1.45}
+.ck .q{margin-left:auto;font:500 12px var(--fn);color:var(--mute);white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.show{opacity:1}
+@media (max-width:520px){.it .hd{flex-wrap:wrap}.qty{margin-left:auto}.qty input{width:52px}.qty .of{width:30px}.goal{grid-template-columns:80px 1fr}.ring{width:80px}}
+.pc{display:grid;gap:10px}
+.pc .card{padding:12px 14px}
+.pc h2{font-size:14px;margin:0 0 6px}
+.pc .hrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.pc .tot{display:flex;align-items:baseline;gap:8px}
+.pc .big{font:700 34px/1 var(--fn);color:var(--acc)}
+.pc .pt{display:flex;align-items:center;gap:4px;font-size:13px}
+.pc .pt input{width:58px;min-height:36px;padding:4px 6px}
+.pc .pt input#ptM{width:48px}
+.pc .pt .btn{margin-left:4px}
+#ptInfo{margin:4px 0 10px;font-size:12px;color:var(--mute)}
+.gl{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}
+.gl .gt .ring{width:54px;margin:auto}
+.gl .gt .ring b{font-size:13px}
+.gl .gt .t{font-weight:700;font-size:12px;margin-top:3px;white-space:nowrap}
+.gl .gt .n{font:500 11px var(--fn);color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pc .todo{gap:4px}
+.pc .todo li{font-size:13px}
+.pc .todo li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12px}
+@media (min-width:700px){.pc{grid-template-columns:1fr 1fr}.pc>.card:first-child{grid-column:1/-1}.gl .gt .ring{width:72px}.gl .gt .ring b{font-size:16px}}
+.ptv{font:500 13px var(--fn);color:var(--mute)}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.gh h2{margin:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--mute);font:700 11px var(--fj);padding:4px 8px;min-height:28px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--acc);color:var(--panel)}
+#graph svg{display:block;width:100%;height:auto}
+#graph .em{font-size:12px;color:var(--mute);padding:10px 0}
+.hist summary{cursor:pointer;font-size:12px;color:var(--acc);margin-top:4px}
+.hi{border-top:1px solid var(--line);padding:8px 0;font-size:12.5px}
+.hi .t1{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.hi .t1 b{font:700 14px var(--fn);color:var(--acc)}
+.hi .c{margin:2px 0}
+.hi .ch{color:var(--mute)}
+.hi a{font-size:12px}
+.rbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--acc);border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:13px;width:max-content;max-width:calc(100% - 24px)}
+.rbar[hidden]{display:none}
+.rbar span{flex:1}
+dialog#rdlg{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:16px;width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px)}
+dialog#rdlg::backdrop{background:rgba(10,12,20,.5)}
+dialog#rdlg h2{font-size:17px;margin:0 0 10px}
+.fl{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+.ptin{display:flex;align-items:center;gap:6px}
+.ptin input{width:80px}
+#rC{min-height:70px;font:15px var(--fj)}
+.chg{margin:0;padding-left:1.2em;font-size:12.5px;color:var(--mute);max-height:150px;overflow:auto}
+.rbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.big2{font:700 28px var(--fn);color:var(--acc);margin:4px 0}
+#rImg{display:block;width:100%;border-radius:10px;border:1px solid var(--line);margin:8px 0 4px}
+.wrapb{flex-wrap:wrap}
+.xcnt{font:500 12px var(--fn);color:var(--mute);text-align:right;margin-top:4px}
+.xcnt.over{color:var(--warn);font-weight:700}
+.xbtn{display:inline-flex;align-items:center;text-decoration:none;background:#000;color:#fff;border-color:#000}
+.toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.sr.pmr{grid-template-columns:5.2em 1fr 38px 58px 38px 44px}
+.sr.pmr input{width:58px}
+.sr .l{white-space:nowrap}
+.mt-goals{display:grid;gap:12px}
+.mtg{display:grid;grid-template-columns:3.6em 1fr;gap:6px 8px;align-items:center}
+.mtg .lb{font-size:13px;font-weight:700}
+.mtg>input{width:100%}
+.mtg .nums,.mtg .bar{grid-column:2}
+.mtg .nums{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.mtg .nums label{display:flex;align-items:center;gap:6px}
+.mtg .nums input{width:80px;min-height:36px;padding:3px 6px;text-align:right;font:500 15px var(--fn)}
+.mtg .nums b{font:700 16px var(--fn);color:var(--ink)}
+.mtg.ok .nums b{color:var(--ok)}
+.mtg .bar{margin:0}
+.mtg .nums .del{margin-left:auto}
+.mt-sum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:10px 0 0}
+.mt-sum b{font:700 15px var(--fn);color:var(--ink)}
+.mt-add{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 8px}
+.mt-add .btn.pri{min-height:52px;padding:0 22px;font-size:17px;flex:1 1 120px}
+.mt-n{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.mt-n input{width:72px;min-height:52px;text-align:right;font:500 18px var(--fn);padding:4px 8px}
+.mrow{display:grid;grid-template-columns:3.4em 1fr;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}
+.mrow .no{font:700 16px var(--fn);color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.mrow select{width:100%;min-height:42px}
+.mrow.done .no{color:var(--ok)}
+.mrow.done select{border-color:var(--ok);color:var(--ok);font-weight:700}
+.mrow.new{animation:mtnew .8s ease-out}
+@keyframes mtnew{from{background:color-mix(in srgb,var(--acc) 18%,transparent)}to{background:transparent}}
+@media (prefers-reduced-motion:reduce){.mrow.new{animation:none}}
+#mtList{padding:0}
+#mtList .empty{padding:14px}
+</style>
+</head>
+<body>
+<header class="wrap">
+<a class="back" href="../game-guides/">‹ ゲーム攻略</a>
+<div class="eyebrow">DRAGON QUEST IV · SMARTPHONE</div>
+<h1>DQ4 導かれし者たちの記録</h1>
+<div class="sub">導かれし者たち9人のレベル99と能力値・呪文・装備と道具・ちいさなメダル・ストーリーの進み具合を記録します（スマホ版）。<span id="sync">保存先：確認中…</span></div>
+</header>
+<nav><div class="wrap" role="tablist">
+<button role="tab" data-t="prog" aria-selected="true">進捗</button>
+<button role="tab" data-t="todo" aria-selected="false">時限TODO</button>
+<button role="tab" data-t="farm" aria-selected="false">稼ぎどころ</button>
+<button role="tab" data-t="story" aria-selected="false">ストーリー別</button>
+<button role="tab" data-t="jobs" aria-selected="false">ストーリー</button>
+<button role="tab" data-t="stats" aria-selected="false">レベル・能力</button>
+<button role="tab" data-t="magic" aria-selected="false">呪文</button>
+<button role="tab" data-t="items" aria-selected="false">アイテム</button>
+<button role="tab" data-t="extra" aria-selected="false">ゴールド</button>
+<button role="tab" data-t="guide" aria-selected="false">攻略ガイド</button>
+<button role="tab" data-t="data" aria-selected="false">データ</button>
+</div></nav>
+
+<main class="wrap">
+<section id="prog" class="pc">
+<div class="card">
+<div class="hrow">
+<div class="tot"><span class="big" id="totalPct">0%</span><span class="sub">総合達成率</span></div>
+<div class="pt" id="ptCard"><span class="ptv" id="ptView">—</span></div>
+</div>
+<p id="ptInfo"></p>
+<div class="gl" id="goals"></div>
+</div>
+<div class="card"><div class="gh"><h2>進捗グラフ</h2><div class="seg" role="group" aria-label="横軸"><button data-ax="d" aria-pressed="true">日付</button><button data-ax="h" aria-pressed="false">プレイ時間</button></div></div><div id="graph"></div><details class="hist"><summary>反映の履歴 <span class="mini" id="histN"></span></summary><div id="histList"></div></details></div>
+<div class="card"><h2>次の取り逃し注意</h2><ul class="todo" id="todoNext"></ul></div>
+<div class="card"><h2>アイテム（目標到達の種類）</h2><div class="cats" id="itemCat"></div></div>
+<div hidden><div id="jobSum"></div><div id="magSum"></div><div id="xSum"></div></div>
+</section>
+
+<section id="todo" hidden>
+<p class="note" style="margin:0 0 6px">ストーリーの順に並べた「その時期を逃すと取れなくなる」ものです。赤字が期限です。</p>
+<div class="callout">第1〜4章は章が終わると戻れません。各章の宝箱・ちいさなメダルは章を終える前に回収します。第3章のお金は第5章に持ち越せます（エンドールの銀行）。</div>
+<div class="opts"><label><input type="checkbox" id="tdHide"> 済んだ項目を隠す</label></div>
+<div id="tdList"></div>
+</section>
+
+<section id="farm" hidden>
+<p class="note" style="margin:0 0 6px">「ここでやっておくと後が楽」になる稼ぎと準備を、ストーリー順に並べました。青字は「なぜ今やるのか」です。</p>
+<div class="callout">スマホ版は中断セーブができます。第3章ではトルネコのお金を銀行に預けておくと、第5章で使えます。</div>
+<div class="opts"><label><input type="checkbox" id="fpHide"> 済んだ項目を隠す</label></div>
+<div id="fpList"></div>
+</section>
+
+<!-- ===== ストーリー別 ===== -->
+<section id="story" hidden>
+<p class="note" style="margin:0 0 6px">ストーリーで訪れる場所の順に、そこで手に入る収集物をまとめたチェックリストです。赤い「取り逃し注意」は、その時期を逃すと手に入らなくなるもの（時限TODO と同じ期限）です。チェックすると所持数（アイテムは1、魔法・召喚・歌は習得）に反映されます。入手先の文章から場所を自動で振り分けているので、ずれている項目もあります。場所が書かれていない「敵から盗む・落とす」などは一番最後にまとめています。</p>
+<div class="opts"><label><input type="checkbox" id="stMiss"> 取り逃し注意だけ表示</label><label><input type="checkbox" id="stHide"> 入手済みを隠す</label><label><input type="checkbox" id="stOpen"> すべて開く</label></div>
+<div id="stList"></div>
+</section>
+
+<section id="jobs" hidden>
+<p class="note" style="margin:0 0 12px">ストーリー上の主な出来事と、移民の町・クリア後の目標を押して記録します。</p>
+<div class="xgrid" id="jobList"></div>
+</section>
+
+<section id="stats" hidden>
+<p class="note" style="margin:0 0 12px">9人のレベルと能力値を入力します。目標はレベル99、HP・MP 999、ちから・すばやさ・たいりょく・かしこさ・うんのよさ 255（上限）。レベルと能力値は上限までの割合で進捗に入ります。</p>
+<div class="chars" id="chars"></div>
+</section>
+
+<section id="magic" hidden>
+<p class="note" style="margin:0 0 12px">覚えた呪文・特技を押して記録します。キャラごとに覚えるレベルを載せています（ピサロは第6章で仲間になります）。</p>
+<div id="magList"></div>
+</section>
+
+<section id="items" hidden>
+<div class="controls">
+<input type="search" id="iq" placeholder="アイテム名で検索" autocomplete="off">
+<select id="ig"><option value="">道具・装備すべて</option><option>道具</option><option>装備</option></select>
+<select id="ic"></select>
+<select id="is">
+<option value="">すべての状態</option>
+<option value="todo">未完了</option>
+<option value="zero">未所持（0個）</option>
+<option value="done">目標に到達</option>
+</select>
+</div>
+<div class="opts"><label><input type="checkbox" id="eq1"> 武器・防具は1個入手で達成にする（オフ：入手できる上限まで）</label></div>
+<p class="note" style="margin:-4px 0 10px">目標は「入手できる上限」が初期値です。店・盗む・ドロップで手に入るものは99、宝箱やイベントでしか手に入らないものはその数（例：ラグナロク 1）。「上限（推定）」は入手方法の文章から数えた値なので、違っていたら行を開いて目標を直してください。</p>
+<div class="count" id="iCnt"></div>
+<div class="list" id="iList"></div>
+<div class="card form" style="margin-top:14px">
+<h2>アイテムを追加</h2>
+<p class="note" style="margin:0">一覧にない道具や装備を追加できます。ゲームに無い項目や名前の違う項目は、行を開いて「一覧から外す」「表示名」で直せます。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="addName" placeholder="アイテム名" style="flex:1 1 200px"><select id="addCat" style="flex:1 1 140px"><option>道具</option><option>装備</option></select><button class="btn pri" id="addBtn">追加</button></div>
+<div id="hidBox"></div>
+</div>
+</section>
+
+<section id="extra" hidden>
+<div class="xsec"><h2>ゴールド</h2></div>
+<div class="card" style="margin-bottom:14px"><div class="kv">
+<label for="xGil">所持ゴールド</label><div><input type="number" inputmode="numeric" min="0" id="xGil" placeholder="0"> <span class="mini" id="xGilP"></span></div>
+<label for="xGilT">ゴールドの目標</label><input type="number" inputmode="numeric" min="1" id="xGilT">
+</div>
+<p class="note" style="margin:8px 0 10px">ゴールドは記録用です。総合達成率には含めません。目標は 999999 を初期値にしています（変更できます）。</p>
+<div class="tg" id="chList" hidden></div>
+</div>
+</section>
+
+<section id="guide" hidden>
+<div class="guide">
+<details class="gd" open><summary>はじめに：目標</summary><div class="in">
+<div class="tbl"><table>
+<tr><th>目標</th><th>上限・条件</th></tr>
+<tr><td>レベル・能力</td><td>9人ともレベル99、HP・MP 999、能力値 255</td></tr>
+<tr><td>呪文</td><td>勇者・クリフト・ブライ・マーニャ・ミネア・ピサロが覚える呪文と特技</td></tr>
+<tr><td>アイテム</td><td>武器・よろい・たて・かぶと・アクセサリー・道具・大事なものを1つずつ、ちいさなメダル69枚</td></tr>
+<tr><td>ストーリー</td><td>主な出来事・移民の町・第6章（ゴールドは記録のみで、達成率には含めません）</td></tr>
+</table></div>
+<p class="note">スマホ版（DS版がもと）を前提にしています。一覧は攻略サイト「ドラクエ4完全攻略D-navi」のスマホ版の項目からまとめました。能力値の上限は一般的な値です。</p>
+</div></details>
+<details class="gd"><summary>ちいさなメダル</summary><div class="in"><ul>
+<li>全69枚。メダル王の景品：ちからのゆびわ（15枚）・まもりのルビー（20枚）・マジカルスカート（25枚）・てんばつのつえ（30枚）・メガザルのうでわ（34枚）・きせきのつるぎ（38枚）・しあわせのぼうし（43枚）・ごうけつのうでわ（47枚）・はぐれメタルのたて（52枚）・グリンガムのムチ（60枚）。</li>
+</ul></div></details>
+<details class="gd"><summary>取り逃しの注意</summary><div class="in"><ul>
+<li>第1〜4章は章が終わると戻れません。宝箱とメダルは章の中で回収します。</li>
+<li>第3章のお金はエンドールの銀行に預けると第5章で引き出せます。</li>
+</ul></div></details>
+</div>
+</section>
+
+<section id="data" hidden>
+<div class="grid g2">
+<div class="card form">
+<h2>バックアップ</h2>
+<p class="note" style="margin:0">記録をJSONで書き出し・読み込みできます。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="expBtn">書き出してコピー</button><button class="btn" id="impBtn">下の欄から読み込む</button></div>
+<textarea id="io" placeholder="ここにJSONが入ります" aria-label="バックアップのJSON"></textarea>
+</div>
+<div class="card form">
+<h2>リセット</h2>
+<p class="note" style="margin:0">すべての記録を消します。元に戻せません。</p>
+<div><button class="btn" id="resetBtn">記録をすべてリセット</button></div>
+<p class="note" style="margin:0">このツールは非公式のファン製ツールです。株式会社スクウェア・エニックスとは関係ありません。データは各種攻略情報をもとにまとめたもので、版によって違う場合があります。</p>
+</div>
+</div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<div class="rbar" id="rbar" hidden><span id="rbarT">未反映の変更があります</span><button class="btn sm" id="rUndo">取り消す</button><button class="btn sm pri" id="rOpen">反映</button></div>
+<dialog id="rdlg" aria-labelledby="rdT">
+<form method="dialog" id="rForm">
+<div id="rStep1">
+<h2 id="rdT">進捗を反映する</h2>
+<label class="fl">今回遊んだ時間（累計に足します）</label>
+<div class="ptin"><input type="number" inputmode="numeric" min="0" id="rH" aria-label="今回のプレイ時間（時間）" placeholder="0"><span>時間</span><input type="number" inputmode="numeric" min="0" max="59" id="rM" aria-label="今回のプレイ時間（分）" placeholder="0"><span>分</span></div>
+<div class="mini" id="rSum"></div>
+<label class="fl" for="rC">コメント <span class="mini">（画像にも入ります・30文字まで）</span></label>
+<input id="rC" maxlength="30" placeholder="例：天空のつるぎを手に入れた！" style="width:100%">
+<label class="fl" for="rMemo">メモ <span class="mini">（Xの投稿と履歴に入ります）</span></label>
+<textarea id="rMemo" placeholder="例：第5章で8人がそろった。次は天空の装備集め。" rows="3"></textarea>
+<div class="xcnt" id="rCnt"></div>
+<div class="fl">変わったところ（<span id="rN"></span>）</div>
+<ul class="chg" id="rChg"></ul>
+<div class="rbtns"><button type="button" class="btn" id="rCancel">キャンセル</button><button type="submit" class="btn pri" id="rSave">反映して保存</button></div>
+</div>
+<div id="rStep2" hidden>
+<h2>保存しました</h2>
+<p class="big2" id="rDone"></p>
+<p class="note" id="rDoneC"></p>
+<img id="rImg" alt="進捗ダッシュボードの画像" hidden>
+<p class="note" id="rImgN">画像を作っています…</p>
+<div class="rbtns wrapb"><button type="button" class="btn" id="rShare" hidden>画像つきでシェア</button><button type="button" class="btn" id="rDl" disabled>画像を保存</button><a class="btn xbtn" id="rX" target="_blank" rel="noopener">Xに投稿</a></div>
+<div class="rbtns"><button type="button" class="btn" id="rClose">閉じる</button></div>
+</div>
+</form>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1800)}
+const pct=(a,b)=>b?a/b*100:0;
+const clamp=(v,mx)=>Math.max(0,Math.min(mx,Math.round(+v||0)));
+
+/* ---------- データ ---------- */
+const CHARS=[["c0", "勇者"], ["c1", "ライアン"], ["c2", "アリーナ"], ["c3", "クリフト"], ["c4", "ブライ"], ["c5", "トルネコ"], ["c6", "マーニャ"], ["c7", "ミネア"], ["c8", "ピサロ"]];
+const JCH=[["ev", "ストーリー"]];
+const JOBS=["第1章：イムルの子どもたちを助ける", "第2章：エンドールの武術大会で優勝する", "第3章：トルネコが自分の店を持つ", "第3章：エンドールとボンモールをつなぐトンネルを開く", "第4章：バルザックを倒す", "第5章：導かれし者たち8人がそろう", "気球で空を飛ぶ", "天空のつるぎ・よろい・たて・かぶとをそろえる", "天空城へ行く", "エスタークを倒す", "デスピサロを倒す", "第6章：世界樹の花でロザリーを生き返らせる", "第6章：ピサロを仲間にする", "エビルプリーストを倒す", "移民の町を最終段階まで発展させる", "モンスター図鑑を完成させる", "ちいさなメダル60枚の景品までもらう"];
+const STATS=[["lv", "Lv", 99], ["hp", "HP", 999], ["mp", "MP", 999], ["str", "ちから", 255], ["agi", "すばやさ", 255], ["vit", "たいりょく", 255], ["int", "かしこさ", 255], ["luk", "うんのよさ", 255]];
+const MAGIC=[["c0", "勇者", "ニフラム;ホイミ;メラ;ベホイミ;ルーラ;ギラ;トヘロス;リレミト;ラリホーマ;ザメハ;マホステ;アストロン;トラマナ;イオラ;ライデイン;ベホマ;ザオラル;ベホマラー;ベホマズン;ザオリク;ギガデイン;ミナデイン;パルプンテ;ギガソード"], ["c1", "クリフト", "ホイミ;スカラ;マヌーサ;キアリー;マホトーン;スクルト;ベホイミ;ザキ;ザオラル;ザラキ;ベホマ"], ["c2", "ブライ", "ヒャド;ルカニ;ラリホー;リレミト;マホカンタ;ルーラ;ヒャダルコ;ピオリム;インパス;ラナルータ;バイキルト;ルカナン;レミラーマ;マホトラ;ヒャダイン;メダパニ;マヒャド"], ["c3", "マーニャ", "メラ;ルカニ;ギラ;ルーラ;リレミト;イオ;ベギラマ;メラミ;メラゾーマ;イオラ;ベギラゴン;ドラゴラム;イオナズン"], ["c4", "ミネア", "ホイミ;キアリー;ラリホー;バギ;キアリク;ベホイミ;ラリホーマ;マホトラ;ザオラル;バギマ;ベホマ;フバーハ;バギクロス;メガザル"], ["c5", "ピサロ", "イオナズン;マヒャド;ベホマ;ムーンサルト;ドラゴンぎり;まじんぎり;ベホマラー;ルカナン;ラリホーマ;ドラゴラム;ルーラ;リレミト;トヘロス;トラマナ;ザオリク;バイキルト;メタルぎり;ザラキーマ;しんくうは;いてつく波動;ジコスパーク;マダンテ"]];
+const MG=[];MAGIC.forEach(([k,t,raw])=>raw.split(";").forEach((n,i)=>MG.push({id:k+i,k,t,n})));
+const IDEF=[["装備", "武器", "どくばり;ひのきのぼう;キラーピアス;しゅくふくのつえ;こんぼう;どうのつるぎ;せいなるナイフ;クロスボウ;くさりがま;ぎんのタロット;てつのおうぎ;どくがのナイフ;てつのやり;いかずちのつえ;ホーリーランス;ほほえみのつえ;せいぎのそろばん;てんばつのつえ;てつのツメ;はがねのつるぎ;はじゃのつるぎ;バトルアックス;まふうじのつえ;りりょくのつえ;まどろみのけん;ほのおのツメ;マグマのつえ;てんくうのつるぎ;はやぶさのけん;まじんのかなづち;こおりのやいば;あくまのツメ;ドラゴンキラー;デーモンスピア;もろばのつるぎ;きせきのつるぎ;てんくうのつるぎ(強化後);はかいのてっきゅう;みなごろしのけん;はぐれメタルのけん;グリンガムのムチ;まかいのつるぎ"], ["装備", "よろい", "ぬののふく;たびびとのふく;おどりこのふく;ステテコパンツ;きぬのローブ;かわのよろい;かわのドレス;くさりかたびら;けがわのコート;せいどうのよろい;みかわしのふく;てつのよろい;てつのまえかけ;やすらぎのローブ;はがねのよろい;まほうのほうい;ピンクのレオタード;スパンコールドレス;みずのはごろも;ドラゴンメイル;マジカルスカート;ふしぎなボレロ;ゾンビメイル;やいばのよろい;ひかりのドレス;てんしのレオタード;まじんのよろい;てんくうのよろい;はぐれメタルよろい;まかいのよろい"], ["装備", "たて", "かわのたて;うろこのたて;てつのたて;ドラゴンシールド;ちからのたて;ミラーシールド;ふうじんのたて;てんくうのたて;まかいのたて;はぐれメタルのたて"], ["装備", "かぶと", "かわのぼうし;ヘアバンド;きのぼうし;はねぼうし;きんのかみかざり;しあわせのぼうし;てつかぶと;てっかめん;てんくうのかぶと;まかいのかぶと;はぐれメタルヘルム;じゃしんのめん"], ["装備", "アクセサリー", "ほしふるうでわ;ほしのかけら;きんのブレスレット;いのりのゆびわ;あみタイツ;ちからのゆびわ;うさぎのしっぽ;メガンテのうでわ;メガザルのうでわ;まもりのルビー;いのちのゆびわ;しっぷうのバンダナ;ごうけつのうでわ;めがみのゆびわ;ゴスペルリング;しあわせのくつ"], ["道具", "道具", "やくそう;どくけしそう;せいすい;キメラのつばさ;まんげつそう;においぶくろ;ちからのたね;すばやさのたね;かしこさのたね;まもりのたね;いのちのきのみ;ふしぎなきのみ;とうぞくのカギ;まほうのカギ;さいごのカギ;まほうのせいすい;ラーのかがみ;おべんとう;うまのふん;せかいじゅのは;せかいじゅのしずく;ちいさなメダル;そらとぶくつ;せいじゃくのたま;ときのすな;へんげのつえ;けんじゃのいし;バロンのつのぶえ;モンスターずかん"], ["道具", "大事なもの", "おうごんのうでわ;さえずりのみつ;あやかしのふえ;てつのきんこ;おうじのてがみ;おうのてがみ;ぎんのめがみぞう;やみのランプ;かやくつぼ;じょうせんけん;しんじるこころ;せいなるたねび;たからのちず;パデキアのたね;パデキアのねっこ;かわきのいし;ガスのつぼ;せかいじゅのはな"], ["道具", "ちいさなメダル", "ちいさなメダル|集めた枚数（全69枚）"]];
+const GROUPS=["道具","武器","防具"];
+const ICATS=IDEF.map(d=>d[1]).concat("追加した項目");
+const BASE_ITEMS=[];IDEF.forEach(([g,c,raw])=>raw.split(";").forEach(x=>{let [n,m]=x.split("|");m=m||"";const lim=m.startsWith("!");if(lim)m=m.slice(1);BASE_ITEMS.push({id:"n:"+c+":"+n,g,c,n,m,lim,eq:g!=="道具"})}));
+const TODOS=[[1, "注意", "第1〜4章の宝箱・ちいさなメダル", "章が終わると、その章の主人公たちは第5章まで動かせません。", "各章の終わり", ""], [1, "お金", "第3章でトルネコのお金を銀行に預ける", "預けたお金は第5章で引き出せます。", "第3章の終わり", ""], [2, "注意", "1つしかない装備・道具を売らない", "宝箱やイベントでしか手に入らない装備は取り戻せないものがあります。", "クリアまで", ""], [3, "仲間", "ピサロを仲間にする（第6章）", "世界樹の花でロザリーを生き返らせると第6章が始まります。", "クリア後", ""]];
+const TIPS=[[1, "お金", "第3章でお金をためる", "トルネコの店や武器の売買でお金をため、銀行に預けます。", "第5章の装備代になります。"], [2, "レベル", "はぐれメタル・メタルスライムを倒す", "経験値が多い敵です。", "レベル99への近道です。"], [2, "町", "移民の町を発展させる", "世界各地で移民を誘うと町が発展し、店の品ぞろえが増えます。", "発展した店でしか買えない装備があります。"], [3, "能力", "種と木の実で能力を上げる", "ちから・すばやさなどの種で能力値が上がります。", "カンストの目標です。"]];
+const ISRC={"どくばり": "店：ハバリア（武器屋 第4章）・店：サラン（武器防具屋(要まほうのカギ) 第5章）・宝箱など：ロザリーヒル（宿屋タンス）・落とす：ライバーン", "ひのきのぼう": "店：狐が原（道具屋 第3章）・落とす：みならいあくま・落とす：ベロベロ・落とす：マッドルーパー・第2章ブライの初期装備", "キラーピアス": "店：ロザリーヒル（武器屋）・落とす：ガオン・落とす：くびながりゅう", "しゅくふくのつえ": "宝箱など：世界樹（2F宝箱）・落とす：ビビンバー", "こんぼう": "店：バトランド（武器屋）・店：サラン（武器屋）・店：レイクナバ（武器屋）・店：モンバーバラ（武器屋）・店：ブランカ（武器屋）・落とす：ヘルビートルなど", "どうのつるぎ": "店：バトランド（武器屋）・店：イムル（武器屋）・店：サラン（武器屋）・店：フレノール（武器屋）・店：レイクナバ（武器屋）・店：ボンモール（武器屋）など", "せいなるナイフ": "店：バトランド（武器屋）・店：イムル（武器屋）・店：サラン（武器屋）・店：テンペ（道具屋）・店：フレノール（武器屋）・店：レイクナバ（武器屋）など", "クロスボウ": "店：イムル（武器屋）・店：テンペ（道具屋）・店：フレノール（武器屋）・店：砂漠のバザー（武器屋 第2章）・店：レイクナバ（武器屋 第3章(バイト時に入荷で購入可)）・店：ボンモール（武器屋）など", "くさりがま": "店：バトランド（武器屋）・店：イムル（武器屋）・店：フレノール（武器屋）・店：砂漠のバザー（武器屋 第2章）・店：エンドール（武器屋）・店：レイクナバ（武器屋 第3章(バイト時に入荷で購入可)）など", "ぎんのタロット": "宝箱など：アッテムト鉱山（１F宝箱）・落とす：やつざきアニマル", "てつのおうぎ": "店：ハバリア（武器屋 第4章）・店：アネイル（武器屋）・落とす：バラクーダ", "どくがのナイフ": "店：砂漠のバザー（武器屋 第2章）・店：エンドール（武器屋）・店：ハバリア（武器屋 第4章）・店：アネイル（武器屋）・店：コナンベリー（武器屋）", "てつのやり": "店：イムル（武器屋）・店：フレノール（武器屋）・店：砂漠のバザー（武器屋 第2章）・店：エンドール（武器屋）・店：ボンモール（武器屋）・店：アネイル（武器屋）など", "いかずちのつえ": "宝箱など：フレノール南の洞くつ（B3F宝箱 (最後のカギ、B2F黄金の腕輪があった宝箱にスイッチ)）・宝箱など：デスキャッスル（最初のエレベータを動かさずに進んだ先4F宝箱）", "ホーリーランス": "店：砂漠のバザー（武器屋 第2章）・店：エンドール（武器屋）・店：ハバリア（武器屋 第4章）・店：アネイル（武器屋）・店：コナンベリー（武器屋）・店：ミントス（武器屋）など", "ほほえみのつえ": "カジノ景品：移民の町(第5段階)（3000枚）・宝箱など：闇の洞くつ（B3F宝箱）・落とす：ビッグスロース", "せいぎのそろばん": "店：エンドール（武器屋）・店：ミントス（武器屋）・落とす：グレートオーラス", "てんばつのつえ": "ちいさなメダル30枚の景品（メダル王）・メダル王褒美：30枚達成", "てつのツメ": "店：コロシアム（道具屋 第2章）・落とす：がいこつけんし・落とす：しりょうつかい", "はがねのつるぎ": "店：ボンモール（武器屋）・店：コナンベリー（武器屋）・店：ミントス（武器屋）・店：コーミズ（武器防具屋 第5章）・店：スタンシアラ（武器屋(北西、昼のみ営業)）・店：サラン（武器防具屋(要まほうのカギ) 第5章）など", "はじゃのつるぎ": "店：レイクナバ（武器屋 第3章(バイト時に入荷で購入可)）・店：ミントス（武器屋）・店：コーミズ（武器防具屋 第5章）・店：スタンシアラ（武器屋(北西、昼のみ営業)）・宝箱など：湖の塔（1F宝箱）・落とす：ダークアーマー", "バトルアックス": "店：コーミズ（武器防具屋 第5章）・店：スタンシアラ（武器屋(北西、昼のみ営業)）・店：スタンシアラ（武器屋(南西、夜のみ営業)）・店：サラン（武器防具屋(要まほうのカギ) 第5章）・店：ロザリーヒル（武器屋）・店：リバーサイド（武器屋）など", "まふうじのつえ": "宝箱など：王家の墓（B3F宝箱）・落とす：デビルプリンス", "りりょくのつえ": "店：スタンシアラ（武器屋(北西、昼のみ営業)）・店：サラン（武器防具屋(要まほうのカギ) 第5章）・落とす：ベレス", "まどろみのけん": "店：スタンシアラ（武器屋(南西、夜のみ営業)）・店：ロザリーヒル（武器屋）・店：リバーサイド（武器屋）・店：移民の町(第5段階)（武器屋）", "ほのおのツメ": "宝箱など：ガーデンブルグ（B1F宝箱 (2Fへの階段の裏に下り階段)）・宝箱など：移民の町(第4段階)（B3F毒沼の中央付近）・落とす：オーガー", "マグマのつえ": "宝箱など：サントハイム（1F宝箱 (バルザック戦後)）", "てんくうのつるぎ": "宝箱など：世界樹（5F右下の方）", "はやぶさのけん": "カジノ景品：エンドール（65000枚）・宝箱など：移民の町(最終段階)（堀の内側で城の外周、中央左にある木の裏）・第6章ピサロの初期装備", "まじんのかなづち": "宝箱など：魔神像（4F外にある宝箱）・落とす：ライノソルジャー", "こおりのやいば": "宝箱など：レイクナバ（武器屋B1F宝箱 (最後のカギ)）・落とす：シーライオン", "あくまのツメ": "宝箱など：クリア後ダンジョン前半（宿屋から4マップ、建物2F宝箱）", "ドラゴンキラー": "店：ロザリーヒル（武器屋）・店：リバーサイド（武器屋）・店：移民の町(第5段階)（武器屋）・落とす：ガーディアン", "デーモンスピア": "宝箱など：クリア後ダンジョン後半（森から1マップの洞窟、2Fタンス）・宝箱など：クリア後ダンジョン後半（教会→森→洞窟→崖と抜けた先の塔宝箱）・落とす：キルゲータ", "もろばのつるぎ": "宝箱など：エンドール（右下の防具屋1F宝箱 (城に左右の入口から入り、下り階段付近の魔法のカギの扉を抜けた先)）・落とす：ベルザブル・落とす：グレートライドン", "きせきのつるぎ": "ちいさなメダル38枚の景品（メダル王）・店：移民の町(第5段階)（武器屋）・メダル王褒美：38枚達成・宝箱など：移民の町(最終段階)（B1F宝箱）・落とす：ヘルバトラー", "てんくうのつるぎ(強化後)": "宝箱など：天空城（マスタードラゴンに話しかける）", "はかいのてっきゅう": "店：移民の町(第5段階)（武器屋）", "みなごろしのけん": "宝箱など：コナンベリー（宿屋2F宝箱 (最後のカギ)）", "はぐれメタルのけん": "宝箱など：滝の流れる洞くつ（B5F宝箱 (最後のカギ、乾きの石)）", "グリンガムのムチ": "ちいさなメダル60枚の景品（メダル王）・メダル王褒美：60枚達成", "まかいのつるぎ": "【クリア後ボス】エッグラ＆チキーラ撃破景品", "ぬののふく": "店：サラン（防具屋）・宝箱など：イムル（宿屋1Fタンス）・宝箱など：フレノール（宿屋2Fタンス）・宝箱など：ブランカ（1F右の方にあるタンス）・宝箱など：サラン（南東の民家タンス (魔法のカギ)）・落とす：リリパットなど", "たびびとのふく": "店：サラン（防具屋）・店：レイクナバ（防具屋）・店：モンバーバラ（防具屋）・宝箱など：モンバーバラ（宿屋の建物2Fタンス）・宝箱など：コナンベリー（左下の民家タンス）・落とす：アローインプなど", "おどりこのふく": "店：ガーデンブルグ（防具屋）・宝箱など：キングレオ（2Fタンス）・落とす：ミミック・落とす：エレフローパー・第4章マーニャの初期装備", "ステテコパンツ": "宝箱など：きつねヶ原（村長の家タンス）・宝箱など：コナンベリー（入口側の船地下タンス (昼)）・宝箱など：クリア後ダンジョン後半（森から1マップの洞窟、2Fタンス）・落とす：ランプのまおう", "きぬのローブ": "店：モンバーバラ（防具屋）・宝箱など：エンドール城下町（売り店舗2Fタンス）・宝箱など：モンバーバラ（劇場地下の控え室タンス）・落とす：プレシオドン・第2章アリーナの初期装備・第4章ミネアの初期装備", "かわのよろい": "店：バトランド（防具屋）・店：サラン（防具屋）・店：テンペ（道具屋）・店：砂漠のバザー（防具屋 第2章）・店：レイクナバ（防具屋）・店：ブランカ（防具屋）など", "かわのドレス": "店：モンバーバラ（防具屋）・店：コーミズ（道具屋）・店：ハバリア（防具屋）・店：ガーデンブルグ（防具屋）・宝箱など：ガーデンブルグ（2Fタンス）・落とす：アームライオン", "くさりかたびら": "店：バトランド（防具屋）・店：イムル（防具屋）・店：フレノール（道具屋）・店：砂漠のバザー（防具屋 第2章）・店：エンドール（防具屋）・店：レイクナバ（防具屋）など", "けがわのコート": "店：ハバリア（防具屋）・店：ボンモール（防具屋 第5章）・店：アネイル（防具屋）・宝箱など：移民の町(第4段階)（B1Fツボ）・落とす：イエティ・落とす：ベンガルなど", "せいどうのよろい": "店：イムル（防具屋）・店：フレノール（道具屋）・店：砂漠のバザー（防具屋 第2章）・店：エンドール（防具屋）・店：レイクナバ（防具屋）・店：ボンモール（防具屋 第5章）など", "みかわしのふく": "店：エンドール（防具屋(南東の建物) 第5章）・店：コーミズ（武器防具屋 第5章）・店：スタンシアラ（防具屋）・店：サラン（武器防具屋(要まほうのカギ) 第5章）・店：海辺の村（防具屋）・店：ガーデンブルグ（防具屋）など", "てつのよろい": "店：イムル（防具屋）・店：エンドール（防具屋）・店：ハバリア（防具屋）・店：ボンモール（防具屋 第5章）・店：アネイル（防具屋）・店：コナンベリー（防具屋）など", "てつのまえかけ": "店：エンドール（防具屋）・店：ミントス（防具屋）・落とす：オックスベア", "やすらぎのローブ": "宝箱など：パデキアの洞くつ（B2F宝箱）・宝箱など：クリア後ダンジョン前半（宿屋から4マップ、建物B1F宝箱 (下の台の上から水の上を歩く)）・落とす：ジャイアントバット", "はがねのよろい": "店：ミントス（防具屋）・店：コーミズ（武器防具屋 第5章）・店：スタンシアラ（防具屋）・店：ロザリーヒル（防具屋）・店：海辺の村（防具屋）・店：移民の町(第5段階)（防具屋）など", "まほうのほうい": "店：スタンシアラ（防具屋）・店：ロザリーヒル（防具屋）・店：海辺の村（防具屋）・店：ゴッドサイド（防具屋）・店：リバーサイド（道具屋）", "ピンクのレオタード": "店：ガーデンブルグ（防具屋）・宝箱など：エンドール（城3F宝箱 (夜、魔法のカギ)）・落とす：よるのていおう・落とす：パンドラボックス", "スパンコールドレス": "店：移民の町(第4段階)（防具屋）・カジノ景品：エンドール（2500枚）", "みずのはごろも": "店：エルフの里（防具屋）・店：移民の町(第4段階)（防具屋）・店：移民の町(第5段階)（防具屋）・宝箱など：闇の洞くつ（B4F宝箱）", "ドラゴンメイル": "店：スタンシアラ（防具屋）・店：ロザリーヒル（防具屋）・店：ゴッドサイド（防具屋）・店：リバーサイド（道具屋）・店：移民の町(第5段階)（防具屋）・落とす：ブルデビル", "マジカルスカート": "ちいさなメダル25枚の景品（メダル王）・メダル王褒美：25枚達成・カジノ景品：移民の町(第5段階)（1000枚）", "ふしぎなボレロ": "宝箱など：天空への塔（3F宝箱）・落とす：ブラックマージ", "ゾンビメイル": "宝箱など：北東の封印のほこら（3F宝箱）・落とす：しにがみ・落とす：スモールグール・落とす：ゾンビソルジャー・第6章ピサロの初期装備", "やいばのよろい": "店：エンドール（防具屋(南東の建物) 第5章）・店：ゴッドサイド（防具屋）・落とす：ネクロバルサ", "ひかりのドレス": "宝箱など：闇の洞くつ（B1F宝箱）・落とす：だいまどう", "てんしのレオタード": "店：移民の町(第5段階)（武器屋）・宝箱など：クリア後ダンジョン後半（森から1マップの洞窟、左上の階段から進んだ3F宝箱）", "まじんのよろい": "宝箱など：闇の洞くつ（B2F宝箱）・落とす：てっきゅうまじん・落とす：オーガキング", "てんくうのよろい": "宝箱など：海鳴りのほこら（B1F宝箱）", "はぐれメタルよろい": "店：エンドール（防具屋(南東の建物) 第5章）", "まかいのよろい": "【クリア後ボス】エッグラ＆チキーラ撃破景品", "かわのたて": "店：バトランド（防具屋）・店：サラン（防具屋）・店：砂漠のバザー（防具屋 第2章）・店：レイクナバ（防具屋）・店：ハバリア（防具屋）・店：ブランカ（防具屋）など", "うろこのたて": "店：バトランド（防具屋）・店：イムル（防具屋）・店：砂漠のバザー（防具屋 第2章）・店：エンドール（防具屋）・店：ハバリア（防具屋）・店：ブランカ（防具屋）など", "てつのたて": "店：イムル（防具屋）・店：エンドール（防具屋）・店：ボンモール（防具屋 第5章）・店：アネイル（防具屋）・店：コナンベリー（防具屋）・店：ミントス（防具屋）など", "ドラゴンシールド": "店：ゴッドサイド（防具屋）・店：リバーサイド（道具屋）・宝箱など：バコタのアジト（B2F宝箱）・宝箱など：天空への塔（4F宝箱）・落とす：グリーンドラゴン・落とす：アンドレアル", "ちからのたて": "店：エルフの里（防具屋）・店：移民の町(第4段階)（防具屋）", "ミラーシールド": "宝箱など：架け橋の塔（B7F宝箱 (塔の下から数えると3F)）・宝箱など：移民の町(最終段階)（B1F宝箱）", "ふうじんのたて": "店：移民の町(第5段階)（防具屋）・宝箱など：デスパレス（左上のB1F宝箱 (2F左上の階段を下り、外に出て左上を目指す)）", "てんくうのたて": "宝箱など：ガーデンブルグ（B1F宝箱 (最後のカギ)）", "まかいのたて": "【クリア後ボス】エッグラ＆チキーラ撃破景品", "はぐれメタルのたて": "ちいさなメダル52枚の景品（メダル王）・メダル王褒美：52枚達成", "かわのぼうし": "店：バトランド（防具屋）・店：サラン（防具屋）・店：レイクナバ（防具屋）・店：モンバーバラ（防具屋）・店：ブランカ（防具屋）・宝箱など：テンペ（右にある民家のタンス）など", "ヘアバンド": "店：モンバーバラ（防具屋）・宝箱など：移民の町(第2段階)（右上の民家のタンス）", "きのぼうし": "店：バトランド（防具屋）・店：イムル（防具屋）・店：フレノール（道具屋）・店：砂漠のバザー（防具屋 第2章）・店：エンドール（道具屋）・店：ブランカ（防具屋）など", "はねぼうし": "店：コーミズ（道具屋）・店：ハバリア（防具屋）・店：ボンモール（防具屋 第5章）・店：アネイル（防具屋）・店：コナンベリー（防具屋）・宝箱など：サントハイム（3Fアリーナの部屋のタンス）など", "きんのかみかざり": "店：コナンベリー（防具屋）・店：ミントス（防具屋）・店：ガーデンブルグ（防具屋）・宝箱など：大灯台（5F宝箱）・落とす：メタルスライム・落とす：ミステリドールなど", "しあわせのぼうし": "ちいさなメダル43枚の景品（メダル王）・メダル王褒美：43枚達成・落とす：はぐれメタル", "てつかぶと": "店：ミントス（防具屋）・店：スタンシアラ（防具屋）・店：ロザリーヒル（防具屋）・店：海辺の村（防具屋）・店：リバーサイド（道具屋）・宝箱など：バトランド（1F宝箱 (盗賊のカギ)）など", "てっかめん": "店：コーミズ（武器防具屋 第5章）・店：サラン（武器防具屋(要まほうのカギ) 第5章）・店：ロザリーヒル（防具屋）・店：ゴッドサイド（防具屋）・店：リバーサイド（道具屋）・店：移民の町(第4段階)（防具屋）など", "てんくうのかぶと": "宝箱など：スタンシアラ（パノンを先頭にして王と話す）", "まかいのかぶと": "【クリア後ボス】エッグラ＆チキーラ撃破景品", "はぐれメタルヘルム": "カジノ景品：移民の町(第5段階)（100000枚）・落とす：メタルキング", "じゃしんのめん": "宝箱など：滝の流れる洞くつ（B4F宝箱 (最後のカギ、乾きの石)）・宝箱など：クリア後ダンジョン前半（宿屋から2マップ、最初の溶岩のマップ宝箱）・落とす：ミニデーモン・落とす：ヌーデビル", "ほしふるうでわ": "カジノ景品：エンドール（10000枚）・宝箱など：移民の町(最終段階)（B3F宝箱）", "ほしのかけら": "店：移民の町(第3段階)（装飾品屋）・宝箱など：デスパレス（B1Fツボ）", "きんのブレスレット": "店：移民の町(第3段階)（装飾品屋）・店：移民の町(第4段階)（装飾品屋）・カジノ景品：エンドール（1000枚）・宝箱など：リバーサイド（右上の民家タンス）・落とす：ブラッドハンド", "いのりのゆびわ": "カジノ景品：エンドール（500枚）・宝箱など：ブランカ（1F宝箱 (最後のカギ)）・宝箱など：デスパレス（B1Fツボ）・落とす：カロン・落とす：バアラック・落とす：フロッグキング", "あみタイツ": "宝箱など：エンドール（城3F宝箱 (夜、魔法のカギ)）・宝箱など：海辺の村（井戸の中にあるタンス）", "ちからのゆびわ": "ちいさなメダル15枚の景品（メダル王）・店：移民の町(第4段階)（装飾品屋）・メダル王褒美：15枚達成・宝箱など：クリア後ダンジョン前半（入口から4マップ目(右側)、いかだのマップの宝箱）", "うさぎのしっぽ": "店：移民の町(第3段階)（装飾品屋）・店：移民の町(第4段階)（装飾品屋）・宝箱など：移民の町(第1段階)（小屋の脇にあるタル）", "メガンテのうでわ": "カジノ景品：移民の町(第5段階)（500枚）・宝箱など：デスパレス（B1F墓の前 (会議室前から飛び降り、右の方にある階段を下りる)）", "メガザルのうでわ": "ちいさなメダル34枚の景品（メダル王）・店：移民の町(第4段階)（装飾品屋）・メダル王褒美：34枚達成・宝箱など：天空への塔（二度目のエレベーターでの大移動の先のフロア宝箱）・宝箱など：クリア後ダンジョン後半（森から1マップの洞窟、3F宝箱）・落とす：プラチナキング", "まもりのルビー": "ちいさなメダル20枚の景品（メダル王）・メダル王褒美：20枚達成・宝箱など：移民の町(最終段階)（B1F宝箱）・宝箱など：クリア後ダンジョン後半（教会→森→洞窟→崖と抜けた先の塔宝箱）・落とす：いどまねき", "いのちのゆびわ": "宝箱など：クリア後ダンジョン後半（教会→森→洞窟と抜けた先の崖宝箱）", "しっぷうのバンダナ": "店：移民の町(第4段階)（装飾品屋）・宝箱など：バコタのアジト（B3Fタンス）", "ごうけつのうでわ": "ちいさなメダル47枚の景品（メダル王）・店：移民の町(第5段階)（武器屋）・メダル王褒美：47枚達成・宝箱など：闇の洞くつ（B4F宝箱）・落とす：デーモンレスラー", "めがみのゆびわ": "宝箱など：角笛の祠（B3F宝箱）", "ゴスペルリング": "カジノ景品：移民の町(第5段階)（250000枚）", "しあわせのくつ": "宝箱など：クリア後ダンジョン前半（宿屋から3マップ、2番目の溶岩のマップ宝箱）", "やくそう": "店：バトランド（道具屋）・店：イムル（道具屋）・店：サラン（防具屋）・店：テンペ（道具屋）・店：フレノール（道具屋）・店：砂漠のバザー（道具屋 第2章）など", "どくけしそう": "店：バトランド（道具屋）・店：イムル（道具屋）・店：テンペ（道具屋）・店：フレノール（道具屋）・店：砂漠のバザー（道具屋 第2章）・店：エンドール（道具屋）など", "せいすい": "店：バトランド（道具屋）・店：イムル（道具屋）・店：砂漠のバザー（道具屋 第2章）・店：エンドール（道具屋）・店：レイクナバ（道具屋）・店：ボンモール（道具屋）など", "キメラのつばさ": "店：テンペ（道具屋）・店：フレノール（道具屋）・店：砂漠のバザー（道具屋 第2章）・店：エンドール（道具屋）・店：レイクナバ（道具屋）・店：ボンモール（道具屋）など", "まんげつそう": "店：砂漠のバザー（道具屋 第2章）・店：エンドール（道具屋）・店：ハバリア（道具屋）・店：アネイル（道具屋）・店：コナンベリー（道具屋）・店：ミントス（道具屋）など", "においぶくろ": "店：スタンシアラ（道具屋）・店：ロザリーヒル（道具屋）・店：海辺の村（道具屋）・店：ゴッドサイド（道具屋）・店：移民の町(第2段階)（道具屋）・店：移民の町(第3段階)（道具屋）など", "ちからのたね": "宝箱など：山奥の村（地下のツボ）・宝箱など：バトランド（二階建ての民家1F宝箱）・宝箱など：湖の塔（3F宝箱）・宝箱など：砂漠のバザー（ツボ）・宝箱など：さえずりの塔（3F宝箱）・宝箱など：モンバーバラ（劇場地下の控え室ツボ）など", "すばやさのたね": "宝箱など：古井戸の底（B1Fツボ）・宝箱など：サラン（武器屋のタル）・宝箱など：テンペ（左にある民家のタル）・宝箱など：砂漠のバザー（テントの中のツボ）・宝箱など：フレノール南の洞くつ（B1F宝箱）・宝箱など：アネイル（民家ツボ）など", "かしこさのたね": "宝箱など：ミントス（宿屋2Fツボ）・宝箱など：ガーデンブルグ（1Fタンス）・宝箱など：移民の町(第4段階)（迎賓館1Fツボ）・落とす：あんこくつむり", "まもりのたね": "宝箱など：湖の塔（1F宝箱）・宝箱など：エンドール城下町（宿屋1Fタル）・宝箱など：大灯台（1F宝箱）・宝箱など：ミントス（右下の民家の脇にあるタル）・宝箱など：バコタのアジト（B2F宝箱）・宝箱など：移民の町(第2段階)（右上の民家のツボ）など", "いのちのきのみ": "宝箱など：古井戸の底（B1F宝箱）・宝箱など：テンペ（奥の墓の裏）・宝箱など：フレノール（教会の奥の畑 (セーブしてロード、もしくは全滅)）・宝箱など：エンドール城（B1F宝箱）・宝箱など：ボンモール（防具屋タル）・宝箱など：コーミズ（エドガンの墓の前）など", "ふしぎなきのみ": "宝箱など：サントハイム（1Fゴンの部屋ツボ (盗賊のカギ)）・宝箱など：コーミズ（エドガンの家1Fツボ）・宝箱など：アッテムト鉱山（１Fツボ）・宝箱など：ハバリアからの船（地下タル）・宝箱など：ソレッタ（南東にいる老人付近のタル）・宝箱など：コーミズ西の洞くつ（B5Fツボ (5章で行けるようになる隠し部屋)）など", "まほうのカギ": "宝箱など：コーミズ西の洞くつ（B5F宝箱 (5章で行けるようになる隠し部屋)）", "さいごのカギ": "宝箱など：ガーデンブルグ（女王からもらう）", "まほうのせいすい": "カジノ景品：エンドール（30枚）・宝箱など：フレノール南の洞くつ（B2F宝箱）・宝箱など：大灯台（3F宝箱）・宝箱など：スタンシアラ（右上の民家ツボ）・宝箱など：スタンシアラ（1F厨房のツボ）・宝箱など：エスターク神殿（1F宝箱）など", "ラーのかがみ": "カジノ景品：移民の町(第5段階)（10000枚）・落とす：マネマネ", "おべんとう": "宝箱など：砂漠の宿屋（ツボ）・宝箱など：移民の町(第4段階)（迎賓館1Fツボ）", "うまのふん": "店：狐が原（道具屋 第3章）・宝箱など：砂漠のバザー（ツボ）・宝箱など：きつねヶ原（道具屋ツボ）・宝箱など：ボンモール（B1Fツボ (最後のカギ)）・宝箱など：移民の町(第4段階)（B2Fタル）・宝箱など：クリア後ダンジョン後半（森から1マップの洞窟、2Fツボ）など", "せかいじゅのは": "宝箱など：世界樹（葉の上 (どの階でもいい、全員合わせて一枚しか持てない)）・宝箱など：デスキャッスル（最初のエレベータを動かさずに進んだ先4F宝箱）・宝箱など：クリア後ダンジョン前半（入口から4マップ目(右側)、いかだのマップの宝箱）", "せかいじゅのしずく": "宝箱など：世界樹（4F宝箱）・宝箱など：天空への塔（一度エレベーターで大きく移動した後のフロア宝箱）・宝箱など：天空城（2Fミニデーモン (1つも持っていない場合何度でももらえる)）", "ちいさなメダル": "各地の宝箱・タンス・つぼ・井戸など（全69枚）", "そらとぶくつ": "宝箱など：古井戸の底（B2F宝箱）", "せいじゃくのたま": "宝箱など：コーミズ西の洞くつ（B4F宝箱）・落とす：ピサロナイト", "ときのすな": "宝箱など：滝の流れる洞くつ（B2F宝箱 (魔法のカギ、乾きの石)）", "へんげのつえ": "宝箱など：王家の墓（B1F宝箱）", "けんじゃのいし": "宝箱など：デスキャッスル（2Fテラス宝箱 (最初のエレベーターを動かさずに進み4Fに上がり、階段から右に3つ目の像を動かす)）", "バロンのつのぶえ": "宝箱など：角笛の祠（B2F宝箱）", "おうごんのうでわ": "宝箱など：フレノール南の洞くつ（B2F宝箱）", "さえずりのみつ": "宝箱など：さえずりの塔（5Fエルフのいたところ (マローニの話を聞いてくる)）", "あやかしのふえ": "宝箱など：サントハイム（1F宝箱 (バルザック戦後)）", "てつのきんこ": "宝箱など：レイクナバ北の洞くつ（B5F）", "おうじのてがみ": "宝箱など：ボンモール（王子からもらう (話を聞いた後、夜に武器屋の裏に行く)）", "おうのてがみ": "宝箱など：エンドール（王からもらう (王子の手紙をモニカ姫の前で使う)）", "ぎんのめがみぞう": "宝箱など：女神像の洞くつ（B4F宝箱）", "やみのランプ": "宝箱など：コーミズ西の洞くつ（B4F宝箱）", "かやくつぼ": "宝箱など：アッテムト鉱山（B2F宝箱）", "じょうせんけん": "宝箱など：キングレオ（地下宝箱）", "しんじるこころ": "宝箱など：裏切りの洞くつ（B3F宝箱）", "せいなるたねび": "宝箱など：大灯台（4F宝箱）", "たからのちず": "宝箱など：ミントス（ヒルトンからもらう）", "パデキアのたね": "宝箱など：パデキアの洞くつ（B3F宝箱）", "パデキアのねっこ": "宝箱など：ソレッタ（王にパデキアの種を渡す）", "かわきのいし": "宝箱など：海辺の村（宿屋の外周、右下端から右下に5、6キャラ分の地点 (昼)）", "ガスのつぼ": "宝箱など：エスターク神殿（1F宝箱 (エスターク撃破後)）"};
+const JOB_SRC=["バトランド・イムル・湖の塔", "サントハイム・エンドール", "レイクナバ・エンドール", "ボンモール・エンドール", "コーミズ・キングレオ", "第5章の各地", "気球の設計図・ガスのつぼ", "天空への塔・各地", "天空への塔", "エスターク神殿", "デスキャッスル", "世界樹・ロザリーヒル", "ロザリーヒル", "クリア後ダンジョン", "移民の町", "各地", "メダル王"];
+const MSRC={"c00": "勇者が最初から覚えている", "c01": "勇者がLv2で覚える", "c02": "勇者がLv3で覚える", "c03": "勇者がLv5で覚える", "c04": "勇者がLv7で覚える", "c05": "勇者がLv9で覚える", "c06": "勇者がLv11で覚える", "c07": "勇者がLv13で覚える", "c08": "勇者がLv15で覚える", "c09": "勇者がLv17で覚える", "c010": "勇者がLv19で覚える", "c011": "勇者がLv21で覚える", "c012": "勇者がLv21で覚える", "c013": "勇者がLv23で覚える", "c014": "勇者がLv25で覚える", "c015": "勇者がLv27で覚える", "c016": "勇者がLv28で覚える", "c017": "勇者がLv30で覚える", "c018": "勇者がLv32で覚える", "c019": "勇者がLv33で覚える", "c020": "勇者がLv34で覚える", "c021": "勇者がLv37で覚える", "c022": "勇者がLv39で覚える", "c023": "勇者がLv50で覚える", "c10": "クリフトが最初から覚えている", "c11": "クリフトがLv4で覚える", "c12": "クリフトがLv6で覚える", "c13": "クリフトがLv8で覚える", "c14": "クリフトがLv12で覚える", "c15": "クリフトがLv14で覚える", "c16": "クリフトがLv16で覚える", "c17": "クリフトがLv18で覚える", "c18": "クリフトがLv21で覚える", "c19": "クリフトがLv24で覚える", "c110": "クリフトがLv27で覚える", "c20": "ブライが最初から覚えている", "c21": "ブライがLv3で覚える", "c22": "ブライがLv5で覚える", "c23": "ブライがLv7で覚える", "c24": "ブライがLv8で覚える", "c25": "ブライがLv9で覚える", "c26": "ブライがLv11で覚える", "c27": "ブライがLv14で覚える", "c28": "ブライがLv15で覚える", "c29": "ブライがLv17で覚える", "c210": "ブライがLv19で覚える", "c211": "ブライがLv21で覚える", "c212": "ブライがLv23で覚える", "c213": "ブライがLv25で覚える", "c214": "ブライがLv27で覚える", "c215": "ブライがLv30で覚える", "c216": "ブライがLv32で覚える", "c30": "マーニャが最初から覚えている", "c31": "マーニャがLv3で覚える", "c32": "マーニャがLv7で覚える", "c33": "マーニャがLv8で覚える", "c34": "マーニャがLv9で覚える", "c35": "マーニャがLv11で覚える", "c36": "マーニャがLv14で覚える", "c37": "マーニャがLv19で覚える", "c38": "マーニャがLv22で覚える", "c39": "マーニャがLv23で覚える", "c310": "マーニャがLv30で覚える", "c311": "マーニャがLv30で覚える", "c312": "マーニャがLv36で覚える", "c40": "ミネアが最初から覚えている", "c41": "ミネアがLv3で覚える", "c42": "ミネアがLv5で覚える", "c43": "ミネアがLv8で覚える", "c44": "ミネアがLv10で覚える", "c45": "ミネアがLv13で覚える", "c46": "ミネアがLv16で覚える", "c47": "ミネアがLv16で覚える", "c48": "ミネアがLv20で覚える", "c49": "ミネアがLv23で覚える", "c410": "ミネアがLv26で覚える", "c411": "ミネアがLv29で覚える", "c412": "ミネアがLv32で覚える", "c413": "ミネアがLv35で覚える", "c50": "ピサロが最初から覚えている", "c51": "ピサロが最初から覚えている", "c52": "ピサロが最初から覚えている", "c53": "ピサロが最初から覚えている", "c54": "ピサロが最初から覚えている", "c55": "ピサロが最初から覚えている", "c56": "ピサロが最初から覚えている", "c57": "ピサロが最初から覚えている", "c58": "ピサロが最初から覚えている", "c59": "ピサロが最初から覚えている", "c510": "ピサロが最初から覚えている", "c511": "ピサロが最初から覚えている", "c512": "ピサロが最初から覚えている", "c513": "ピサロが最初から覚えている", "c514": "ピサロが最初から覚えている", "c515": "ピサロがLv36で覚える", "c516": "ピサロがLv40で覚える", "c517": "ピサロがLv42で覚える", "c518": "ピサロがLv44で覚える", "c519": "ピサロがLv46で覚える", "c520": "ピサロがLv53で覚える", "c521": "ピサロがLv60で覚える"};
+const MDEF={};
+const lvStr=()=>{const a=CHARS.map(([k])=>+((S.st[k]||{}).lv)||1);return a.length>4?"平均"+Math.round(a.reduce((x,y)=>x+y,0)/a.length):a.join("/")};
+/* ---------- 状態 ---------- */
+const LSK="dq4-tracker-v1";
+const blank=()=>({log:[],jobs:{},st:{},mg:{},items:{},tgt:{},ren:{},custom:[],hid:{},td:{},tp:{},x:{},opt:{},mt:{goals:["","",""],rows:[]},ts:0});
+let S=blank();
+try{const x=JSON.parse(localStorage.getItem(LSK)||"null");if(x)S=Object.assign(blank(),x)}catch(e){}
+/* 旧版（道具27種・番号のID）の記録を引き継ぐ */
+function migrate(){return false}
+migrate();
+const ITEMS=()=>BASE_ITEMS.filter(b=>!S.hid[b.id]).concat((S.custom||[]).map(c=>Object.assign({g:c.g||"道具",m:"",eq:(c.g||"道具")!=="道具"},c)));
+const iname=it=>S.ren[it.id]||it.n;
+/* 入手できる上限 */
+const LIMIT={"ちいさなメダル": 69};
+const PAIR={};
+function limitOf(it){
+  if(PAIR[it.n]){const o=BASE_ITEMS.find(b=>b.n===PAIR[it.n]);return o&&(S.items[o.id]||0)>0?{n:0,k:"二択"}:{n:1,k:"二択"}}
+  if(LIMIT[it.n]!=null)return {n:LIMIT[it.n],k:"上限"};
+  if(LIMIT[it.n])return {n:LIMIT[it.n],k:"上限"};return {n:1,k:""};const t=ISRC[it.n];
+  if(/店|盗む|落とす|ドロップ|町|村|ドワーフ王国/.test(t))return {n:99,k:""};
+  const n=t.replace(/（.*?）/g,"").split(/[・。、]/).filter(x=>x.trim()).length;return {n:Math.max(1,Math.min(99,n)),k:"上限（推定）"}}
+const iDef=it=>it.eq&&S.opt.eq1?Math.min(1,limitOf(it).n):limitOf(it).n;
+const itgt=it=>S.tgt[it.id]!=null?S.tgt[it.id]:iDef(it);
+
+let docRef=null,saveTimer=null;
+const clone=o=>JSON.parse(JSON.stringify(o));
+let C=clone(S);
+function save(){const n=diffs(C,S).length;if(!n){persist();C=clone(S)}updBar(n)}
+function persist(){S.ts=Date.now();try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}
+  clearTimeout(saveTimer);if(docRef)saveTimer=setTimeout(()=>{docRef.set({state:JSON.stringify(S)}).then(()=>$("sync").textContent="保存先：アカウント（同期済み）").catch(()=>$("sync").textContent="保存先：この端末（同期に失敗）")},700)}
+const unwrap=s=>{if(!s)return null;if(typeof s.data==="function")return s.data();if(s.data&&typeof s.data==="object")return s.data;return s};
+(async()=>{try{
+  if(!window.claude||!claude.use){$("sync").textContent="保存先：この端末";return}
+  const timer=setTimeout(()=>{if(!docRef)$("sync").textContent="保存先：この端末"},10000);
+  const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+  if(!d||!u){clearTimeout(timer);$("sync").textContent="保存先：この端末";return}
+  const id=await u.id();const ref=d.collection("data/users/"+id).doc("progress");
+  const v=unwrap(await ref.get());clearTimeout(timer);docRef=ref;
+  if(v&&v.state){const r=JSON.parse(v.state);if((r.ts||0)>(S.ts||0)){S=Object.assign(blank(),r);C=clone(S);try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}renderAll()}else if((S.ts||0)>(r.ts||0))persist()}
+  else if(S.ts)persist();
+  $("sync").textContent="保存先：アカウント（同期済み）";
+}catch(e){$("sync").textContent="保存先：この端末"}})();
+
+/* ---------- 集計 ---------- */
+const jobSum=()=>{let a=0;const per={};JCH.forEach(([k])=>{const n=JOBS.filter((_,i)=>(S.jobs[k]||{})[i]).length;per[k]=n;a+=n});return {a,b:JCH.length*JOBS.length,per}};
+/* レベルは上限に届いていなくても、Lv1→0%・上限→100% の割合で進捗に入れる */
+const statSum=()=>{let a=0;CHARS.forEach(([k])=>{const st=S.st[k]||{};STATS.forEach(([s,,mx])=>{const v=Math.min(mx,+st[s]||0);a+=s==="lv"?Math.max(0,v-1)/(mx-1):v/mx})});return {a,b:CHARS.length*STATS.length}};
+const magSum=()=>{const g={};MAGIC.forEach(([k,t])=>g[k]=[t,0,0]);MG.forEach(m=>{g[m.k][2]++;if(S.mg[m.id])g[m.k][1]++});const a=MG.filter(m=>S.mg[m.id]).length;return {a,b:MG.length,g}};
+const itemSum=()=>{let n=0,t=0,k=0;const grp={};ITEMS().forEach(it=>{const g=itgt(it),v=Math.min(g,S.items[it.id]||0);n+=g?v/g:1;t+=1;if(v>=g)k++;const G=grp[it.c]||(grp[it.c]=[0,0]);if(v>=g)G[0]++;G[1]++});return {n,t,k,len:ITEMS().length,grp}};
+function xSum(){const x=S.x||{};const parts=[];
+  const pair=(l,a,b)=>{if(+b>0)parts.push([l,Math.min(+a||0,+b),+b])};
+  const gT=+x.gilT||999999;parts.push(["ゴールド",Math.min(+x.gil||0,gT),gT]);
+  const p=parts.reduce((a,q)=>a+q[1]/q[2],0)/parts.length*100;return {parts,p}}
+function bar(label,a,b){return `<div><div class="row"><span>${esc(label)}</span><b>${a.toLocaleString()} / ${b.toLocaleString()}</b></div><div class="bar"><i style="width:${pct(a,b)}%"></i></div></div>`}
+function ring(p){const R=40,C=2*Math.PI*R;return `<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--chip)" stroke-width="9"/>${p>0?`<circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--acc)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}"/>`:""}</svg><b>${Math.floor(p)}%</b></div>`}
+
+/* ---------- 進捗 ---------- */
+function renderProg(){
+  const j=jobSum(),s=statSum(),m=magSum(),i=itemSum(),x=xSum();
+  const P=[pct(j.a,j.b),pct(s.a,s.b),pct(m.a,m.b),pct(i.n,i.t)];
+  $("totalPct").textContent=(P.reduce((a,b)=>a+b,0)/P.length).toFixed(1)+"%";
+  const g=(p,t,n)=>`<div class="gt">${ring(p)}<div class="t">${t}</div><div class="n">${n}</div></div>`;
+  const lv=lvStr();
+  $("goals").innerHTML=g(P[0],"ストーリー",`${j.a}/${j.b}`)+g(P[1],"レベル・能力",`Lv ${lv}`)+g(P[2],"呪文",`${m.a}/${m.b}`)+g(P[3],"アイテム",`${i.k}/${i.len}種`);
+  $("jobSum").innerHTML=JCH.map(([k,n])=>bar(n,j.per[k],JOBS.length)).join("");
+  $("magSum").innerHTML=MAGIC.map(([k])=>bar(m.g[k][0],m.g[k][1],m.g[k][2])).join("");
+  $("xSum").innerHTML=x.parts.map(([l,a,b])=>bar(l,a,b)).join("");
+  $("itemCat").innerHTML=ICATS.filter(c=>i.grp[c]).map(c=>bar(c,i.grp[c][0],i.grp[c][1])).join("");
+  const left=TODOS.map((t,i)=>[t,i]).filter(([t,i])=>!tdDone(t,i));
+  $("todoNext").innerHTML=left.length?left.slice(0,3).map(([t])=>`<li><span>${esc(t[2])}</span><span class="pill w">${esc(t[4])}</span></li>`).join("")+(left.length>3?`<li><span class="note">ほか ${left.length-3} 件は「時限TODO」タブ</span></li>`:""):`<li><span>取り逃しやすい項目はすべて済みました。</span><span class="pill ok">完了</span></li>`;
+}
+
+
+const STORY=[
+[1,"バトランド",/バトランド/],
+[1,"イムル",/イムル/],
+[1,"古井戸",/古井戸/],
+[1,"湖の塔",/湖の塔/],
+[1,"サントハイム",/サントハイム/],
+[1,"テンペ",/テンペ/],
+[1,"フレノール",/フレノール(?!南)/],
+[1,"フレノール南の洞くつ",/フレノール南の洞くつ/],
+[1,"さえずりの塔",/さえずりの塔/],
+[1,"エンドール",/エンドール/],
+[1,"コロシアム",/コロシアム/],
+[1,"レイクナバ",/レイクナバ(?!北)/],
+[1,"レイクナバ北の洞くつ",/レイクナバ北の洞くつ/],
+[1,"ボンモール",/ボンモール/],
+[1,"狐が原",/狐が原|きつねヶ原/],
+[1,"モンバーバラ",/モンバーバラ/],
+[1,"コーミズ",/コーミズ(?!西)/],
+[1,"コーミズ西の洞くつ",/コーミズ西の洞くつ/],
+[1,"ハバリア",/ハバリア/],
+[1,"王家の墓",/王家の墓/],
+[1,"キングレオ",/キングレオ/],
+[2,"山奥の村",/山奥の村/],
+[2,"ブランカ",/ブランカ/],
+[2,"砂漠の宿屋",/砂漠の宿屋/],
+[2,"砂漠のバザー",/砂漠のバザー/],
+[2,"アネイル",/アネイル/],
+[2,"コナンベリー",/コナンベリー/],
+[2,"大灯台",/大灯台/],
+[2,"ミントス",/ミントス/],
+[2,"ソレッタ",/ソレッタ/],
+[2,"パデキアの洞くつ",/パデキアの洞くつ/],
+[2,"海辺の村",/海辺の村/],
+[2,"リバーサイド",/リバーサイド/],
+[2,"移民の町",/移民の町/],
+[2,"スタンシアラ",/スタンシアラ/],
+[2,"天空への塔",/天空への塔/],
+[2,"バコタのアジト",/バコタのアジト/],
+[2,"ガーデンブルグ",/ガーデンブルグ/],
+[2,"女神像の洞くつ",/女神像の洞くつ/],
+[2,"裏切りの洞くつ",/裏切りの洞くつ/],
+[2,"ロザリーヒル",/ロザリーヒル/],
+[2,"闇の洞くつ",/闇の洞くつ/],
+[2,"滝の流れる洞くつ",/滝の流れる洞くつ/],
+[2,"世界樹",/世界樹/],
+[2,"エルフの里",/エルフの里/],
+[3,"天空城",/天空城/],
+[3,"角笛の祠",/角笛の祠/],
+[3,"ゴッドサイド",/ゴッドサイド|ゴットサイド/],
+[3,"魔神像",/魔神像/],
+[3,"アッテムト鉱山",/アッテムト鉱山/],
+[3,"エスターク神殿",/エスターク神殿/],
+[3,"デスパレス",/デスパレス/],
+[3,"デスキャッスル",/デスキャッスル/],
+[3,"架け橋の塔",/架け橋の塔/],
+[3,"海鳴りのほこら",/海鳴りのほこら/],
+[3,"封印のほこら",/封印のほこら/],
+[3,"クリア後ダンジョン",/クリア後ダンジョン/]].map(([part,t,re,pri],i)=>({id:"s"+i,part,t,re,pri:!!pri}));
+const WNAME={"1": "第1〜4章", "2": "第5章（天空城まで）", "3": "第5章の終盤・第6章"};const PART_NAME=p=>p===9?"場所を問わないもの":WNAME[p];
+const STORY_ORDER=()=>{const o=STORY.slice();o.push({id:"rest9",part:9,t:"モンスターが落とす・呪文（レベルで覚える）／入手先が未確認のもの"});return o};
+const ITEM_MISS={};
+function storyEntries(){const out=[];const MM={};TODOS.forEach(t=>{if(t[5]&&!["クリアまで"].includes(t[4]))MM[t[5]]=t[4]});
+  ITEMS().forEach(it=>{const memo=(S.memo||{})[it.id]||"";const how=(ISRC[it.n]||"")+(ISRC[it.n]&&memo?"／メモ：":"")+memo||"入手先は未確認";out.push({key:"i:"+it.id,name:iname(it),type:it.c,how,where:(ISRC[it.n]||"")+" "+memo,part:9,miss:ITEM_MISS[it.n]||"",
+    done:()=>(S.items[it.id]||0)>0,q:()=>(S.items[it.id]||0)+"/"+itgt(it),toggle:()=>{if((S.items[it.id]||0)>0)delete S.items[it.id];else S.items[it.id]=1}})});
+  MG.forEach(m=>{const how=MSRC[m.id]||MDEF[m.k]||"";out.push({key:"m:"+m.id,name:m.n,type:m.t,how:how||"場所は未確認",where:MSRC[m.id]||"",part:9,miss:MM["m:"+m.id]||"",
+    done:()=>!!S.mg[m.id],q:()=>S.mg[m.id]?"習得":"",toggle:()=>{S.mg[m.id]?delete S.mg[m.id]:S.mg[m.id]=1}})});
+  return out}
+
+/* ---------- ストーリー別チェックリスト ---------- */
+const stOpenSet=new Set();
+function placeOf(text){const t=String(text);for(const sc of STORY.filter(x=>x.pri))if(sc.re.test(t))return sc.id;for(const sc of STORY)if(!sc.pri&&sc.re.test(t))return sc.id;return null}
+function renderStory(){
+  const hide=!!(S.opt||{}).stHide,all=!!(S.opt||{}).stAll,onlyMiss=!!(S.opt||{}).stMiss;$("stHide").checked=hide;$("stOpen").checked=all;$("stMiss").checked=onlyMiss;
+  const buckets={};STORY.forEach(sc=>buckets[sc.id]=[]);
+  storyEntries().filter(e=>!onlyMiss||e.miss).forEach(e=>{const id=placeOf(e.where)||("rest"+e.part);(buckets[id]||(buckets[id]=[])).push(e)});
+  let h="",lastPart=null;
+  STORY_ORDER().forEach(sc=>{const list=buckets[sc.id]||[];if(!list.length)return;
+    if(sc.part!==lastPart){h+=`<div class="disc"><h2>${esc(PART_NAME(sc.part))}</h2></div>`;lastPart=sc.part}
+    const dn=list.filter(e=>e.done()).length;const open=all||stOpenSet.has(sc.id);const mc=list.filter(e=>e.miss&&!e.done()).length;
+    const rows=list.filter(e=>!(hide&&e.done())).map(e=>`<div class="ck${e.done()?" on":""}" data-st="${esc(e.key)}" role="checkbox" tabindex="0" aria-checked="${e.done()}"><span class="chk">✓</span><div><div class="j">${esc(e.name)} <span class="pill">${esc(e.type)}</span>${e.miss?` <span class="pill w">取り逃し注意</span>`:""}</div><div class="h">${esc(e.how)}</div>${e.miss?`<div class="dl">期限：${esc(e.miss)}</div>`:""}</div><span class="q">${esc(e.q())}</span></div>`).join("")||`<div class="ck"><span class="h">すべて入手済みです</span></div>`;
+    h+=`<details class="cl" data-sc="${sc.id}"${open?" open":""}><summary><span>${esc(sc.t)}</span>${mc?` <span class="pill w">取り逃し注意 ${mc}</span>`:""}<span class="mini">${dn} / ${list.length}</span></summary>${rows}</details>`});
+  $("stList").innerHTML=h;
+}
+const stIndex=()=>{const m={};storyEntries().forEach(e=>m[e.key]=e);return m};
+function stToggle(k){const e=stIndex()[k];if(!e)return;e.toggle();save();renderAll()}
+$("stList").addEventListener("click",e=>{const r=e.target.closest("[data-st]");if(r)stToggle(r.dataset.st)});
+$("stList").addEventListener("keydown",e=>{const r=e.target.closest("[data-st]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();stToggle(r.dataset.st)}});
+$("stList").addEventListener("toggle",e=>{const d=e.target.closest("details[data-sc]");if(!d)return;d.open?stOpenSet.add(d.dataset.sc):stOpenSet.delete(d.dataset.sc)},true);
+$("stHide").addEventListener("change",e=>{S.opt.stHide=e.target.checked;save();renderStory()});
+$("stMiss").addEventListener("change",e=>{S.opt.stMiss=e.target.checked;save();renderStory()});
+$("stOpen").addEventListener("change",e=>{S.opt.stAll=e.target.checked;save();renderStory()});
+/* ---------- 時限TODO・稼ぎどころ ---------- */
+const tdDone=(t,i)=>{const l=t[5];if(l&&l.startsWith("m:"))return !!S.mg[l.slice(2)];return !!S.td[i]};
+function listHTML(rows,doneFn,attr,third){let h="";[1,2,3].forEach(w=>{const r=rows.filter(([t])=>t[0]===w);if(!r.length)return;const dn=r.filter(([t,i])=>doneFn(t,i)).length;
+  h+=`<div class="disc"><h2>${WNAME[w]}</h2><span class="mini">${dn} / ${r.length}</span></div><div class="list">`;
+  const hide=attr==="td"?S.opt.tdHide:S.opt.fpHide;
+  h+=r.filter(([t,i])=>!(hide&&doneFn(t,i))).map(([t,i])=>{const ok=doneFn(t,i);return `<div class="it${ok?" done":""}"><div class="td" data-${attr}="${i}" role="checkbox" tabindex="0" aria-checked="${ok}"><span class="chk">✓</span><div><div class="j">${esc(t[2])} <span class="pill">${esc(t[1])}</span></div><div class="e">${esc(t[3])}</div>${third(t)}</div></div></div>`}).join("")||`<div class="empty">この世界はすべて済みました</div>`;
+  h+=`</div>`});return h}
+function renderTodo(){$("tdHide").checked=!!S.opt.tdHide;$("tdList").innerHTML=listHTML(TODOS.map((t,i)=>[t,i]),tdDone,"td",t=>`<div class="dl">期限：${esc(t[4])}</div>`)}
+function renderFarm(){$("fpHide").checked=!!S.opt.fpHide;$("fpList").innerHTML=listHTML(TIPS.map((t,i)=>[t,i]),(t,i)=>!!S.tp[i],"fp",t=>`<div class="why">なぜ今：${esc(t[4])}</div>`)}
+function tdToggle(i){const t=TODOS[i],l=t[5];if(l&&l.startsWith("m:")){const k=l.slice(2);S.mg[k]?delete S.mg[k]:S.mg[k]=1}else{S.td[i]?delete S.td[i]:S.td[i]=1}save();renderAll()}
+function fpToggle(i){S.tp[i]?delete S.tp[i]:S.tp[i]=1;save();renderFarm()}
+for(const [id,attr,fn] of [["tdList","td",tdToggle],["fpList","fp",fpToggle]]){
+  $(id).addEventListener("click",e=>{const r=e.target.closest(`[data-${attr}]`);if(r)fn(+r.dataset[attr])});
+  $(id).addEventListener("keydown",e=>{const r=e.target.closest(`[data-${attr}]`);if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();fn(+r.dataset[attr])}})}
+$("tdHide").addEventListener("change",e=>{S.opt.tdHide=e.target.checked;save();renderTodo()});
+$("fpHide").addEventListener("change",e=>{S.opt.fpHide=e.target.checked;save();renderFarm()});
+
+/* ---------- ジョブ ---------- */
+function renderJobs(){
+  $("jobList").innerHTML=JCH.map(([k,n])=>{const jb=S.jobs[k]||{};const c=JOBS.filter((_,i)=>jb[i]).length;
+    return `<div class="card gf${c===JOBS.length?" done":""}"><div class="top"><span class="name">${n}</span><span class="mini">${c} / ${JOBS.length}</span><button class="btn sm" data-jall="${k}">すべて済み</button></div><div class="tg">${JOBS.map((j,i)=>`<button data-job="${k}|${i}" aria-pressed="${!!jb[i]}">${j}</button>`).join("")}</div></div>`}).join("")+`<details class="cl" style="grid-column:1/-1"><summary>出来事の場所</summary>${JOBS.map((j,i)=>`<div class="cr"><span class="n">${j}</span><span class="c"></span><span class="h">${JOB_SRC[i]}</span></div>`).join("")}</details>`}
+$("jobList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.job){const [k,i]=b.dataset.job.split("|");const jb=S.jobs[k]||(S.jobs[k]={});jb[i]?delete jb[i]:jb[i]=1}
+  else if(b.dataset.jall){const jb=S.jobs[b.dataset.jall]={};JOBS.forEach((_,i)=>jb[i]=1);toast("すべて済みにしました")}else return;
+  save();renderJobs();renderProg()});
+
+/* ---------- ステータス ---------- */
+function renderStats(){
+  $("chars").innerHTML=CHARS.map(([k,n])=>{const st=S.st[k]||{};let x=0;
+    const rows=STATS.map(([s,l,mx])=>{const v=st[s];const m=(+v||0)>=mx;if(m)x++;return `<div class="sr pmr${m?" max":""}"><span class="l">${l}</span><div class="bar"><i style="width:${pct(Math.min(+v||0,mx),mx)}%"></i></div><button class="sp" data-sd="${k}|${s}|-1" aria-label="${n}の${l}を1下げる">−</button><input type="number" inputmode="numeric" min="0" max="${mx}" id="st_${k}_${s}" data-c="${k}" data-s="${s}" value="${v==null?"":v}" aria-label="${n} ${l}"><button class="sp" data-sd="${k}|${s}|1" aria-label="${n}の${l}を1上げる">＋</button><button data-mx="${k}|${s}" aria-label="${n}の${l}を上限に">MAX</button></div>`}).join("");
+    return `<div class="card ch${x===STATS.length?" done":""}"><div class="top"><span class="name">${n}</span><span class="sc">${x} / ${STATS.length}</span></div><div class="st">${rows}</div><div style="margin-top:8px;display:flex;justify-content:flex-end"><button class="btn sm" data-all="${k}">すべてMAXにする</button></div></div>`}).join("")}
+$("chars").addEventListener("change",e=>{const t=e.target.closest("input[data-c]");if(!t)return;const mx=STATS.find(s=>s[0]===t.dataset.s)[2];const st=S.st[t.dataset.c]||(S.st[t.dataset.c]={});if(t.value==="")delete st[t.dataset.s];else st[t.dataset.s]=clamp(t.value,mx);save();renderStats();renderProg()});
+$("chars").addEventListener("click",e=>{const b=e.target.closest("[data-mx],[data-all],[data-sd]");if(!b)return;
+  if(b.dataset.sd){const [k,s,d]=b.dataset.sd.split("|");const mx=STATS.find(x=>x[0]===s)[2];const st=S.st[k]||(S.st[k]={});const cur=st[s]==null?(s==="lv"?1:0):+st[s];st[s]=Math.max(1,Math.min(mx,cur+(+d)))}
+  else if(b.dataset.mx){const [k,s]=b.dataset.mx.split("|");(S.st[k]||(S.st[k]={}))[s]=STATS.find(x=>x[0]===s)[2]}
+  else{const st=S.st[b.dataset.all]||(S.st[b.dataset.all]={});STATS.forEach(([s,,mx])=>st[s]=mx);toast("すべて上限にしました")}
+  save();renderStats();renderProg()});
+
+/* ---------- 魔法 ---------- */
+function renderMagic(){
+  $("magList").innerHTML=MAGIC.map(([k,t])=>{const ms=MG.filter(m=>m.k===k);const c=ms.filter(m=>S.mg[m.id]).length;
+    return `<div class="card" style="margin-bottom:12px"><div class="xsec"><h2>${t}</h2><b>${c} / ${ms.length}</b></div><div class="tg">${ms.map(m=>`<button data-mg="${m.id}" aria-pressed="${!!S.mg[m.id]}">${esc(m.n)}</button>`).join("")}</div><details class="cl" style="margin:10px 0 0"><summary>入手方法</summary>${MDEF[k]?`<div class="cr"><span class="h">共通：${MDEF[k]}</span></div>`:""}${ms.map(m=>`<div class="cr${S.mg[m.id]?" ok":""}"><span class="n">${esc(m.n)}</span><span class="c">${S.mg[m.id]?"済":""}</span><span class="h">${esc(MSRC[m.id]||(k==="s"?"":"場所は未確認"))}</span></div>`).join("")}</details><div style="margin-top:8px;display:flex;justify-content:flex-end"><button class="btn sm" data-mgall="${k}">すべて覚えた</button></div></div>`}).join("")+`<p class="note">魔法の名前は攻略資料により表記が違うことがあります。</p>`}
+$("magList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.mg){const k=b.dataset.mg;S.mg[k]?delete S.mg[k]:S.mg[k]=1}
+  else if(b.dataset.mgall){MG.filter(m=>m.k===b.dataset.mgall).forEach(m=>S.mg[m.id]=1)}else return;
+  save();renderMagic();renderTodo();renderProg()});
+
+/* ---------- アイテム ---------- */
+const iOpen=new Set();
+
+
+function renderItems(){
+  $("eq1").checked=!!S.opt.eq1;
+  const q=$("iq").value.trim(),fg=$("ig").value,fc=$("ic").value,f=$("is").value;
+  $("ic").innerHTML=`<option value="">すべての分類</option>`+ICATS.filter(c=>!fg||IDEF.some(d=>d[1]===c&&d[0]===fg)||c==="追加した項目").map(c=>`<option${c===fc?" selected":""}>${esc(c)}</option>`).join("");
+  const arr=ITEMS().filter(it=>{const v=S.items[it.id]||0,g=itgt(it);if(fg&&it.g!==fg)return false;if(fc&&it.c!==fc)return false;if(q&&!iname(it).includes(q))return false;if(f==="todo"&&v>=g)return false;if(f==="zero"&&v>0)return false;if(f==="done"&&v<g)return false;return true});
+  $("iCnt").textContent=arr.length+"種";renderHid();
+  $("iList").innerHTML=arr.length?arr.map(it=>{const v=S.items[it.id]||0,g=itgt(it),op=iOpen.has(it.id),cu=String(it.id).startsWith("u");
+    const body=op?`<div class="body"><label>目標の個数 <input type="number" inputmode="numeric" min="0" max="999" id="tg_${it.id}" data-tg="${it.id}" value="${g}"></label><label>表示名 <input class="wide" id="rn_${it.id}" data-rn="${it.id}" value="${esc(iname(it))}"></label><label>入手先メモ <input class="wide" id="mm_${it.id}" data-mm="${it.id}" value="${esc((S.memo||{})[it.id]||"")}" placeholder="例：〇〇から盗む"></label><div>${cu?`<button class="btn sm" data-del="${it.id}">この項目を削除</button>`:`<button class="btn sm" data-hide="${it.id}">一覧から外す</button>`}</div></div>`:"";
+    return `<div class="it${v>=g?" done":""}"><div class="hd"><div class="nm" data-open="${it.id}" role="button" tabindex="0" aria-expanded="${op}"><div class="j">${esc(iname(it))}${it.lim?' <span class="pill r">入手数限定</span>':""}${(()=>{const L=limitOf(it);return L.k?` <span class="pill r">${L.k} ${L.n}</span>`:""})()}</div><div class="e">${esc(it.g)}・${esc(it.c)}${it.m?"・"+esc(it.m):""}<br><span class="src">入手：${esc(ISRC[it.n]||(S.memo||{})[it.id]||"未確認（行を開いてメモできます）")}${ISRC[it.n]&&(S.memo||{})[it.id]?"／メモ："+esc(S.memo[it.id]):""}</span></div></div><div class="qty"><button class="pm" data-d="-1" data-id="${it.id}" aria-label="1減らす">−</button><input type="number" inputmode="numeric" min="0" max="${Math.max(g,999)}" id="q_${it.id}" data-q="${it.id}" value="${v}" aria-label="所持数"><button class="pm" data-d="1" data-id="${it.id}" aria-label="1増やす">+</button><span class="of">/${g}</span><button class="mx" data-d="max" data-id="${it.id}">MAX</button></div></div>${body}</div>`}).join(""):`<div class="empty">条件に合うアイテムがありません</div>`}
+const findIt=id=>ITEMS().find(x=>x.id===id);
+function setQty(id,v){const it=findIt(id);v=clamp(v,999);if(v)S.items[id]=v;else delete S.items[id];save();renderItems();renderProg()}
+$("iList").addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(o){iOpen.has(o.dataset.open)?iOpen.delete(o.dataset.open):iOpen.add(o.dataset.open);renderItems();return}
+  const b=e.target.closest("button[data-d]");if(b){const id=b.dataset.id,it=findIt(id);setQty(id,b.dataset.d==="max"?itgt(it):(S.items[id]||0)+(+b.dataset.d));return}
+  const hb=e.target.closest("[data-hide]");if(hb){S.hid[hb.dataset.hide]=1;save();renderItems();renderProg();toast("一覧から外しました（下の欄から戻せます）");return}
+  const d=e.target.closest("[data-del]");if(d){const id=d.dataset.del;S.custom=S.custom.filter(x=>x.id!==id);delete S.items[id];delete S.tgt[id];delete S.ren[id];save();renderItems();renderProg();toast("削除しました")}});
+$("iList").addEventListener("keydown",e=>{const o=e.target.closest("[data-open]");if(o&&(e.key==="Enter"||e.key===" ")){e.preventDefault();iOpen.has(o.dataset.open)?iOpen.delete(o.dataset.open):iOpen.add(o.dataset.open);renderItems()}});
+$("iList").addEventListener("change",e=>{const t=e.target;
+  if(t.dataset.q)setQty(t.dataset.q,t.value);
+  else if(t.dataset.mm!=null){S.memo=S.memo||{};const v=t.value.trim();if(v)S.memo[t.dataset.mm]=v;else delete S.memo[t.dataset.mm];save();renderItems();renderStory();toast("メモを保存しました")}
+  else if(t.dataset.tg){const g=clamp(t.value,999),it=findIt(t.dataset.tg);if(g===iDef(it))delete S.tgt[t.dataset.tg];else S.tgt[t.dataset.tg]=g;save();renderItems();renderProg()}
+  else if(t.dataset.rn){const it=findIt(t.dataset.rn),v=t.value.trim();if(!v||v===it.n)delete S.ren[it.id];else S.ren[it.id]=v;save();renderItems();toast("名前を変更しました")}});
+$("iq").addEventListener("input",renderItems);$("ic").addEventListener("change",renderItems);$("is").addEventListener("change",renderItems);$("ig").addEventListener("change",()=>{$("ic").value="";renderItems()});
+$("eq1").addEventListener("change",e=>{S.opt.eq1=e.target.checked;save();renderItems();renderProg();renderStory()});
+function renderHid(){const ids=Object.keys(S.hid||{});$("hidBox").innerHTML=ids.length?`<p class="note" style="margin:6px 0">一覧から外した項目：${ids.map(id=>{const b=BASE_ITEMS.find(x=>x.id===id);return b?`<button class="btn sm" data-unhide="${esc(id)}" style="margin:2px">${esc(b.n)} を戻す</button>`:""}).join("")}</p>`:""}
+$("hidBox").addEventListener("click",e=>{const b=e.target.closest("[data-unhide]");if(!b)return;delete S.hid[b.dataset.unhide];save();renderItems();renderProg()});
+$("addBtn").addEventListener("click",()=>{const n=$("addName").value.trim();if(!n){toast("アイテム名を入れてください");return}S.custom.push({id:"u"+Date.now().toString(36),g:$("addCat").value,c:"追加した項目",n});$("addName").value="";save();renderItems();renderProg();toast("追加しました：「"+n+"」")});
+
+/* ---------- 図鑑・そのほか ---------- */
+const XF=[["xGil","gil"]];
+function renderExtra(){const x=S.x||{};XF.forEach(([id,k])=>$(id).value=x[k]==null?"":x[k]);$("xGilT").value=x.gilT||999999;
+  const gT=+x.gilT||999999;$("xGilP").textContent=(Math.min(+x.gil||0,gT)/gT*100).toFixed(1)+"%";
+  $("chList").innerHTML=""}
+$("extra").addEventListener("change",e=>{const t=e.target,x=S.x||(S.x={});const f=XF.find(q=>q[0]===t.id);
+  if(f){x[f[1]]=t.value===""?null:clamp(t.value,99999999)}else if(t.id==="xGilT"){const v=clamp(t.value,99999999);x.gilT=v>0?v:999999}else return;save();renderExtra();renderProg()});
+$("chList").addEventListener("click",e=>{const b=e.target.closest("[data-ch]");if(!b)return;const x=S.x||(S.x={});x[b.dataset.ch]=!x[b.dataset.ch];save();renderExtra();renderProg()});
+
+/* ---------- データ ---------- */
+$("expBtn").addEventListener("click",async()=>{const t=JSON.stringify(S);$("io").value=t;try{await navigator.clipboard.writeText(t);toast("コピーしました")}catch(e){$("io").select();toast("欄の中のテキストを手動でコピーしてください")}});
+$("impBtn").addEventListener("click",()=>{try{const r=JSON.parse($("io").value);if(!r||typeof r!=="object"||!r.jobs||!r.items)throw 0;S=Object.assign(blank(),r);migrate();save();renderAll();toast("読み込みました")}catch(e){toast("JSONの形式が正しくありません。書き出したテキストをそのまま貼ってください")}});
+let arm=0;$("resetBtn").addEventListener("click",()=>{if(Date.now()-arm>3000){arm=Date.now();$("resetBtn").textContent="もう一度押すとリセット";setTimeout(()=>$("resetBtn").textContent="記録をすべてリセット",3000);return}S=blank();save();renderAll();$("resetBtn").textContent="記録をすべてリセット";toast("リセットしました")});
+
+function renderMicro(){}
+/* ---------- タブ ---------- */
+const TABS=["prog","todo","farm","story","jobs","stats","magic","items","extra","guide","data"];
+function tab(t){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));TABS.forEach(s=>$(s).hidden=s!==t);if(t==="prog")renderProg()}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{tab(b.dataset.t);try{history.replaceState(null,"","#"+b.dataset.t)}catch(e){}}));
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.includes(h))tab(h)});
+/* ---------- プレイ時間 ---------- */
+/* ---------- 反映・履歴・グラフ ---------- */
+const fmtPT=(h,m)=>`${h||0}時間${String(m||0).padStart(2,"0")}分`;
+const fmtD=t=>new Date(t).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+function renderPT(){const p=S.pt||{};$("ptView").textContent=p.at?`プレイ時間 ${fmtPT(p.h,p.m)}`:"プレイ時間：反映時に記録"}
+const nm=id=>{const it=ITEMS().find(x=>x.id===id)||BASE_ITEMS.find(x=>x.id===id);return it?iname(it):id.replace(/^n:[^:]*:/,"")};
+function diffs(A,B){const o=[];const ja=(A.jobs||{}).hero||{},jb=(B.jobs||{}).hero||{};
+  JOBS.forEach((j,i)=>{if(!!ja[i]!==!!jb[i])o.push(`${j}：${jb[i]?"済み":"取り消し"}`)});
+  CHARS.forEach(([k,n])=>STATS.forEach(([sk,l])=>{const la=((A.st||{})[k]||{})[sk],lb=((B.st||{})[k]||{})[sk];if((la??null)!==(lb??null))o.push(`${n} ${l} ${la??"-"}→${lb??"-"}`)}));
+  MG.forEach(m=>{if(!!(A.mg||{})[m.id]!==!!(B.mg||{})[m.id])o.push(`${m.n}：${(B.mg||{})[m.id]?"習得":"取り消し"}`)});
+  const ids=new Set([...Object.keys(A.items||{}),...Object.keys(B.items||{})]);
+  ids.forEach(id=>{const x=(A.items||{})[id]||0,y=(B.items||{})[id]||0;if(x!==y)o.push(`${nm(id)} ${x}→${y}`)});
+  const xa=A.x||{},xb=B.x||{};[["gil","ゴールド"],["gilT","ゴールド目標"]].forEach(([k,l])=>{if((xa[k]??null)!==(xb[k]??null))o.push(`${l} ${xa[k]??"-"}→${xb[k]??"-"}`)});
+  TODOS.forEach((t,i)=>{if(!!(A.td||{})[i]!==!!(B.td||{})[i])o.push(`TODO「${t[2]}」：${(B.td||{})[i]?"済み":"取り消し"}`)});
+  TIPS.forEach((t,i)=>{if(!!(A.tp||{})[i]!==!!(B.tp||{})[i])o.push(`稼ぎ「${t[2]}」：${(B.tp||{})[i]?"済み":"取り消し"}`)});
+  for(const [k,l] of [["tgt","目標の個数"],["ren","表示名"],["memo","入手先メモ"],["hid","一覧から外す"],["custom","追加したアイテム"]])if(JSON.stringify(A[k]||{})!==JSON.stringify(B[k]||{}))o.push(`${l}を変更`);
+  return o}
+function updBar(n){n=n==null?diffs(C,S).length:n;$("rbar").hidden=!n;$("rbarT").textContent=`未反映の変更 ${n}件`}
+window.addEventListener("beforeunload",e=>{if(diffs(C,S).length){e.preventDefault();e.returnValue=""}});
+$("rUndo").addEventListener("click",()=>{S=clone(C);renderAll();updBar(0);toast("変更を取り消しました")});
+function calcP(){const j=jobSum(),s=statSum(),m=magSum(),i=itemSum(),x=xSum();const P=[pct(j.a,j.b),pct(s.a,s.b),pct(m.a,m.b),pct(i.n,i.t)];return {P,t:P.reduce((a,b)=>a+b,0)/P.length}}
+const xText=e=>`ドラクエ4（スマホ版）カンスト進捗 ${e.t.toFixed(1)}%（プレイ時間 ${fmtPT(e.h,e.m)}）\n${e.c?e.c+"\n":""}${e.n?e.n+"\n":""}#dq4カンスト`;
+/* Xの文字数：全角は2、半角は1として280まで（全角なら140文字） */
+const XMAX=280;const xLen=t=>[...t].reduce((a,ch)=>{const c=ch.codePointAt(0);return a+((c<=0x10FF)||(c>=0x2000&&c<=0x200D)||(c>=0x2010&&c<=0x201F)||(c>=0x2032&&c<=0x2037)?1:2)},0);
+function addPT(){const ah=Math.max(0,Math.round(+$("rH").value||0)),am=Math.max(0,Math.round(+$("rM").value||0));const p=S.pt||{};const tot=(+p.h||0)*60+(+p.m||0)+ah*60+am;return {h:Math.floor(tot/60),m:tot%60,add:ah*60+am}}
+function draftEnt(){const {h,m}=addPT();return {h,m,t:calcP().t,c:$("rC").value.trim(),n:$("rMemo").value.trim()}}
+function updCnt(){const n=xLen(xText(draftEnt()));const left=XMAX-n;const el=$("rCnt");el.classList.toggle("over",left<0);
+  el.textContent=left<0?`Xの文字数を超えています（${Math.ceil(-left/2)}文字ほど減らしてください）`:`Xに投稿できる残り：全角 ${Math.floor(left/2)} 文字（半角 ${left}）`;$("rSave").disabled=left<0}
+function updSum(){const p=S.pt||{};const a=addPT();$("rSum").textContent=`累計 ${fmtPT(p.h,p.m)} → ${fmtPT(a.h,a.m)}`}
+["rC","rMemo","rH","rM"].forEach(id=>$(id).addEventListener("input",updCnt));["rH","rM"].forEach(id=>$(id).addEventListener("input",updSum));
+const xUrl=e=>"https://x.com/intent/post?text="+encodeURIComponent(xText(e));
+$("rOpen").addEventListener("click",()=>{const d=diffs(C,S);$("rH").value="";$("rM").value="";updSum();$("rC").value="";$("rMemo").value="";
+  $("rN").textContent=d.length+"件";$("rChg").innerHTML=d.slice(0,60).map(x=>`<li>${esc(x)}</li>`).join("")+(d.length>60?`<li>ほか ${d.length-60}件</li>`:"");
+  $("rStep1").hidden=false;$("rStep2").hidden=true;updCnt();$("rdlg").showModal();$("rH").focus()});
+$("rCancel").addEventListener("click",()=>$("rdlg").close());
+$("rClose").addEventListener("click",()=>$("rdlg").close());
+$("rForm").addEventListener("submit",e=>{if(!$("rStep2").hidden){return}e.preventDefault();if(xLen(xText(draftEnt()))>XMAX){updCnt();return}
+  const {h,m,add}=addPT();
+  const ch=diffs(C,S);const {P,t}=calcP();const at=Date.now();
+  const ent={at,h,m,add,c:$("rC").value.trim().slice(0,30),n:$("rMemo").value.trim(),t:Math.round(t*10)/10,p:P.map(v=>Math.round(v*10)/10),lv:lvStr(),ch:ch.slice(0,80)};
+  S.pt={h,m,at};S.log=(S.log||[]).concat(ent);persist();C=clone(S);updBar(0);renderAll();
+  showDone(ent);if(!$("rdlg").open)$("rdlg").showModal()});
+let IMG=null;
+function showDone(ent){$("rDone").textContent=ent.t.toFixed(1)+"%";$("rDoneC").textContent=`${fmtD(ent.at)}・プレイ時間 ${fmtPT(ent.h,ent.m)}・変更 ${(ent.ch||[]).length}件${ent.c?"・"+ent.c:""}${ent.n?"・"+ent.n:""}`;$("rX").href=xUrl(ent);
+  $("rStep1").hidden=true;$("rStep2").hidden=false;$("rImg").hidden=true;$("rImgN").textContent="画像を作っています…";$("rDl").disabled=true;$("rShare").hidden=true;IMG=null;
+  makeImage(ent).then(b=>{IMG={blob:b,name:`dq4-kansuto-${new Date(ent.at).toISOString().slice(0,10)}.png`,ent};const u=URL.createObjectURL(b);$("rImg").src=u;$("rImg").hidden=false;$("rDl").disabled=false;
+    let sh=false;try{const f=new File([b],IMG.name,{type:"image/png"});sh=!!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}$("rShare").hidden=!sh;
+    $("rImgN").textContent=sh?"「画像つきでシェア」からXを選ぶと、画像と文章を一緒に投稿できます。":"「画像を保存」してから「Xに投稿」を押し、開いた投稿画面で保存した画像を添付してください（Xの投稿リンクでは画像を自動で添付できません）。";
+  }).catch(()=>{$("rImgN").textContent="画像を作れませんでした。"})}
+$("rShare").addEventListener("click",async()=>{if(!IMG)return;try{const f=new File([IMG.blob],IMG.name,{type:"image/png"});await navigator.share({files:[f],text:xText(IMG.ent)})}catch(e){if(e&&e.name!=="AbortError")toast("シェアできませんでした。「画像を保存」をお使いください")}});
+$("rDl").addEventListener("click",async()=>{if(!IMG)return;let dl=null;try{dl=window.claude&&claude.use?await claude.use("downloads"):null}catch(e){}
+  if(dl){try{await dl.save({filename:IMG.name,data:IMG.blob});toast("画像を保存しました")}catch(e){if(e&&e.code!=="declined")toast("保存できませんでした")}return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(IMG.blob);a.download=IMG.name;document.body.appendChild(a);a.click();a.remove();toast("画像を保存しました")});
+function rr(x,c,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath();x.fillStyle=c;x.fill()}
+async function makeImage(ent){try{await document.fonts.ready}catch(e){}
+  const W=1200,H=675,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  const FJ='"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif',FN='"Chakra Petch","Zen Kaku Gothic New",monospace',FD='"Cinzel","Times New Roman",serif';
+  const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#121a33");bg.addColorStop(1,"#0b1022");x.fillStyle=bg;x.fillRect(0,0,W,H);
+  const ACC="#8ec0ff",GOLD="#e6be62",INK="#e8ecf8",MUTE="#9aa3c4",LINE="#2a3354";
+  x.fillStyle=GOLD;x.font=`700 20px ${FD}`;x.fillText("DRAGON QUEST III · SMARTPHONE · COMPLETION LOG",56,62);
+  x.fillStyle=INK;x.font=`700 40px ${FJ}`;x.fillText("DQ4 導かれし者たちの記録",56,112);
+  x.fillStyle=MUTE;x.font=`400 22px ${FJ}`;x.fillText(new Date(ent.at).toLocaleDateString("ja-JP",{year:"numeric",month:"long",day:"numeric"})+" 時点",56,148);
+  rr(x,"rgba(255,255,255,.05)",40,172,520,200,18);
+  x.fillStyle=MUTE;x.font=`700 22px ${FJ}`;x.fillText("総合達成率",64,212);
+  x.fillStyle=ACC;x.font=`700 108px ${FN}`;x.fillText(ent.t.toFixed(1)+"%",60,315);
+  x.fillStyle=INK;x.font=`500 24px ${FJ}`;x.fillText("プレイ時間 "+fmtPT(ent.h,ent.m),64,354);
+  // graph
+  rr(x,"rgba(255,255,255,.05)",580,172,580,200,18);x.fillStyle=MUTE;x.font=`700 20px ${FJ}`;x.fillText("進捗の推移",604,206);
+  const L=(S.log||[]).filter(e=>e.at<=ent.at);const gl=640,gr=1136,gt=222,gb=352;
+  x.strokeStyle=LINE;x.lineWidth=1;x.font=`500 14px ${FN}`;x.fillStyle=MUTE;x.textAlign="right";
+  [0,50,100].forEach(v=>{const y=gb-(gb-gt)*v/100;x.beginPath();x.moveTo(gl,y);x.lineTo(gr,y);x.stroke();x.fillText(v+"%",gl-8,y+5)});x.textAlign="left";
+  if(L.length){let t0=L[0].at,t1=L[L.length-1].at;if(t1===t0){t0-=1;t1+=1}const pts=L.map(e=>[gl+(e.at-t0)/(t1-t0)*(gr-gl),gb-(gb-gt)*e.t/100]);
+    x.strokeStyle=ACC;x.lineWidth=4;x.lineJoin="round";x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();
+    x.fillStyle=ACC;pts.forEach(q=>{x.beginPath();x.arc(q[0],q[1],6,0,Math.PI*2);x.fill()})}
+  // rings
+  const names=["ストーリー", "レベル・能力", "呪文", "アイテム"];
+  names.forEach((n,i)=>{const cx=180+i*280,cy=468,R=58,v=ent.p[i]||0;
+    x.lineWidth=14;x.strokeStyle=LINE;x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.stroke();
+    if(v>0){x.strokeStyle=ACC;x.lineCap="round";x.beginPath();x.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(v,100)/100);x.stroke();x.lineCap="butt"}
+    x.fillStyle=INK;x.textAlign="center";x.font=`700 30px ${FN}`;x.fillText(Math.floor(v)+"%",cx,cy+11);
+    x.font=`700 22px ${FJ}`;x.fillText(n,cx,cy+R+36);
+    if(i===1){x.fillStyle=MUTE;x.font=`500 17px ${FN}`;x.fillText("Lv "+(ent.lv||1),cx,cy+R+60)}
+    x.textAlign="left"});
+  // comment & tag
+  let c=ent.c||"";x.font=`500 24px ${FJ}`;x.fillStyle=INK;while(c&&x.measureText("“"+c+"”").width>860)c=c.slice(0,-2)+"…";
+  if(c)x.fillText("“"+c+"”",56,640);
+  x.fillStyle=GOLD;x.font=`700 26px ${FJ}`;x.textAlign="right";x.fillText("#dq4カンスト",W-56,640);x.textAlign="left";
+  return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(),"image/png"))}
+let AX="d";
+$("prog").addEventListener("click",e=>{const sb=e.target.closest("[data-share]");if(sb){const L=S.log||[];if(L.length){showDone(L[L.length-1]);$("rdlg").showModal()}return}const b=e.target.closest("[data-ax]");if(!b)return;AX=b.dataset.ax;document.querySelectorAll("[data-ax]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.ax===AX));renderGraph()});
+function renderGraph(){const L=(S.log||[]);$("histN").textContent=L.length?L.length+"件":"";
+  $("histList").innerHTML=L.slice().reverse().map((e,k)=>`<div class="hi"><div class="t1"><b>${e.t.toFixed(1)}%</b><span>${fmtD(e.at)}</span><span class="mini">${fmtPT(e.h,e.m)}${e.add?`（+${fmtPT(Math.floor(e.add/60),e.add%60)}）`:""}</span>${k===0?`<button class="btn sm" data-share="1">画像・Xに投稿</button>`:""}</div>${e.c?`<div class="c">${esc(e.c)}</div>`:""}${e.n?`<div class="c">${esc(e.n)}</div>`:""}<div class="ch">${esc((e.ch||[]).slice(0,8).join("、"))}${(e.ch||[]).length>8?` ほか${e.ch.length-8}件`:""}</div></div>`).join("")||`<div class="hi">まだ反映していません。</div>`;
+  if(!L.length){$("graph").innerHTML=`<div class="em">記録を変えて「反映」を押すと、ここに進捗の推移が表示されます。</div>`;return}
+  const W=340,H=130,l=30,r=10,t=8,b=22;const xs=L.map(e=>AX==="d"?e.at:(e.h*60+e.m));let x0=Math.min(...xs),x1=Math.max(...xs);if(x1===x0){x0-=1;x1+=1}
+  const X=v=>l+(v-x0)/(x1-x0)*(W-l-r),Y=v=>t+(1-v/100)*(H-t-b);
+  const pts=L.map((e,i)=>[X(xs[i]),Y(e.t)]);
+  const lab=v=>AX==="d"?new Date(v).toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"}):Math.floor(v/60)+"h";
+  let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="進捗率の推移">`;
+  [0,50,100].forEach(v=>g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-4}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="var(--mute)">${v}%</text>`);
+  g+=`<text x="${l}" y="${H-6}" font-size="10" fill="var(--mute)">${lab(x0)}</text><text x="${W-r}" y="${H-6}" text-anchor="end" font-size="10" fill="var(--mute)">${lab(x1)}</text>`;
+  if(pts.length>1)g+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="2"/>`;
+  g+=pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--acc)"><title>${fmtD(L[i].at)}・${fmtPT(L[i].h,L[i].m)}・${L[i].t.toFixed(1)}%</title></circle>`).join("");
+  $("graph").innerHTML=g+"</svg>"}
+function renderAll(){renderMicro();renderPT();renderGraph();renderProg();renderTodo();renderFarm();renderStory();renderJobs();renderStats();renderMagic();renderItems();renderExtra()}
+const h=location.hash.slice(1);if(TABS.includes(h))tab(h);
+renderAll();updBar();
+}
+</script>
+</body>
+</html>
