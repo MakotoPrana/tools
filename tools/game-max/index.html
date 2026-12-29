@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ゲームカンスト記録</title>
+<meta name="claude:search" content="ドラクエ1〜3、FF1/2/3/5/7/8、GTAサンアンドレアス、ダークソウル3、討鬼伝 極のやり込み（カンスト・完全収集）をまとめて記録するトラッカー。上のメニューでゲームを切り替え、レベル・呪文・アイテム・イベントなどを記録します。全ゲーム共通のマイクロタスクでは、戦闘回数と現実のタスクの達成数を記録できます。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="DQ1〜3・FF1/2/3/5/7/8・GTA SA・ダークソウル3・討鬼伝 極のカンスト・完全収集をゲームを切り替えて記録し、全ゲーム共通のマイクロタスクも記録できるアプリ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -5010,7 +5011,7 @@ details.cl>summary .mini{margin-left:auto}
 <script>
 
 const GAMES={};
-GAMES["micro"]=function(ROOT,document,window,addEventListener){
+GAMES["micro"]=function(ROOT,document,window,addEventListener,confirm){
 const LSK="game-max-micro-v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -5090,7 +5091,7 @@ $("mtGAdd").addEventListener("click",()=>{const m=MT();if(m.goals.length>=20){to
 renderMicro();
 return {dirty:()=>0};
 };
-GAMES["dq1"]=function(ROOT,document,window,addEventListener){
+GAMES["dq1"]=function(ROOT,document,window,addEventListener,confirm){
 
 {
 const $=id=>document.getElementById(id);
@@ -5446,7 +5447,7 @@ renderAll();updBar();
 }
 
 ;return {dirty:()=>{try{return diffs(C,S).length}catch(e){return 0}}}};
-GAMES["dq2"]=function(ROOT,document,window,addEventListener){
+GAMES["dq2"]=function(ROOT,document,window,addEventListener,confirm){
 
 {
 const $=id=>document.getElementById(id);
@@ -5816,7 +5817,7 @@ renderAll();updBar();
 }
 
 ;return {dirty:()=>{try{return diffs(C,S).length}catch(e){return 0}}}};
-GAMES["dq3"]=function(ROOT,document,window,addEventListener){
+GAMES["dq3"]=function(ROOT,document,window,addEventListener,confirm){
 
 {
 const $=id=>document.getElementById(id);
@@ -6196,7 +6197,7 @@ renderAll();updBar();
 }
 
 ;return {dirty:()=>{try{return diffs(C,S).length}catch(e){return 0}}}};
-GAMES["ff1"]=function(ROOT,document,window,addEventListener){
+GAMES["ff1"]=function(ROOT,document,window,addEventListener,confirm){
 
 {
 const $=id=>document.getElementById(id);
@@ -6453,7 +6454,7 @@ renderAll();
 }
 
 ;return {dirty:()=>{try{return diffs(C,S).length}catch(e){return 0}}}};
-GAMES["ff2"]=function(ROOT,document,window,addEventListener){
+GAMES["ff2"]=function(ROOT,document,window,addEventListener,confirm){
 
 {
 const $=id=>document.getElementById(id);
@@ -6719,7 +6720,7 @@ renderAll();
 }
 
 ;return {dirty:()=>{try{return diffs(C,S).length}catch(e){return 0}}}};
-GAMES["ff3"]=function(ROOT,document,window,addEventListener){
+GAMES["ff3"]=function(ROOT,document,window,addEventListener,confirm){
 
 {
 const $=id=>document.getElementById(id);
@@ -7040,7 +7041,7 @@ renderAll();
 }
 
 ;return {dirty:()=>{try{return diffs(C,S).length}catch(e){return 0}}}};
-GAMES["ff5"]=function(ROOT,document,window,addEventListener){
+GAMES["ff5"]=function(ROOT,document,window,addEventListener,confirm){
 
 {
 const $=id=>document.getElementById(id);
@@ -7405,7 +7406,7 @@ renderAll();
 }
 
 ;return {dirty:()=>{try{return diffs(C,S).length}catch(e){return 0}}}};
-GAMES["ff7"]=function(ROOT,document,window,addEventListener){
+GAMES["ff7"]=function(ROOT,document,window,addEventListener,confirm){
 
 {
 const $=id=>document.getElementById(id);
@@ -7692,7 +7693,7 @@ renderAll();
 }
 
 ;return {dirty:()=>{try{return diffs(C,S).length}catch(e){return 0}}}};
-GAMES["ff8"]=function(ROOT,document,window,addEventListener){
+GAMES["ff8"]=function(ROOT,document,window,addEventListener,confirm){
 
 {
 const $=id=>document.getElementById(id);
@@ -8312,7 +8313,7 @@ renderAll();
 }
 
 ;return {dirty:()=>{try{return diffs(C,S).length}catch(e){return 0}}}};
-GAMES["gtasa"]=function(ROOT,document,window,addEventListener){
+GAMES["gtasa"]=function(ROOT,document,window,addEventListener,confirm){
 
 {
 const $=id=>document.getElementById(id);
@@ -8571,7 +8572,7 @@ renderAll();updBar();
 }
 
 ;return {dirty:()=>{try{return diffs(C,S).length}catch(e){return 0}}}};
-GAMES["ds3"]=function(ROOT,document,window,addEventListener){
+GAMES["ds3"]=function(ROOT,document,window,addEventListener,confirm){
 
 {
 /* ---------- 初期データ  "日本語名|English|フラグ"  i=変質可+10 t=変質不可+10 u=変質不可+5 n=強化なし c=収集のみ ---------- */
@@ -8776,7 +8777,7 @@ renderAll();
 }
 
 ;return {dirty:()=>{try{return diffs(C,S).length}catch(e){return 0}}}};
-GAMES["toukiden"]=function(ROOT,document,window,addEventListener){
+GAMES["toukiden"]=function(ROOT,document,window,addEventListener,confirm){
 
 {
 const $=id=>document.getElementById(id);
@@ -8920,11 +8921,18 @@ const SH=JSON.parse((()=>{try{return localStorage.getItem(LS_SHELL)}catch(e){ret
 if(!GAMES[SH.game]||SH.game==="micro")SH.game="dq2";
 const shellHost=document.getElementById("shell"),view=document.getElementById("view");
 const sr=shellHost.attachShadow({mode:"open"});
-sr.innerHTML="<style>:host{\n--bg:#eceef6;--panel:#f9fafd;--line:#d3d8e8;--ink:#1a1f33;--mute:#5b6382;\n--acc:#1f5fa8;--acc2:#4a8ad6;--gold:#9a6b12;--ok:#2f7a4f;--warn:#b5482d;--chip:#e1e5f2;\n--fd:\"Cinzel\",\"Times New Roman\",serif;--fj:\"Zen Kaku Gothic New\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;--fn:\"Chakra Petch\",\"Zen Kaku Gothic New\",ui-monospace,monospace}\n@media (prefers-color-scheme:dark){:host{\n--bg:#10121c;--panel:#181b2a;--line:#2a2f47;--ink:#e2e5f3;--mute:#959bb8;\n--acc:#8ec0ff;--acc2:#bcdbff;--gold:#e6be62;--ok:#7bd89f;--warn:#ff8a6b;--chip:#20253a;color-scheme:dark}}\n:host(.never){\n--bg:#10121c;--panel:#181b2a;--line:#2a2f47;--ink:#e2e5f3;--mute:#959bb8;\n--acc:#8ec0ff;--acc2:#bcdbff;--gold:#e6be62;--ok:#7bd89f;--warn:#ff8a6b;--chip:#20253a;color-scheme:dark}\n\n*{box-sizing:border-box}\n:host{display:block;background:var(--panel);color:var(--ink);font:15px/1.5 var(--fj);border-bottom:1px solid var(--line)}\n.bar{max-width:1080px;margin:auto;padding:max(8px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;align-items:center;gap:8px}\n.ttl{display:flex;align-items:baseline;gap:10px;flex:1 1 100%;min-width:0}\n.ttl b{font:700 15px var(--fj);letter-spacing:.04em}\n.ttl a{color:var(--mute);font-size:12px;text-decoration:none;margin-left:auto}\n.seg{display:flex;gap:6px;flex:1 1 auto;min-width:0}\nlabel.g{position:relative;flex:1 1 auto;min-width:0;display:flex}\nselect{flex:1;min-width:0;min-height:44px;padding:0 34px 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:700 15px var(--fj);appearance:none;cursor:pointer}\nlabel.g::after{content:\"\u25be\";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}\nbutton{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--mute);font:700 14px var(--fj);cursor:pointer;white-space:nowrap}\n.on{background:var(--acc);border-color:var(--acc);color:var(--panel)}\nselect.on{background:var(--chip);color:var(--ink);border-color:var(--acc);box-shadow:inset 0 -2px 0 var(--acc)}\nbutton:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}\n</style><div class=\"bar\"><div class=\"ttl\"><b>\u30b2\u30fc\u30e0\u30ab\u30f3\u30b9\u30c8\u8a18\u9332</b><a href=\"../game-guides/\" id=\"hub\">\u2039 \u30b2\u30fc\u30e0\u653b\u7565</a></div>\n<div class=\"seg\"><label class=\"g\"><span hidden id=\"gl\">\u8a18\u9332\u3059\u308b\u30b2\u30fc\u30e0</span><select id=\"game\" aria-labelledby=\"gl\"><optgroup label=\"\u30c9\u30e9\u30b4\u30f3\u30af\u30a8\u30b9\u30c8\"><option value=\"dq1\">DQ1</option><option value=\"dq2\">DQ2</option><option value=\"dq3\">DQ3</option></optgroup><optgroup label=\"\u30d5\u30a1\u30a4\u30ca\u30eb\u30d5\u30a1\u30f3\u30bf\u30b8\u30fc\"><option value=\"ff1\">FF1 \u30d4\u30af\u30bb\u30eb\u30ea\u30de\u30b9\u30bf\u30fc</option><option value=\"ff2\">FF2 \u30d4\u30af\u30bb\u30eb\u30ea\u30de\u30b9\u30bf\u30fc</option><option value=\"ff3\">FF3 \u30d4\u30af\u30bb\u30eb\u30ea\u30de\u30b9\u30bf\u30fc</option><option value=\"ff5\">FF5 \u30d4\u30af\u30bb\u30eb\u30ea\u30de\u30b9\u30bf\u30fc</option><option value=\"ff7\">FF7</option><option value=\"ff8\">FF8</option></optgroup><optgroup label=\"\u305d\u306e\u307b\u304b\"><option value=\"gtasa\">GTA \u30b5\u30f3\u30a2\u30f3\u30c9\u30ec\u30a2\u30b9</option><option value=\"ds3\">\u30c0\u30fc\u30af\u30bd\u30a6\u30eb3</option><option value=\"toukiden\">\u8a0e\u9b3c\u4f1d \u6975</option></optgroup></select></label>\n<button id=\"mt\" aria-pressed=\"false\">\u30de\u30a4\u30af\u30ed\u30bf\u30b9\u30af</button></div></div>";
+sr.innerHTML="<style>:host{\n--bg:#eceef6;--panel:#f9fafd;--line:#d3d8e8;--ink:#1a1f33;--mute:#5b6382;\n--acc:#1f5fa8;--acc2:#4a8ad6;--gold:#9a6b12;--ok:#2f7a4f;--warn:#b5482d;--chip:#e1e5f2;\n--fd:\"Cinzel\",\"Times New Roman\",serif;--fj:\"Zen Kaku Gothic New\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;--fn:\"Chakra Petch\",\"Zen Kaku Gothic New\",ui-monospace,monospace}\n@media (prefers-color-scheme:dark){:host{\n--bg:#10121c;--panel:#181b2a;--line:#2a2f47;--ink:#e2e5f3;--mute:#959bb8;\n--acc:#8ec0ff;--acc2:#bcdbff;--gold:#e6be62;--ok:#7bd89f;--warn:#ff8a6b;--chip:#20253a;color-scheme:dark}}\n:host(.never){\n--bg:#10121c;--panel:#181b2a;--line:#2a2f47;--ink:#e2e5f3;--mute:#959bb8;\n--acc:#8ec0ff;--acc2:#bcdbff;--gold:#e6be62;--ok:#7bd89f;--warn:#ff8a6b;--chip:#20253a;color-scheme:dark}\n\n*{box-sizing:border-box}\n:host{display:block;background:var(--panel);color:var(--ink);font:15px/1.5 var(--fj);border-bottom:1px solid var(--line)}\n.bar{max-width:1080px;margin:auto;padding:max(8px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;align-items:center;gap:8px}\n.ttl{display:flex;align-items:baseline;gap:10px;flex:1 1 100%;min-width:0}\n.ttl b{font:700 15px var(--fj);letter-spacing:.04em}\n.ttl a{color:var(--mute);font-size:12px;text-decoration:none;margin-left:auto}\n.seg{display:flex;gap:6px;flex:1 1 auto;min-width:0}\nlabel.g{position:relative;flex:1 1 auto;min-width:0;display:flex}\nselect{flex:1;min-width:0;min-height:44px;padding:0 34px 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:700 15px var(--fj);appearance:none;cursor:pointer}\nlabel.g::after{content:\"\u25be\";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}\nbutton{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--mute);font:700 14px var(--fj);cursor:pointer;white-space:nowrap}\n.on{background:var(--acc);border-color:var(--acc);color:var(--panel)}\nselect.on{background:var(--chip);color:var(--ink);border-color:var(--acc);box-shadow:inset 0 -2px 0 var(--acc)}\nbutton:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}\n.st{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);width:min(92vw,460px);padding:12px 16px;border-radius:12px;background:var(--ink);color:var(--panel);font:700 14px/1.45 var(--fj);opacity:0;pointer-events:none;transition:.2s;z-index:50}\n.st.show{opacity:1;transform:translate(-50%,0)}\n@media (prefers-reduced-motion:reduce){.st{transition:none}}\n</style><div class=\"bar\"><div class=\"ttl\"><b>\u30b2\u30fc\u30e0\u30ab\u30f3\u30b9\u30c8\u8a18\u9332</b><a href=\"../game-guides/\" id=\"hub\">\u2039 \u30b2\u30fc\u30e0\u653b\u7565</a></div>\n<div class=\"seg\"><label class=\"g\"><span hidden id=\"gl\">\u8a18\u9332\u3059\u308b\u30b2\u30fc\u30e0</span><select id=\"game\" aria-labelledby=\"gl\"><optgroup label=\"\u30c9\u30e9\u30b4\u30f3\u30af\u30a8\u30b9\u30c8\"><option value=\"dq1\">DQ1</option><option value=\"dq2\">DQ2</option><option value=\"dq3\">DQ3</option></optgroup><optgroup label=\"\u30d5\u30a1\u30a4\u30ca\u30eb\u30d5\u30a1\u30f3\u30bf\u30b8\u30fc\"><option value=\"ff1\">FF1 \u30d4\u30af\u30bb\u30eb\u30ea\u30de\u30b9\u30bf\u30fc</option><option value=\"ff2\">FF2 \u30d4\u30af\u30bb\u30eb\u30ea\u30de\u30b9\u30bf\u30fc</option><option value=\"ff3\">FF3 \u30d4\u30af\u30bb\u30eb\u30ea\u30de\u30b9\u30bf\u30fc</option><option value=\"ff5\">FF5 \u30d4\u30af\u30bb\u30eb\u30ea\u30de\u30b9\u30bf\u30fc</option><option value=\"ff7\">FF7</option><option value=\"ff8\">FF8</option></optgroup><optgroup label=\"\u305d\u306e\u307b\u304b\"><option value=\"gtasa\">GTA \u30b5\u30f3\u30a2\u30f3\u30c9\u30ec\u30a2\u30b9</option><option value=\"ds3\">\u30c0\u30fc\u30af\u30bd\u30a6\u30eb3</option><option value=\"toukiden\">\u8a0e\u9b3c\u4f1d \u6975</option></optgroup></select></label>\n<button id=\"mt\" aria-pressed=\"false\">\u30de\u30a4\u30af\u30ed\u30bf\u30b9\u30af</button></div></div><div class=\"st\" id=\"st\" role=\"status\"></div>";
 const sel=sr.getElementById("game"),mtBtn=sr.getElementById("mt");
 if(!/^https?:$/.test(location.protocol)||location.hostname.endsWith("claude.ai")||location.hostname.endsWith("claudeusercontent.com"))sr.getElementById("hub").remove();
 const _wa=window.addEventListener.bind(window),_da=document.addEventListener.bind(document);
 const live={};let cur=null;
+/* 確認ダイアログが使えない画面（claude.ai など）では、同じボタンを5秒以内にもう一度押すと実行する */
+const stoast=sr.getElementById("st");let stt,armed=null;
+function shellToast(m){stoast.textContent=m;stoast.classList.add("show");clearTimeout(stt);stt=setTimeout(()=>stoast.classList.remove("show"),3200)}
+function safeConfirm(msg){const t=performance.now();let r=false;try{r=window.confirm(msg)}catch(e){}
+  if(r)return true;if(performance.now()-t>60)return false;
+  if(armed&&armed.m===msg&&Date.now()-armed.t<5000){armed=null;stoast.classList.remove("show");return true}
+  armed={m:msg,t:Date.now()};shellToast("もう一度押すと実行します："+msg);return false}
 function proxyFor(ROOT,track){
   const q=id=>ROOT.querySelector("#"+CSS.escape(id));
   const add=t=>(a,b,c)=>{track.push([t,a,b,c]);t.addEventListener(a,b,c)};
@@ -8936,6 +8944,7 @@ function proxyFor(ROOT,track){
     const v=Reflect.get(t,k,t);return typeof v==="function"?v.bind(t):v}});
   const win=new Proxy(window,{get(t,k){
     if(k==="addEventListener")return add(window);
+    if(k==="confirm")return safeConfirm;
     if(k==="document")return doc;
     const v=Reflect.get(t,k,t);return typeof v==="function"&&!/^[A-Z]/.test(String(k))?v.bind(t):v}});
   return {doc,win,add:add(window)};
@@ -8948,7 +8957,7 @@ function show(id){
   if(!L){const root=document.createElement("div");root.className="gm-root";root.dataset.game=id;
     root.appendChild(document.getElementById("tpl-"+id).content.cloneNode(true));view.appendChild(root);
     const track=[];const P=proxyFor(root,track);L=live[id]={root,track,api:null};
-    try{L.api=GAMES[id](root,P.doc,P.win,P.add)||null}catch(e){console.error(e);root.insertAdjacentHTML("afterbegin",'<p style="padding:16px;color:#b5482d">このゲームの画面を開けませんでした。</p>')}
+    try{L.api=GAMES[id](root,P.doc,P.win,P.add,safeConfirm)||null}catch(e){console.error(e);root.insertAdjacentHTML("afterbegin",'<p style="padding:16px;color:#b5482d">このゲームの画面を開けませんでした。</p>')}
   }else{view.appendChild(L.root);L.track.forEach(([t,a,b,c])=>t.addEventListener(a,b,c))}
   cur=id;window.scrollTo(0,0);
   const isM=id==="micro";mtBtn.classList.toggle("on",isM);mtBtn.setAttribute("aria-pressed",isM);sel.classList.toggle("on",!isM);
