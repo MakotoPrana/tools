@@ -289,7 +289,7 @@ details.cl>summary .mini{margin-left:auto}
 </select>
 </div>
 <div class="opts"><label><input type="checkbox" id="eq1"> 武器・防具は1個入手で達成にする（オフ：入手できる上限まで）</label></div>
-<p class="note" style="margin:-4px 0 10px">目標は「入手できる上限」が初期値です。店・盗む・ドロップで手に入るものは99、宝箱やイベントでしか手に入らないものはその数（例：ラグナロク 1）。「上限（推定）」は入手方法の文章から数えた値なので、違っていたら行を開いて目標を直してください。</p>
+<p class="note" style="margin:-4px 0 10px">目標は「入手できる上限」が初期値です。道具（消耗品）と、店・盗む・ドロップで手に入る装備は所持数の上限の99、宝箱やイベントでしか手に入らない装備はその数、だいじなもの・カードなど1つしか持てないものは1（例：ラグナロク 1）。「上限（推定）」は入手方法の文章から数えた値なので、違っていたら行を開いて目標を直してください。</p>
 <div class="count" id="iCnt"></div>
 <div class="list" id="iList"></div>
 <div class="card form" style="margin-top:14px">
@@ -521,12 +521,13 @@ const iname=it=>S.ren[it.id]||it.n;
 const KUZA=["エクスカリバー","正宗","アサシンダガー","佐助の刀","ホーリーランス","ルーンアクス","ウィザードロッド","賢者の杖","与一の弓","大地のベル","ファイアビュート","アポロンの竪琴"];
 const LIMIT={"破邪の証":1,"竜の紋章":1,"魔法のランプ":1,"オメガの勲章":1,"ラグナロク":1,"げんじのたて":1,"源氏の兜":1,"源氏の鎧":1,"源氏の小手":1,"エクスカリパー":1,"巨人の小手":1,"ティンカーベル":1,"巨人の斧":2,"盗賊の小手":3};KUZA.forEach(n=>LIMIT[n]=1);
 const PAIR={"ブレイブブレイド":"チキンナイフ","チキンナイフ":"ブレイブブレイド"};
+const STACK=99,ONE_CAT=/^(だいじなもの|大事なもの|特別な道具|かぎ|紋章|オーブ|記念品|究極リミット技の書|カード|七曜の武器|印・聖印|アルベド語辞書|ジェクトスフィア)$/;
 function limitOf(it){
   if(PAIR[it.n]){const o=BASE_ITEMS.find(b=>b.n===PAIR[it.n]);return o&&(S.items[o.id]||0)>0?{n:0,k:"二択"}:{n:1,k:"二択"}}
   if(LIMIT[it.n]!=null)return {n:LIMIT[it.n],k:"上限"};
   if(it.n==="リボン")return {n:4,k:"上限（推定）"};
-  const t=ISRC[it.n];if(!it.eq||!t)return {n:99,k:""};
-  if(/店|盗む|落とす|ドロップ|町|村|ドワーフ王国/.test(t))return {n:99,k:""};
+  const t=ISRC[it.n];if(ONE_CAT.test(it.c))return {n:1,k:""};if(!it.eq||!t)return {n:STACK,k:""};
+  if(/店|盗む|落とす|ドロップ|町|村|ドワーフ王国|合成|わいろ/.test(t))return {n:STACK,k:""};
   const n=t.replace(/（.*?）/g,"").split(/[・。、]/).filter(x=>x.trim()).length;return {n:Math.max(1,Math.min(99,n)),k:"上限（推定）"}}
 const iDef=it=>it.eq&&S.opt.eq1?Math.min(1,limitOf(it).n):limitOf(it).n;
 const itgt=it=>S.tgt[it.id]!=null?S.tgt[it.id]:iDef(it);
