@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ピアノ全曲録音記録</title>
-<meta name="claude:search" content="ピアノ作品の全曲録音の進捗を記録するトラッカー。作曲家ごと・ジャンルごとの達成率を鍵盤の図で見渡し、練習曲集の1曲、ソナタや協奏曲の1楽章ごとに、練習中・録音待ち・録音済を付ける。録音日、リンク、メモも残せる。収録済みの作曲家はショパン。レパートリー帳、練習記録、録音チェックリスト。">
-<meta name="description" content="ショパンのピアノ作品の全曲録音の進み具合を、曲・楽章ごとに記録するトラッカー。録音日・リンク・メモも残せます。">
+<meta name="claude:search" content="ピアノ作品の全曲録音の進捗を記録するトラッカー。作曲家ごと・ジャンルごとの達成率を鍵盤の図で見渡し、練習曲集の1曲、ソナタや協奏曲の1楽章ごとに、練習中・録音待ち・録音済を付ける。録音日、リンク、メモも残せる。収録済みの作曲家はショパンとベートーヴェン。レパートリー帳、練習記録、録音チェックリスト。">
+<meta name="description" content="ショパンとベートーヴェンのピアノ作品の全曲録音の進み具合を、曲・楽章ごとに記録するトラッカー。録音日・リンク・メモも残せます。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -37,10 +37,11 @@ button{cursor:pointer}
 .kbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:4px 36px;align-items:start}
 .kb{display:grid;grid-template-columns:7.2em minmax(0,1fr) 3.9em;gap:10px;align-items:start;width:100%;min-height:44px;padding:6px;border:0;border-radius:8px;background:none;color:#fff;text-align:left;font-size:14px}
 .kb:hover{background:#3b2454}
-.kb>b{font-weight:500;padding-top:3px}.kb>em{font-style:normal;text-align:right;padding-top:3px;font-variant-numeric:tabular-nums;color:#e4d8f0}
+.kb>b{font-weight:500;padding-top:3px}.kb>em{font-style:normal;white-space:nowrap;text-align:right;padding-top:3px;font-variant-numeric:tabular-nums;color:#e4d8f0}
 .kb.full>em{color:#ff9dbf;font-weight:700}
 .keys{display:flex;flex-wrap:wrap;gap:4px 2px}
 .keys i{width:9px;height:30px;border-radius:0 0 3px 3px;background:linear-gradient(to top,var(--rec) var(--p,0%),#fff var(--p,0%))}
+.keys.many{gap:3px 2px}.keys.many i{width:7px;height:17px;border-radius:0 0 2px 2px}
 .cap{margin:14px 0 0;font-size:13px;color:#d9c8ea}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
 input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;font-size:16px;width:100%}
@@ -83,7 +84,7 @@ label.c{display:flex!important;align-items:center;gap:8px;min-height:44px;font-s
 .empty{padding:40px 0;text-align:center;color:var(--mute)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 32px);padding:8px 8px 8px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:15px}
 #toast button{flex:none;min-height:40px;padding:0 12px;border:0;border-radius:7px;background:var(--bg);color:var(--ink);font-weight:700}
-@media(max-width:600px){.pan{padding-left:0}.kb{grid-template-columns:6.4em minmax(0,1fr) 3.4em;gap:8px;padding-inline:0}}
+@media(max-width:600px){.pan{padding-left:0}.kb{grid-template-columns:6.4em minmax(0,1fr) 3.8em;gap:8px;padding-inline:0}}
 </style>
 </head>
 <body>
@@ -239,19 +240,179 @@ ref|d4|KK Anh.Ia/5|ロッシーニの主題による変奏曲（フルートと�
 ref|d5|KK IVc/1|カノン（断片）|f
 ref|d6||前奏曲「悪魔のトリル」（スケッチからの補筆）|eb
 `},
-{id:"beethoven",name:"ベートーヴェン",soon:1}];
+{id:"beethoven",name:"ベートーヴェン",full:"ルートヴィヒ・ヴァン・ベートーヴェン",
+genres:[["son","ピアノソナタ",1],["var","変奏曲",1],["bag","バガテル・小品",1],["ron","ロンド・その他の独奏曲",1],["dan","舞曲",1],["con","協奏曲など",1],["duo","連弾",1],["vn","ヴァイオリンとピアノ",1],["vc","チェロ・ホルンとピアノ",1],["tri","ピアノ三重奏",1],["cha","その他の室内楽",1],["song","歌曲",1],["ref","偽作・編曲など",0]],
+works:`
+son|op2-1|Op.2-1|~ピアノソナタ第1番 ヘ短調|f Allegro;F Adagio;f Menuetto. Allegretto;f Prestissimo
+son|op2-2|Op.2-2|~ピアノソナタ第2番 イ長調|A Allegro vivace;D Largo appassionato;A Scherzo. Allegretto;A Rondo. Grazioso
+son|op2-3|Op.2-3|~ピアノソナタ第3番 ハ長調|C Allegro con brio;E Adagio;C Scherzo. Allegro;C Allegro assai
+son|op7|Op.7|~ピアノソナタ第4番 変ホ長調|Eb Allegro molto e con brio;C Largo, con gran espressione;Eb Allegro;Eb Rondo. Poco allegretto e grazioso
+son|op10-1|Op.10-1|~ピアノソナタ第5番 ハ短調|c Allegro molto e con brio;Ab Adagio molto;c Finale. Prestissimo
+son|op10-2|Op.10-2|~ピアノソナタ第6番 ヘ長調|F Allegro;f Allegretto;F Presto
+son|op10-3|Op.10-3|~ピアノソナタ第7番 ニ長調|D Presto;d Largo e mesto;D Menuetto. Allegro;D Rondo. Allegro
+son|op13|Op.13|~ピアノソナタ第8番 ハ短調「悲愴」|c Grave – Allegro di molto e con brio;Ab Adagio cantabile;c Rondo. Allegro
+son|op14-1|Op.14-1|~ピアノソナタ第9番 ホ長調|E Allegro;e Allegretto;E Rondo. Allegro comodo
+son|op14-2|Op.14-2|~ピアノソナタ第10番 ト長調|G Allegro;C Andante;G Scherzo. Allegro assai
+son|op22|Op.22|~ピアノソナタ第11番 変ロ長調|Bb Allegro con brio;Eb Adagio con molta espressione;Bb Menuetto;Bb Rondo. Allegretto
+son|op26|Op.26|~ピアノソナタ第12番 変イ長調「葬送」|Ab Andante con variazioni;Ab Scherzo. Allegro molto;ab Marcia funebre;Ab Allegro
+son|op27-1|Op.27-1|~ピアノソナタ第13番 変ホ長調|Eb Andante – Allegro – Tempo I;c Allegro molto e vivace;Ab Adagio con espressione;Eb Allegro vivace
+son|op27-2|Op.27-2|~ピアノソナタ第14番 嬰ハ短調「月光」|c# Adagio sostenuto;Db Allegretto;c# Presto agitato
+son|op28|Op.28|~ピアノソナタ第15番 ニ長調「田園」|D Allegro;d Andante;D Scherzo. Allegro vivace;D Rondo. Allegro ma non troppo
+son|op31-1|Op.31-1|~ピアノソナタ第16番 ト長調|G Allegro vivace;C Adagio grazioso;G Rondo. Allegretto
+son|op31-2|Op.31-2|~ピアノソナタ第17番 ニ短調「テンペスト」|d Largo – Allegro;Bb Adagio;d Allegretto
+son|op31-3|Op.31-3|~ピアノソナタ第18番 変ホ長調|Eb Allegro;Ab Scherzo. Allegretto vivace;Eb Menuetto. Moderato e grazioso;Eb Presto con fuoco
+son|op49-1|Op.49-1|~ピアノソナタ第19番 ト短調|g Andante;G Rondo. Allegro
+son|op49-2|Op.49-2|~ピアノソナタ第20番 ト長調|G Allegro ma non troppo;G Tempo di Menuetto
+son|op53|Op.53|~ピアノソナタ第21番 ハ長調「ワルトシュタイン」|C Allegro con brio;F Introduzione. Adagio molto;C Rondo. Allegretto moderato
+son|op54|Op.54|~ピアノソナタ第22番 ヘ長調|F In tempo d'un Menuetto;F Allegretto
+son|op57|Op.57|~ピアノソナタ第23番 ヘ短調「熱情」|f Allegro assai;Db Andante con moto;f Allegro ma non troppo
+son|op78|Op.78|~ピアノソナタ第24番 嬰ヘ長調「テレーゼ」|F# Adagio cantabile – Allegro ma non troppo;F# Allegro vivace
+son|op79|Op.79|~ピアノソナタ第25番 ト長調|G Presto alla tedesca;g Andante;G Vivace
+son|op81a|Op.81a|~ピアノソナタ第26番 変ホ長調「告別」|Eb 告別 Adagio – Allegro;c 不在 Andante espressivo;Eb 再会 Vivacissimamente
+son|op90|Op.90|~ピアノソナタ第27番 ホ短調|e Mit Lebhaftigkeit und durchaus mit Empfindung und Ausdruck;E Nicht zu geschwind und sehr singbar vorgetragen
+son|op101|Op.101|~ピアノソナタ第28番 イ長調|A Etwas lebhaft und mit der innigsten Empfindung;F Lebhaft, marschmäßig;a Langsam und sehnsuchtsvoll;A Geschwind, doch nicht zu sehr, und mit Entschlossenheit
+son|op106|Op.106|~ピアノソナタ第29番 変ロ長調「ハンマークラヴィーア」|Bb Allegro;Bb Scherzo. Assai vivace;f# Adagio sostenuto;Bb Largo – Allegro risoluto
+son|op109|Op.109|~ピアノソナタ第30番 ホ長調|E Vivace ma non troppo;e Prestissimo;E Gesangvoll, mit innigster Empfindung
+son|op110|Op.110|~ピアノソナタ第31番 変イ長調|Ab Moderato cantabile molto espressivo;f Allegro molto;Ab Adagio ma non troppo – Fuga
+son|op111|Op.111|~ピアノソナタ第32番 ハ短調|c Maestoso – Allegro con brio ed appassionato;C Arietta. Adagio molto semplice e cantabile
+son|woo47-1|WoO 47-1|~選帝侯ソナタ第1番 変ホ長調|Eb Allegro cantabile;Bb Andante;Eb Rondo vivace
+son|woo47-2|WoO 47-2|~選帝侯ソナタ第2番 ヘ短調|f Larghetto maestoso – Allegro assai;Ab Andante;f Presto
+son|woo47-3|WoO 47-3|~選帝侯ソナタ第3番 ニ長調|D Allegro;A Menuetto. Sostenuto;D Scherzando. Allegro ma non troppo
+son|woo50|WoO 50|~ソナチネ（2つの楽章）ヘ長調|F;F Allegretto
+son|woo51|WoO 51|~やさしいソナタ ハ長調|C Allegro;F Adagio|第2楽章の末尾はリースによる補筆です。
+var|op34|Op.34|創作主題による6つの変奏曲|F
+var|op35|Op.35|15の変奏曲とフーガ「エロイカ変奏曲」|Eb
+var|op76|Op.76|創作主題による6つの変奏曲（「トルコ行進曲」の主題）|D
+var|op120|Op.120|ディアベッリの主題による33の変奏曲|C
+var|woo63|WoO 63|ドレスラーの行進曲による9つの変奏曲|c
+var|woo64|WoO 64|スイスの歌による6つのやさしい変奏曲|F
+var|woo65|WoO 65|リギーニのアリエッタ「恋よ来たれ」による24の変奏曲|D
+var|woo66|WoO 66|ディッタースドルフの「昔々おじいさんが」による13の変奏曲|A
+var|woo68|WoO 68|ハイベルの「ヴィガーノ風メヌエット」による12の変奏曲|C
+var|woo69|WoO 69|パイジエッロの「なんと美しい」による9つの変奏曲|A
+var|woo70|WoO 70|パイジエッロの「わが心はもはやうつろになりて」による6つの変奏曲|G
+var|woo71|WoO 71|ヴラニツキーのロシア舞曲による12の変奏曲|A
+var|woo72|WoO 72|グレトリーの「燃える心」による8つの変奏曲|C
+var|woo73|WoO 73|サリエリの「まさにそのとおり」による10の変奏曲|Bb
+var|woo75|WoO 75|ヴィンターの「子供よ、静かにお休み」による7つの変奏曲|F
+var|woo76|WoO 76|ジュスマイヤーの「ふざけとたわむれ」による変奏曲|F
+var|woo77|WoO 77|創作主題による6つのやさしい変奏曲|G
+var|woo78|WoO 78|「ゴッド・セイヴ・ザ・キング」による7つの変奏曲|C
+var|woo79|WoO 79|「ルール・ブリタニア」による5つの変奏曲|D
+var|woo80|WoO 80|創作主題による32の変奏曲|c
+bag|op33|Op.33|7つのバガテル|Eb;C;F;A;C;D;Ab
+bag|op119|Op.119|11のバガテル|g;C;D;A;c;G;C;C;a;A;Bb
+bag|op126|Op.126|6つのバガテル|G;g;Eb;b;G;Eb
+bag|bwo||作品番号のない小品|=c Presto@WoO 52;=c Allegretto@WoO 53;=C 「楽しい – 悲しい」@WoO 54;=C Allegretto@WoO 56;=a 「エリーゼのために」@WoO 59;=Bb Ziemlich lebhaft@WoO 60;=b Allegretto@WoO 61;=g Allegretto quasi andante@WoO 61a
+ron|op51|Op.51|2つのロンド|C;G
+ron|op129|Op.129|ロンド・ア・カプリッチョ「失くした小銭への怒り」|G
+ron|woo48|WoO 48|ロンド|C
+ron|woo49|WoO 49|ロンド|A
+ron|woo57|WoO 57|アンダンテ・ファヴォリ|F
+ron|op77|Op.77|幻想曲|g
+ron|op89|Op.89|ポロネーズ|C
+ron|op39|Op.39|全長調を通る2つの前奏曲|C;C
+ron|woo55|WoO 55|前奏曲|f
+ron|hess64|Hess 64|フーガ|C
+ron|woo58|WoO 58|モーツァルトのピアノ協奏曲 K.466 へのカデンツァ|=- 第1楽章用;=- 第3楽章用
+dan|woo10|WoO 10|6つのメヌエット|C;G;Eb;Bb;D;C
+dan|woo7|WoO 7|12のメヌエット（管弦楽曲のピアノ版）|-;-;-;-;-;-;-;-;-;-;-;-
+dan|woo8|WoO 8|12のドイツ舞曲（管弦楽曲のピアノ版）|-;-;-;-;-;-;-;-;-;-;-;-
+dan|woo11|WoO 11|7つのレントラー|-;-;-;-;-;-;-
+dan|woo13|WoO 13|12のドイツ舞曲|-;-;-;-;-;-;-;-;-;-;-;-
+dan|woo14|WoO 14|12のコントルダンス（管弦楽曲のピアノ版）|-;-;-;-;-;-;-;-;-;-;-;-
+dan|woo15|WoO 15|6つのレントラー（ピアノ版）|-;-;-;-;-;-
+dan|woo83|WoO 83|6つのエコセーズ|Eb;Eb;Eb;Eb;Eb;Eb
+dan|dwo||単独の舞曲|=A アルマンド@WoO 81;=Eb メヌエット@WoO 82;=Eb ワルツ@WoO 84;=D ワルツ@WoO 85;=Eb エコセーズ@WoO 86
+con|op15|Op.15|~ピアノ協奏曲第1番 ハ長調|C Allegro con brio;Ab Largo;C Rondo. Allegro scherzando
+con|op19|Op.19|~ピアノ協奏曲第2番 変ロ長調|Bb Allegro con brio;Eb Adagio;Bb Rondo. Molto allegro
+con|op37|Op.37|~ピアノ協奏曲第3番 ハ短調|c Allegro con brio;E Largo;c Rondo. Allegro
+con|op58|Op.58|~ピアノ協奏曲第4番 ト長調|G Allegro moderato;e Andante con moto;G Rondo. Vivace
+con|op73|Op.73|~ピアノ協奏曲第5番 変ホ長調「皇帝」|Eb Allegro;B Adagio un poco mosso;Eb Rondo. Allegro
+con|op61a|Op.61a|~ピアノ協奏曲 ニ長調（ヴァイオリン協奏曲の自編）|D Allegro ma non troppo;G Larghetto;D Rondo. Allegro
+con|op56|Op.56|~三重協奏曲 ハ長調|C Allegro;Ab Largo;C Rondo alla Polacca
+con|woo4|WoO 4|~ピアノ協奏曲 変ホ長調（1784年）|Eb Allegro moderato;Bb Larghetto;Eb Rondo. Allegretto|ピアノ譜の形で伝わり、管弦楽部分は失われています。
+con|op80|Op.80|合唱幻想曲|c
+con|woo6|WoO 6|ピアノと管弦楽のためのロンド|Bb
+duo|op6|Op.6|~4手のためのソナタ ニ長調|D Allegro molto;D Rondo. Moderato
+duo|op45|Op.45|3つの行進曲|C;Eb;D
+duo|woo67|WoO 67|ヴァルトシュタイン伯爵の主題による8つの変奏曲|C
+duo|woo74|WoO 74|ゲーテの「君を想う」による歌曲と6つの変奏曲|D
+duo|op134|Op.134|大フーガ（4手版）|Bb
+vn|op12-1|Op.12-1|~ヴァイオリンソナタ第1番 ニ長調|D Allegro con brio;A Tema con variazioni. Andante con moto;D Rondo. Allegro
+vn|op12-2|Op.12-2|~ヴァイオリンソナタ第2番 イ長調|A Allegro vivace;a Andante, più tosto Allegretto;A Allegro piacevole
+vn|op12-3|Op.12-3|~ヴァイオリンソナタ第3番 変ホ長調|Eb Allegro con spirito;C Adagio con molta espressione;Eb Rondo. Allegro molto
+vn|op23|Op.23|~ヴァイオリンソナタ第4番 イ短調|a Presto;A Andante scherzoso, più Allegretto;a Allegro molto
+vn|op24|Op.24|~ヴァイオリンソナタ第5番 ヘ長調「春」|F Allegro;Bb Adagio molto espressivo;F Scherzo. Allegro molto;F Rondo. Allegro ma non troppo
+vn|op30-1|Op.30-1|~ヴァイオリンソナタ第6番 イ長調|A Allegro;D Adagio molto espressivo;A Allegretto con variazioni
+vn|op30-2|Op.30-2|~ヴァイオリンソナタ第7番 ハ短調|c Allegro con brio;Ab Adagio cantabile;C Scherzo. Allegro;c Finale. Allegro
+vn|op30-3|Op.30-3|~ヴァイオリンソナタ第8番 ト長調|G Allegro assai;Eb Tempo di Minuetto, ma molto moderato e grazioso;G Allegro vivace
+vn|op47|Op.47|~ヴァイオリンソナタ第9番 イ長調「クロイツェル」|a Adagio sostenuto – Presto;F Andante con variazioni;A Finale. Presto
+vn|op96|Op.96|~ヴァイオリンソナタ第10番 ト長調|G Allegro moderato;Eb Adagio espressivo;g Scherzo. Allegro;G Poco allegretto
+vn|woo40|WoO 40|「フィガロの結婚」の「伯爵様が踊るなら」による12の変奏曲|F
+vn|woo41|WoO 41|ロンド|G
+vn|woo42|WoO 42|6つのドイツ舞曲|-;-;-;-;-;-
+vc|op5-1|Op.5-1|~チェロソナタ第1番 ヘ長調|F Adagio sostenuto – Allegro;F Rondo. Allegro vivace
+vc|op5-2|Op.5-2|~チェロソナタ第2番 ト短調|g Adagio sostenuto ed espressivo – Allegro molto;G Rondo. Allegro
+vc|op69|Op.69|~チェロソナタ第3番 イ長調|A Allegro ma non tanto;a Scherzo. Allegro molto;A Adagio cantabile – Allegro vivace
+vc|op102-1|Op.102-1|~チェロソナタ第4番 ハ長調|C Andante – Allegro vivace;C Adagio – Tempo d'andante – Allegro vivace
+vc|op102-2|Op.102-2|~チェロソナタ第5番 ニ長調|D Allegro con brio;d Adagio con molto sentimento d'affetto;D Allegro – Allegro fugato
+vc|op66|Op.66|「魔笛」の「恋人か女房か」による12の変奏曲|F
+vc|woo45|WoO 45|「ユダス・マカベウス」の主題による12の変奏曲|G
+vc|woo46|WoO 46|「魔笛」の「恋を知る男たちは」による7つの変奏曲|Eb
+vc|op17|Op.17|~ホルンソナタ ヘ長調|F Allegro moderato;f Poco adagio, quasi andante;F Rondo. Allegro moderato
+tri|op1-1|Op.1-1|~ピアノ三重奏曲第1番 変ホ長調|Eb Allegro;Ab Adagio cantabile;Eb Scherzo. Allegro assai;Eb Finale. Presto
+tri|op1-2|Op.1-2|~ピアノ三重奏曲第2番 ト長調|G Adagio – Allegro vivace;E Largo con espressione;G Scherzo. Allegro;G Finale. Presto
+tri|op1-3|Op.1-3|~ピアノ三重奏曲第3番 ハ短調|c Allegro con brio;Eb Andante cantabile con variazioni;c Menuetto. Quasi allegro;c Finale. Prestissimo
+tri|op11|Op.11|~ピアノ三重奏曲第4番 変ロ長調「街の歌」|Bb Allegro con brio;Eb Adagio;Bb Tema con variazioni
+tri|op70-1|Op.70-1|~ピアノ三重奏曲第5番 ニ長調「幽霊」|D Allegro vivace e con brio;d Largo assai ed espressivo;D Presto
+tri|op70-2|Op.70-2|~ピアノ三重奏曲第6番 変ホ長調|Eb Poco sostenuto – Allegro ma non troppo;C Allegretto;Ab Allegretto ma non troppo;Eb Finale. Allegro
+tri|op97|Op.97|~ピアノ三重奏曲第7番 変ロ長調「大公」|Bb Allegro moderato;Bb Scherzo. Allegro;D Andante cantabile;Bb Allegro moderato
+tri|op44|Op.44|創作主題による14の変奏曲|Eb
+tri|op121a|Op.121a|「私は仕立屋カカドゥ」による変奏曲|G
+tri|op38|Op.38|~ピアノ三重奏曲 変ホ長調（七重奏曲の自編）|Eb Adagio – Allegro con brio;Ab Adagio cantabile;Eb Tempo di Menuetto;Bb Tema con variazioni;Eb Scherzo. Allegro molto e vivace;Eb Andante con moto alla marcia – Presto
+tri|woo38|WoO 38|~ピアノ三重奏曲 変ホ長調|Eb Allegro moderato;Eb Scherzo. Allegro ma non troppo;Eb Rondo. Allegretto
+tri|woo39|WoO 39|アレグレット|Bb
+tri|hess48|Hess 48|アレグレット|Eb
+cha|op16|Op.16|~ピアノと管楽のための五重奏曲 変ホ長調|Eb Grave – Allegro ma non troppo;Bb Andante cantabile;Eb Rondo. Allegro ma non troppo|ピアノ四重奏版で録音した場合もここに記録します。
+cha|woo36-1|WoO 36-1|~ピアノ四重奏曲 変ホ長調|Eb Adagio assai;eb Allegro con spirito;Eb Tema. Cantabile
+cha|woo36-2|WoO 36-2|~ピアノ四重奏曲 ニ長調|D Allegro moderato;f# Andante con moto;D Rondo. Allegro
+cha|woo36-3|WoO 36-3|~ピアノ四重奏曲 ハ長調|C Allegro vivace;F Adagio con espressione;C Rondo. Allegro
+cha|woo37|WoO 37|~フルート、ファゴットとピアノのための三重奏曲 ト長調|G Allegro;g Adagio;G Thema andante con variazioni
+cha|mand||マンドリンとピアノのための作品|=c ソナチネ@WoO 43a;=Eb アダージョ@WoO 43b;=C ソナチネ@WoO 44a;=D アンダンテと変奏曲@WoO 44b
+cha|op105|Op.105|6つの民謡主題と変奏曲（フルート任意）|-;-;-;-;-;-|フルートなしのピアノ独奏でも演奏できます。
+cha|op107|Op.107|10の民謡主題と変奏曲（フルート任意）|-;-;-;-;-;-;-;-;-;-|フルートなしのピアノ独奏でも演奏できます。
+song|op32|Op.32|希望に寄せて（第1作）|-
+song|op46|Op.46|アデライーデ|-
+song|op48|Op.48|ゲレルトの詩による6つの歌|- 願い;- 隣人の愛;- 死について;- 自然における神の栄光;- 神の力と摂理;- 懺悔の歌
+song|op52|Op.52|8つの歌|- Urians Reise um die Welt;- Feuerfarb';- Das Liedchen von der Ruhe;- 五月の歌;- Mollys Abschied;- Die Liebe;- マーモット;- Das Blümchen Wunderhold
+song|op75|Op.75|6つの歌|- ミニョン（君よ知るや南の国）;- 新しい愛、新しい生命;- 蚤の歌;- Gretels Warnung;- An den fernen Geliebten;- Der Zufriedene
+song|op82|Op.82|4つのアリエッタと二重唱|- Dimmi, ben mio, che m'ami;- T'intendo, sì, mio cor;- L'amante impaziente（ブッファ）;- L'amante impaziente（セリア）;- Odi l'aura che dolce sospira（二重唱）
+song|op83|Op.83|ゲーテの詩による3つの歌|- 悲しみの喜び;- 憧れ;- 彩られたリボンで
+song|op88|Op.88|友情の幸福|-
+song|op94|Op.94|希望に寄せて（第2作）|-
+song|op98|Op.98|連作歌曲「遥かなる恋人に」|- Auf dem Hügel sitz ich spähend;- Wo die Berge so blau;- Leichte Segler in den Höhen;- Diese Wolken in den Höhen;- Es kehret der Maien;- Nimm sie hin denn, diese Lieder
+song|op99|Op.99|約束を守る男|-
+song|op100|Op.100|メルケンシュタイン（二重唱）|-
+song|op128|Op.128|くちづけ|-
+song|swo||作品番号のない歌曲|=- Schilderung eines Mädchens@WoO 107;=- An einen Säugling@WoO 108;=- Trinklied@WoO 109;=- Elegie auf den Tod eines Pudels@WoO 110;=- Punschlied@WoO 111;=- An Laura@WoO 112;=- Klage@WoO 113;=- Selbstgespräch@WoO 114;=- An Minna@WoO 115;=- Que le temps me dure@WoO 116;=- Der freie Mann@WoO 117;=- Seufzer eines Ungeliebten – Gegenliebe@WoO 118;=- O care selve@WoO 119;=- Man strebt, die Flamme zu verhehlen@WoO 120;=- Abschiedsgesang an Wiens Bürger@WoO 121;=- Kriegslied der Österreicher@WoO 122;=- 君を愛す（Zärtliche Liebe）@WoO 123;=- La partenza@WoO 124;=- La tiranna@WoO 125;=- Opferlied@WoO 126;=- Neue Liebe, neues Leben（初稿）@WoO 127;=- Plaisir d'aimer@WoO 128;=- Der Wachtelschlag@WoO 129;=- Gedenke mein@WoO 130;=- Als die Geliebte sich trennen wollte@WoO 132;=- この暗い墓の中に（In questa tomba oscura）@WoO 133;=- Sehnsucht 第1作@WoO 134-1;=- Sehnsucht 第2作@WoO 134-2;=- Sehnsucht 第3作@WoO 134-3;=- Sehnsucht 第4作@WoO 134-4;=- Die laute Klage@WoO 135;=- Andenken@WoO 136;=- Lied aus der Ferne@WoO 137;=- Der Jüngling in der Fremde@WoO 138;=- Der Liebende@WoO 139;=- An die Geliebte@WoO 140;=- Der Gesang der Nachtigall@WoO 141;=- Der Bardengeist@WoO 142;=- Des Kriegers Abschied@WoO 143;=- Merkenstein（第1作）@WoO 144;=- Das Geheimnis@WoO 145;=- Sehnsucht（Reissig 詩）@WoO 146;=- Ruf vom Berge@WoO 147;=- So oder so@WoO 148;=- Resignation@WoO 149;=- Abendlied unterm gestirnten Himmel@WoO 150;=- Der edle Mensch sei hülfreich und gut@WoO 151
+ref|anh5-1|Anh.5-1|~ソナチネ ト長調（伝ベートーヴェン）|G Moderato;G Romanze
+ref|anh5-2|Anh.5-2|~ソナチネ ヘ長調（伝ベートーヴェン）|F Allegro assai;F Rondo. Allegro
+ref|op36t|Op.36|~交響曲第2番 ニ長調（ピアノ三重奏版）|D Adagio – Allegro con brio;A Larghetto;D Scherzo. Allegro;D Allegro molto
+ref|woo131|WoO 131|魔王（未完のスケッチ）|-
+`}];
 
 const NOTE={c:"ハ",d:"ニ",e:"ホ",f:"ヘ",g:"ト",a:"イ",b:"ロ"};
 const kname=k=>k==="-"?"":(k[1]==="#"?"嬰":k[1]==="b"?"変":"")+NOTE[k[0].toLowerCase()]+(k[0]===k[0].toLowerCase()?"短調":"長調");
-const opn=s=>{const m=/^Op\.(\d+)(?:-(\d+))?/.exec(s);return m?+m[1]+(+m[2]||0)/100:1000};
+const opn=s=>{const m=/^Op\.(\d+)(?:-(\d+))?/.exec(s);if(m)return +m[1]+(+m[2]||0)/100;const w=/^WoO (\d+)/.exec(s);return w?1000+ +w[1]:5000};
 /* 1曲=1トラックに展開 */
 COMPOSERS.filter(c=>!c.soon).forEach(c=>{c.groups=c.works.trim().split("\n").map((l,ix)=>{
   let [g,id,op,t,its,note]=l.split("|");const mv=t[0]==="~";if(mv)t=t.slice(1);
   const parts=its.split(";"),multi=parts.length>1,G={g,id,op,t,note,multi,ix};
   G.items=parts.map((p,i)=>{let plain=p[0]==="=";if(plain)p=p.slice(1);let [body,cat]=p.split("@");const sp=body.indexOf(" "),k=sp<0?body:body.slice(0,sp),x=sp<0?"":body.slice(sp+1).trim(),kn=kname(k);
     const no=plain?"":mv?`第${i+1}楽章`:`第${i+1}番`;
-    const label=multi?(mv?[no,x]:[no,kn,x]).filter(Boolean).join(" "):[/[長短]調/.test(t)?t:t.replace(/（.*）$/,"")+" "+kn+(t.match(/（.*）$/)||[""])[0],x].filter(Boolean).join(" ");
-    return {key:`${c.id}/${id}/${i+1}`,g,G,label,op:cat||(multi?(op&&!mv&&!plain?`${op}-${i+1}`:multi&&plain?"":op):op),kn,full:multi?`${t} ${label}`:label,n:opn(op)}});
+    const label=multi?(mv?[no,x]:[no,kn,x]).filter(Boolean).join(" "):[!kn||/[長短]調/.test(t)?t:t.replace(/（.*）$/,"")+" "+kn+(t.match(/（.*）$/)||[""])[0],x].filter(Boolean).join(" ");
+    return {key:`${c.id}/${id}/${i+1}`,g,G,label,op:cat||(multi?(op&&!mv&&!plain?`${op}-${i+1}`:multi&&plain?"":op):op),kn,full:multi?`${t} ${label}`:label,n:opn(cat||op)}});
   return G})});
 
 /* ========== 状態 ========== */
@@ -289,8 +450,8 @@ function head(){
   $("comps").innerHTML=COMPOSERS.map(c=>{if(c.soon)return `<button disabled><b>${c.name}</b><span>準備中</span></button>`;const a=live(tracks(c)),d=done(a);return `<button data-c="${c.id}" aria-pressed="${c===cur}"><b>${c.name}</b><span>${d} / ${a.length}曲・${pc(d,a.length)}%</span></button>`}).join("");
   const a=live(tracks(cur)),d=done(a),n=s=>a.filter(i=>st(i.key)===s).length;
   $("big").innerHTML=`${pc(d,a.length)}<small>%</small>`;
-  $("nums").innerHTML=`<p>${cur.full}　録音済 <b>${d}</b> / ${a.length}曲（楽章を含む）</p><p>録音待ち <b>${n(2)}</b>　練習中 <b>${n(1)}</b>　未着手 <b>${n(0)}</b></p>`;
-  $("kbs").innerHTML=cur.genres.filter(g=>inScope(cur,g[0])).map(([g,nm])=>{const x=a.filter(i=>i.g===g),k=done(x);return `<button class="kb${x.length&&k===x.length?" full":""}" data-g="${g}"><b>${nm}</b><span class="keys" aria-hidden="true">${x.map(i=>`<i style="--p:${FILL[st(i.key)]}" title="${esc(i.full)}"></i>`).join("")}</span><em>${k} / ${x.length}</em></button>`}).join("");
+  $("nums").innerHTML=`<p>${cur.full}</p><p>録音済 <b>${d}</b> / ${a.length}曲（楽章を含む）</p><p>録音待ち <b>${n(2)}</b>　練習中 <b>${n(1)}</b>　未着手 <b>${n(0)}</b></p>`;
+  $("kbs").innerHTML=cur.genres.filter(g=>inScope(cur,g[0])).map(([g,nm])=>{const x=a.filter(i=>i.g===g),k=done(x);return `<button class="kb${x.length&&k===x.length?" full":""}" data-g="${g}"><b>${nm}</b><span class="keys${x.length>60?" many":""}" aria-hidden="true">${x.map(i=>`<i style="--p:${FILL[st(i.key)]}" title="${esc(i.full)}"></i>`).join("")}</span><em>${k} / ${x.length}</em></button>`}).join("");
 }
 function row(i,full){const r=rec(i.key),s=st(i.key),o=open===i.key,url=/^https:\/\//.test(r.u||"")?r.u:"";
   return `<div class="row s${s}${r.x?" off":""}" data-k="${esc(i.key)}"><div class="hd"><button class="ck" role="checkbox" aria-checked="${s===3}" aria-label="${esc(i.full)}を録音済にする" style="--p:${FILL[s]}"><i></i></button><button class="nm" aria-expanded="${o}"><span>${esc(full?i.full:i.label)}${i.op?` <small class="op">${esc(i.op)}</small>`:""}${r.m&&!o?`<br><small>${esc(r.m)}</small>`:""}</span><em>${r.x?"対象外":s===3&&r.d?esc(r.d.replace(/-/g,"/")):ST[s]}</em></button></div>${o?`<div class="pan"><div class="seg w" role="group" aria-label="状態">${ST.map((t,n)=>`<button data-s="${n}" aria-pressed="${n===s}">${t}</button>`).join("")}</div>
