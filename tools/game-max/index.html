@@ -331,10 +331,15 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 .mt-bat{display:flex;align-items:baseline;justify-content:center;gap:10px}
 .mt-bat .k{font-size:13px;font-weight:700;color:var(--mute)}
 .mt-bat b{font:700 40px/1.1 var(--fn);color:var(--ink);font-variant-numeric:tabular-nums}
-.mt-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.mt-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}
+.mt-cats .mt-cat{padding:8px}
+.mt-cats .mt-cat .eq{gap:0 4px}
 .mt-cat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
 .mt-cat .h{font-weight:700;font-size:14px;color:var(--acc)}
 .mt-cat.ex .h{color:var(--ok)}
+.mt-cat.ac .h,.mt-reg-a h2{color:var(--warn)}
+.mt-hist .tag.ac,.an-act .tag.ac{color:var(--warn)}
+.mtg.ac{background:color-mix(in srgb,var(--warn) 6%,transparent)}
 .mt-cat .eq{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;font-size:12px;color:var(--mute)}
 .mt-cat .eq b{font:700 16px var(--fn);color:var(--ink);font-variant-numeric:tabular-nums}
 .mt-cat .op{font:700 14px var(--fn)}
@@ -419,7 +424,7 @@ input.n{font-family:var(--fn);text-align:right}
 <div class="card" style="margin-top:14px"><h2 id="mPlanH">今月の計画</h2><div class="stack" id="mPlan"></div></div>
 </section>
 <section id="anPlan" hidden>
-<p class="note" style="margin:0 0 12px">年間目標ごとにアクションを登録し、やる月を押して計画します。★を押すと進行中になり、マイクロタスクに並びます。知識・運動の区分と目標数はマイクロタスクと共通です。</p>
+<p class="note" style="margin:0 0 12px">年間目標ごとにアクションを登録し、やる月を押して計画します。★を押すと進行中になり、マイクロタスクに並びます。知識・運動・行動の区分と目標数はマイクロタスクと共通です。</p>
 <div class="stack" id="goalList"></div>
 <div class="btns"><button class="btn pri" id="addGoal">＋ 年間目標を追加</button></div>
 </section>
@@ -746,10 +751,15 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 .mt-bat{display:flex;align-items:baseline;justify-content:center;gap:10px}
 .mt-bat .k{font-size:13px;font-weight:700;color:var(--mute)}
 .mt-bat b{font:700 40px/1.1 var(--fn);color:var(--ink);font-variant-numeric:tabular-nums}
-.mt-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.mt-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}
+.mt-cats .mt-cat{padding:8px}
+.mt-cats .mt-cat .eq{gap:0 4px}
 .mt-cat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
 .mt-cat .h{font-weight:700;font-size:14px;color:var(--acc)}
 .mt-cat.ex .h{color:var(--ok)}
+.mt-cat.ac .h,.mt-reg-a h2{color:var(--warn)}
+.mt-hist .tag.ac,.an-act .tag.ac{color:var(--warn)}
+.mtg.ac{background:color-mix(in srgb,var(--warn) 6%,transparent)}
 .mt-cat .eq{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;font-size:12px;color:var(--mute)}
 .mt-cat .eq b{font:700 16px var(--fn);color:var(--ink);font-variant-numeric:tabular-nums}
 .mt-cat .op{font:700 14px var(--fn)}
@@ -774,6 +784,7 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 <div class="mt-cats">
 <div class="mt-cat" id="mtCatk"><div class="h">知識</div><div class="eq"><span>戦闘 <b class="b">0</b></span><span class="op">−</span><span>達成 <b id="mtDonek">0</b></span><span class="op">=</span><span class="rest">残り <b id="mtLeftk">0</b></span></div></div>
 <div class="mt-cat ex" id="mtCate"><div class="h">運動</div><div class="eq"><span>戦闘 <b class="b">0</b></span><span class="op">−</span><span>達成 <b id="mtDonee">0</b></span><span class="op">=</span><span class="rest">残り <b id="mtLefte">0</b></span></div></div>
+<div class="mt-cat ac" id="mtCata"><div class="h">行動</div><div class="eq"><span>戦闘 <b class="b">0</b></span><span class="op">−</span><span>達成 <b id="mtDonea">0</b></span><span class="op">=</span><span class="rest">残り <b id="mtLefta">0</b></span></div></div>
 </div>
 </div>
 <div class="card mt-reg mt-reg-k">
@@ -788,11 +799,17 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 <div class="mt-bin"><input type="number" inputmode="numeric" min="1" max="99" id="mtRNe" value="1" aria-label="運動の登録する回数"><span>回</span><button class="btn pri" id="mtRege">登録</button></div>
 <div class="mt-sub"><span class="mini" id="mtNexte"></span><button class="btn sm" id="mtUndoe">直前の運動の登録を取り消す</button></div>
 </div>
+<div class="card mt-reg mt-reg-a">
+<h2>行動の実績を登録</h2>
+<div class="mt-in"><select id="mtSela" aria-label="やった行動のタスク"></select></div>
+<div class="mt-bin"><input type="number" inputmode="numeric" min="1" max="99" id="mtRNa" value="1" aria-label="行動の登録する回数"><span>回</span><button class="btn pri" id="mtRega">登録</button></div>
+<div class="mt-sub"><span class="mini" id="mtNexta"></span><button class="btn sm" id="mtUndoa">直前の行動の登録を取り消す</button></div>
+</div>
 <div class="mt-warn" id="mtWarn" role="status" hidden></div>
 <details class="card mt-hist"><summary>登録の履歴 <span class="mini" id="mtHN"></span></summary><ol id="mtHist"></ol></details>
 <div class="card">
 <h2>マイクロタスクで回すアクション</h2>
-<p class="note" style="margin:0 0 10px">年間目標のアクションのうち、★（進行中）のものが並びます。戦闘を1回するごとに、知識と運動のアクションを1つずつこなして登録します。知識・運動それぞれの中で上から順に回し（サーキット）、次にやるものに色が付きます。▲▼で順番を入れ替えられます。同じカテゴリの中で達成率（実績数÷目標数）の差が5ポイント以上開くと警告が出ます。新しいアクションは「年間目標」で登録して★を付けるか、下のボタンで「そのほか」に追加します。</p>
+<p class="note" style="margin:0 0 10px">年間目標のアクションのうち、★（進行中）のものが並びます。戦闘を1回するごとに、知識・運動・行動のアクションを1つずつこなして登録します。カテゴリそれぞれの中で上から順に回し（サーキット）、次にやるものに色が付きます。▲▼で順番を入れ替えられます。同じカテゴリの中で達成率（実績数÷目標数）の差が5ポイント以上開くと警告が出ます。新しいアクションは「年間目標」で登録して★を付けるか、下のボタンで「そのほか」に追加します。</p>
 <div class="mt-goals" id="mtGoals"></div>
 <div style="margin-top:10px"><button class="btn sm" id="mtGAdd">＋ アクションを追加（そのほか）</button></div>
 </div>
@@ -1540,10 +1557,15 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 .mt-bat{display:flex;align-items:baseline;justify-content:center;gap:10px}
 .mt-bat .k{font-size:13px;font-weight:700;color:var(--mute)}
 .mt-bat b{font:700 40px/1.1 var(--fn);color:var(--ink);font-variant-numeric:tabular-nums}
-.mt-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.mt-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}
+.mt-cats .mt-cat{padding:8px}
+.mt-cats .mt-cat .eq{gap:0 4px}
 .mt-cat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
 .mt-cat .h{font-weight:700;font-size:14px;color:var(--acc)}
 .mt-cat.ex .h{color:var(--ok)}
+.mt-cat.ac .h,.mt-reg-a h2{color:var(--warn)}
+.mt-hist .tag.ac,.an-act .tag.ac{color:var(--warn)}
+.mtg.ac{background:color-mix(in srgb,var(--warn) 6%,transparent)}
 .mt-cat .eq{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;font-size:12px;color:var(--mute)}
 .mt-cat .eq b{font:700 16px var(--fn);color:var(--ink);font-variant-numeric:tabular-nums}
 .mt-cat .op{font:700 14px var(--fn)}
@@ -5478,8 +5500,10 @@ let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("sho
 const clamp=(v,mx)=>Math.max(0,Math.min(mx,Math.round(+v||0)));
 const num=v=>v===""||v==null||isNaN(+v)?null:+v;
 const P=()=>PLAN.d;
-const catA=a=>a.cat==="e"?"e":"k";
-const CN={k:"知識",e:"運動"};
+const catA=a=>a.cat==="e"||a.cat==="a"?a.cat:"k";
+const toCat=v=>v==="e"||v==="a"?v:"k";
+const CCL={k:"",e:" ex",a:" ac"};
+const CN={k:"知識",e:"運動",a:"行動"};
 /* すべての年のアクション（年→目標→アクションの順） */
 const acts=()=>Object.keys(P().years).sort().flatMap(y=>P().years[y].goals.flatMap(g=>g.acts.map(a=>({y,g,a}))));
 const actById=id=>acts().find(x=>x.a.id===id);
@@ -5497,7 +5521,7 @@ const mText=a=>a.m.length?mList(a).join("・")+"月":"未計画";
 const thisM=()=>P().y===CY?CM:null;
 const save=()=>PLAN.save("annual");
 const newAct=()=>({id:PLAN.uid(),name:"",m:[],on:false,cat:"k",tg:null});
-const catTag=a=>`<span class="tag${catA(a)==="e"?" ex":""}">${CN[catA(a)]}</span>`;
+const catTag=a=>`<span class="tag${CCL[catA(a)]}">${CN[catA(a)]}</span>`;
 /* 進行中 */
 function actCard(g,a,withRec){const n=cntA(a.id),T=+a.tg||0;const rows=P().mt.rows.filter(r=>r.aid===a.id);
   return `<div class="an-act${a.on?" on":""}"><div class="an-head"><button class="star" data-star="${a.id}" aria-pressed="${!!a.on}" aria-label="${esc(a.name||"アクション")}を進行中にする">${a.on?"★":"☆"}</button><div style="flex:1;min-width:0"><div class="an-g">${catTag(a)}${esc(g.name||"（無題の目標）")}</div><b>${esc(a.name||"（無題のアクション）")}</b></div>${withRec?`<button class="btn pri sm" data-reg="${a.id}">＋1 登録</button>`:""}</div>
@@ -5512,7 +5536,7 @@ function renderNow(){const L=yActs(),on=L.filter(x=>x.a.on);
 function renderPlan(){const d=YD(),m=thisM();
   $("goalList").innerHTML=d.goals.length?d.goals.map((g,gi)=>`<div class="card an-goal"><div class="an-head"><span class="an-g">目標${gi+1}</span><input class="t" data-gname="${g.id}" value="${esc(g.name)}" placeholder="例：英検2級に合格する" maxlength="40" aria-label="年間目標${gi+1}"><button class="btn sm" data-gdel="${g.id}">削除</button></div>
   ${g.acts.map((a,ai)=>`<div class="an-act${a.on?" on":""}"><div class="an-head"><button class="star" data-star="${a.id}" aria-pressed="${!!a.on}" aria-label="進行中">${a.on?"★":"☆"}</button><input class="t" data-aname="${a.id}" value="${esc(a.name)}" placeholder="例：英単語を1つ覚える" maxlength="40" aria-label="目標${gi+1}のアクション${ai+1}"><button class="btn sm" data-adel="${a.id}">削除</button></div>
-  <div class="an-opt"><select data-acat="${a.id}" aria-label="カテゴリ"><option value="k"${catA(a)==="k"?" selected":""}>知識</option><option value="e"${catA(a)==="e"?" selected":""}>運動</option></select><label>目標数 <input class="n" type="number" inputmode="numeric" min="0" data-atg="${a.id}" value="${a.tg==null?"":a.tg}" placeholder="—"></label><span>実績 ${cntA(a.id)}回</span></div>
+  <div class="an-opt"><select data-acat="${a.id}" aria-label="カテゴリ">${["k","e","a"].map(c=>`<option value="${c}"${catA(a)===c?" selected":""}>${CN[c]}</option>`).join("")}</select><label>目標数 <input class="n" type="number" inputmode="numeric" min="0" data-atg="${a.id}" value="${a.tg==null?"":a.tg}" placeholder="—"></label><span>実績 ${cntA(a.id)}回</span></div>
   <div class="months" role="group" aria-label="やる月">${Array.from({length:12},(_,k)=>k+1).map(k=>`<button data-am="${a.id}|${k}" aria-pressed="${a.m.includes(k)}"${k===m?' class="now"':""}>${k}月</button>`).join("")}</div>
   <div class="an-meta"><span>計画：${mText(a)}</span></div></div>`).join("")}
   <div><button class="btn sm" data-aadd="${g.id}">＋ アクションを追加</button></div></div>`).join(""):`<div class="card"><p class="empty">${P().y}年の年間目標はまだありません。下のボタンから追加します。</p></div>`}
@@ -5558,7 +5582,7 @@ ROOT.addEventListener("click",e=>{const t=e.target.closest("button");if(!t||!ROO
 ROOT.addEventListener("change",e=>{const t=e.target,D=t.dataset,d=YD();
   if(D.gname){const g=d.goals.find(g=>g.id===D.gname);if(g){g.name=t.value.trim().slice(0,40);save();renderNow();renderTable()}return}
   if(D.aname){const x=findAct(D.aname);if(x){x.a.name=t.value.trim().slice(0,40);save();renderNow();renderTable()}return}
-  if(D.acat){const x=findAct(D.acat);if(x){x.a.cat=t.value==="e"?"e":"k";save();renderNow()}return}
+  if(D.acat){const x=findAct(D.acat);if(x){x.a.cat=toCat(t.value);save();renderNow()}return}
   if(D.atg){const x=findAct(D.atg);if(x){x.a.tg=t.value===""?null:clamp(t.value,99999);save();renderNow()}return}
   if(D.kf){const [id,f]=D.kf.split("|"),x=(d.kpi[kM]||[]).find(k=>k.id===id);if(!x)return;x[f]=f==="tg"||f==="ac"?num(t.value):t.value.trim().slice(0,f==="unit"?8:40);save();kpiBar(x);return}
 });
@@ -5577,8 +5601,10 @@ let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("sho
 const clamp=(v,mx)=>Math.max(0,Math.min(mx,Math.round(+v||0)));
 const num=v=>v===""||v==null||isNaN(+v)?null:+v;
 const P=()=>PLAN.d;
-const catA=a=>a.cat==="e"?"e":"k";
-const CN={k:"知識",e:"運動"};
+const catA=a=>a.cat==="e"||a.cat==="a"?a.cat:"k";
+const toCat=v=>v==="e"||v==="a"?v:"k";
+const CCL={k:"",e:" ex",a:" ac"};
+const CN={k:"知識",e:"運動",a:"行動"};
 /* すべての年のアクション（年→目標→アクションの順） */
 const acts=()=>Object.keys(P().years).sort().flatMap(y=>P().years[y].goals.flatMap(g=>g.acts.map(a=>({y,g,a}))));
 const actById=id=>acts().find(x=>x.a.id===id);
@@ -5587,18 +5613,18 @@ function onActs(){const o=P().mt.order;return acts().filter(x=>x.a.on).map((x,i)
 const cntA=id=>P().mt.rows.filter(r=>r.aid===id).length;
 function addRows(a,n){const m=P().mt;let no=m.rows.length?Math.max(...m.rows.map(r=>r.no||0)):0;const first=no+1,at=Date.now();for(let k=0;k<n;k++)m.rows.push({no:++no,aid:a.id,c:catA(a),at});return [first,no]}
 const fmtD=t=>new Date(t).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
-const CATS=[["k","知識"],["e","運動"]];
+const CATS=[["k","知識"],["e","運動"],["a","行動"]];
 const mtPick={k:null,e:null};
 function nextId(L,c){const order=L.filter(x=>catA(x.a)===c&&x.a.name);if(!order.length)return null;const ids=new Set(order.map(x=>x.a.id));
   const last=P().mt.rows.filter(r=>ids.has(r.aid)&&r.c===c).sort((a,b)=>(b.at||0)-(a.at||0)||b.no-a.no)[0];const k=last?order.findIndex(x=>x.a.id===last.aid):-1;return order[k<0?0:(k+1)%order.length].a.id}
-function buildList(L){$("mtGoals").innerHTML=L.length?L.map((x,i)=>`<div class="mtg" data-id="${x.a.id}"><label class="lb" for="mtG${i}">${i+1}<span class="nx">次</span></label><div class="mv"><button data-gmv="${i}|-1" aria-label="${i+1}番目を上へ"${i?"":" disabled"}>▲</button><button data-gmv="${i}|1" aria-label="${i+1}番目を下へ"${i<L.length-1?"":" disabled"}>▼</button></div><input id="mtG${i}" data-gi="${i}" maxlength="40" placeholder="例：腕立て10回"><div class="nums"><span class="gn">${esc(x.y)}年・${esc(x.g.name||"（無題の目標）")}</span><label>目標数 <input type="number" inputmode="numeric" min="0" id="mtT${i}" data-ti="${i}" placeholder="—"></label><span>実績数 <b id="mtA${i}">0</b></span><select class="cat" id="mtC${i}" data-ci="${i}" aria-label="${i+1}番目のカテゴリ"><option value="k">知識</option><option value="e">運動</option></select><button class="btn sm del" data-goff="${i}">★を外す</button></div><div class="bar"><i id="mtB${i}"></i></div></div>`).join(""):`<p class="empty">進行中（★）のアクションがありません。「年間目標」でアクションに★を付けるか、下のボタンで追加します。</p>`;$("mtGoals").dataset.k=L.map(x=>x.a.id).join(",")}
+function buildList(L){$("mtGoals").innerHTML=L.length?L.map((x,i)=>`<div class="mtg" data-id="${x.a.id}"><label class="lb" for="mtG${i}">${i+1}<span class="nx">次</span></label><div class="mv"><button data-gmv="${i}|-1" aria-label="${i+1}番目を上へ"${i?"":" disabled"}>▲</button><button data-gmv="${i}|1" aria-label="${i+1}番目を下へ"${i<L.length-1?"":" disabled"}>▼</button></div><input id="mtG${i}" data-gi="${i}" maxlength="40" placeholder="例：腕立て10回"><div class="nums"><span class="gn">${esc(x.y)}年・${esc(x.g.name||"（無題の目標）")}</span><label>目標数 <input type="number" inputmode="numeric" min="0" id="mtT${i}" data-ti="${i}" placeholder="—"></label><span>実績数 <b id="mtA${i}">0</b></span><select class="cat" id="mtC${i}" data-ci="${i}" aria-label="${i+1}番目のカテゴリ"><option value="k">知識</option><option value="e">運動</option><option value="a">行動</option></select><button class="btn sm del" data-goff="${i}">★を外す</button></div><div class="bar"><i id="mtB${i}"></i></div></div>`).join(""):`<p class="empty">進行中（★）のアクションがありません。「年間目標」でアクションに★を付けるか、下のボタンで追加します。</p>`;$("mtGoals").dataset.k=L.map(x=>x.a.id).join(",")}
 function renderMicro(){const m=P().mt,L=onActs();if($("mtGoals").dataset.k!==L.map(x=>x.a.id).join(","))buildList(L);
-  const nx={k:nextId(L,"k"),e:nextId(L,"e")};
+  const nx={};CATS.forEach(([c])=>nx[c]=nextId(L,c));
   L.forEach((x,i)=>{const a=x.a,el=$("mtG"+i);if(document.activeElement!==el)el.value=a.name||"";const t=$("mtT"+i);if(document.activeElement!==t)t.value=a.tg==null?"":a.tg;
     const c=$("mtC"+i);if(document.activeElement!==c)c.value=catA(a);const n=cntA(a.id),T=+a.tg||0;
     $("mtA"+i).textContent=T?`${n} / ${T}`:n;$("mtB"+i).style.width=(T?Math.min(100,n/T*100):0)+"%";
-    const box=el.closest(".mtg");box.classList.toggle("ok",T>0&&n>=T);box.classList.toggle("next",a.id===nx[catA(a)]);box.classList.toggle("ex",catA(a)==="e");box.classList.remove("lag")});
-  /* 集計：戦闘1回につき、知識と運動をそれぞれ1つ */
+    const box=el.closest(".mtg");box.classList.toggle("ok",T>0&&n>=T);box.classList.toggle("next",a.id===nx[catA(a)]);box.classList.toggle("ex",catA(a)==="e");box.classList.toggle("ac",catA(a)==="a");box.classList.remove("lag")});
+  /* 集計：戦闘1回につき、知識・運動・行動をそれぞれ1つ */
   const bl=m.blog,bat=bl.reduce((s,x)=>s+(+x.n||0),0);$("mtBat").textContent=bat;const over=[];
   CATS.forEach(([c,cn])=>{const d=m.rows.filter(r=>r.c===c).length,rest=bat-d;const box=$("mtCat"+c);box.querySelector(".b").textContent=bat;
     $("mtDone"+c).textContent=d;$("mtLeft"+c).textContent=Math.max(0,rest);box.classList.toggle("zero",rest<=0);if(rest<0)over.push(`${cn}が${-rest}多い`)});
@@ -5615,7 +5641,7 @@ function renderMicro(){const m=P().mt,L=onActs();if($("mtGoals").dataset.k!==L.m
   $("mtWarn").hidden=!warns.length;$("mtWarn").innerHTML=warns.join("<br>");
   /* 履歴（新しい順に50件まで） */
   $("mtHN").textContent=m.rows.length?`（${m.rows.length}件）`:"";
-  $("mtHist").innerHTML=m.rows.length?m.rows.slice(-50).reverse().map(r=>{const x=actById(r.aid);return `<li><span class="no">${r.no}</span><span class="v"><span class="tag${r.c==="e"?" ex":""}">${CN[r.c]||"知識"}</span>${esc(x?x.a.name:"（削除したアクション）")}${r.memo?`<span class="mini">　${esc(r.memo)}</span>`:""}</span><span class="mini">${fmtD(r.at)}</span></li>`}).join(""):`<li class="mini">まだ登録がありません。</li>`}
+  $("mtHist").innerHTML=m.rows.length?m.rows.slice(-50).reverse().map(r=>{const x=actById(r.aid);return `<li><span class="no">${r.no}</span><span class="v"><span class="tag${CCL[r.c]||""}">${CN[r.c]||"知識"}</span>${esc(x?x.a.name:"（削除したアクション）")}${r.memo?`<span class="mini">　${esc(r.memo)}</span>`:""}</span><span class="mini">${fmtD(r.at)}</span></li>`}).join(""):`<li class="mini">まだ登録がありません。</li>`}
 const sv=()=>{PLAN.save("micro");renderMicro()};
 $("mtBReg").addEventListener("click",()=>{const n=Math.floor(+$("mtBN").value);if(!(n>=1&&n<=999)){toast("戦闘回数は1〜999で入れてください");return}P().mt.blog.push({n,at:Date.now()});sv();toast(`戦闘${n}回を登録しました`)});
 $("mtBUndo").addEventListener("click",()=>{const bl=P().mt.blog;if(!bl.length)return;const x=bl[bl.length-1];if(!confirm(`直前の戦闘登録（${x.n}回）を取り消しますか？`))return;bl.pop();sv();toast("直前の戦闘登録を取り消しました")});
@@ -5630,7 +5656,7 @@ CATS.forEach(([c,cn])=>{
     const ds=new Set(del);m.rows=m.rows.filter((_,i)=>!ds.has(i));sv();toast(`直前の${cn}の登録を取り消しました`)});
 });
 $("mtGoals").addEventListener("change",e=>{const t=e.target,L=onActs();const i=+(t.dataset.ci??t.dataset.ti??t.dataset.gi);const x=L[i];if(!x)return;
-  if(t.dataset.ci!=null)x.a.cat=t.value==="e"?"e":"k";else if(t.dataset.ti!=null)x.a.tg=t.value===""?null:clamp(t.value,99999);else if(t.dataset.gi!=null)x.a.name=t.value.trim().slice(0,40);else return;sv()});
+  if(t.dataset.ci!=null)x.a.cat=toCat(t.value);else if(t.dataset.ti!=null)x.a.tg=t.value===""?null:clamp(t.value,99999);else if(t.dataset.gi!=null)x.a.name=t.value.trim().slice(0,40);else return;sv()});
 $("mtGoals").addEventListener("click",e=>{const L=onActs();const mv=e.target.closest("[data-gmv]");
   if(mv){const [i,d]=mv.dataset.gmv.split("|").map(Number),j=i+d;if(j<0||j>=L.length)return;const o=L.map(x=>x.a.id);[o[i],o[j]]=[o[j],o[i]];P().mt.order=o;sv();const nb=$("mtGoals").querySelector(`[data-gmv="${j}|${d}"]`);if(nb&&!nb.disabled)nb.focus({preventScroll:true});return}
   const b=e.target.closest("[data-goff]");if(!b)return;const x=L[+b.dataset.goff];if(!x)return;
@@ -9472,7 +9498,7 @@ const PLAN=(()=>{const LSK="game-max-plan-v1",CY=new Date().getFullYear();
   const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   const unwrap=s=>{if(!s)return null;if(typeof s.data==="function")return s.data();if(s.data&&typeof s.data==="object")return s.data;return s};
   function norm(d){d=d||{};if(!d.years||typeof d.years!=="object")d.years={};if(!d.y)d.y=CY;if(!d.mt)d.mt={};["rows","blog","order"].forEach(k=>{if(!Array.isArray(d.mt[k]))d.mt[k]=[]});
-    Object.values(d.years).forEach(Y=>{if(!Array.isArray(Y.goals))Y.goals=[];if(!Y.kpi)Y.kpi={};Y.goals.forEach(g=>{if(!Array.isArray(g.acts))g.acts=[];g.acts.forEach(a=>{if(!Array.isArray(a.m))a.m=[];if(a.cat!=="e")a.cat="k";if(a.tg===undefined)a.tg=null})})});return d}
+    Object.values(d.years).forEach(Y=>{if(!Array.isArray(Y.goals))Y.goals=[];if(!Y.kpi)Y.kpi={};Y.goals.forEach(g=>{if(!Array.isArray(g.acts))g.acts=[];g.acts.forEach(a=>{if(!Array.isArray(a.m))a.m=[];if(a.cat!=="e"&&a.cat!=="a")a.cat="k";if(a.tg===undefined)a.tg=null})})});return d}
   function migrate(A,M){A=A||{};M=M||{};const d=norm({years:JSON.parse(JSON.stringify(A.years||{})),y:A.y||CY,tab:A.tab,mt:{rows:[],blog:(M.blog||[]).slice(),order:[]}});const raw=[];
     Object.values(d.years).forEach(Y=>Y.goals.forEach(g=>g.acts.forEach(a=>{(a.res||[]).forEach(r=>raw.push({aid:a.id,c:a.cat,at:r.at||0,memo:r.memo||""}));delete a.res})));
     const names=(M.goals||[]).map(x=>(x||"").trim()),mrows=(M.rows||[]).filter(r=>r.sel);
