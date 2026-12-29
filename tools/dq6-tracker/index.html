@@ -537,7 +537,7 @@ const jobSum=()=>{let a=0;const per={};JCH.forEach(([k])=>{const n=JOBS.filter((
 /* レベルは上限に届いていなくても、Lv1→0%・上限→100% の割合で進捗に入れる */
 const statSum=()=>{let a=0;CHARS.forEach(([k])=>{const st=S.st[k]||{};STATS.forEach(([s,,mx])=>{const v=Math.min(mx,+st[s]||0);a+=s==="lv"?Math.max(0,v-1)/(mx-1):v/mx})});return {a,b:CHARS.length*STATS.length}};
 const magSum=()=>{const g={};MAGIC.forEach(([k,t])=>g[k]=[t,0,0]);MG.forEach(m=>{g[m.k][2]++;if(S.mg[m.id])g[m.k][1]++});const a=MG.filter(m=>S.mg[m.id]).length;return {a,b:MG.length,g}};
-const itemSum=()=>{let n=0,t=0,k=0;const grp={};ITEMS().forEach(it=>{const g=itgt(it),v=Math.min(g,S.items[it.id]||0);n+=g?v/g:1;t+=1;if(v>=g)k++;const G=grp[it.c]||(grp[it.c]=[0,0]);if(v>=g)G[0]++;G[1]++});return {n,t,k,len:ITEMS().length,grp}};
+const itemSum=()=>{let n=0,t=0,k=0,q=0,qt=0;const grp={};ITEMS().forEach(it=>{const g=itgt(it),v=Math.min(g,S.items[it.id]||0);q+=v;qt+=g;n+=g?v/g:1;t+=1;if(v>=g)k++;const G=grp[it.c]||(grp[it.c]=[0,0]);if(v>=g)G[0]++;G[1]++});return {n,t,k,q,qt,len:ITEMS().length,grp}};
 function xSum(){const x=S.x||{};const parts=[];
   const pair=(l,a,b)=>{if(+b>0)parts.push([l,Math.min(+a||0,+b),+b])};
   const gT=+x.gilT||999999;parts.push(["ゴールド",Math.min(+x.gil||0,gT),gT]);
@@ -552,7 +552,7 @@ function renderProg(){
   $("totalPct").textContent=(P.reduce((a,b)=>a+b,0)/P.length).toFixed(1)+"%";
   const g=(p,t,n)=>`<div class="gt">${ring(p)}<div class="t">${t}</div><div class="n">${n}</div></div>`;
   const lv=lvStr();
-  $("goals").innerHTML=g(P[0],"職業マスター",`${j.a}/${j.b}`)+g(P[1],"レベル・能力",`Lv ${lv}`)+g(P[2],"呪文・特技",`${m.a}/${m.b}`)+g(P[3],"アイテム",`${i.k}/${i.len}種`);
+  $("goals").innerHTML=g(P[0],"職業マスター",`${j.a}/${j.b}`)+g(P[1],"レベル・能力",`Lv ${lv}`)+g(P[2],"呪文・特技",`${m.a}/${m.b}`)+g(P[3],"アイテム",`${i.k}/${i.len}種<br>${i.q.toLocaleString()}/${i.qt.toLocaleString()}個`);
   $("jobSum").innerHTML=JCH.map(([k,n])=>bar(n,j.per[k],JOBS.length)).join("");
   $("magSum").innerHTML=MAGIC.map(([k])=>bar(m.g[k][0],m.g[k][1],m.g[k][2])).join("");
   $("xSum").innerHTML=x.parts.map(([l,a,b])=>bar(l,a,b)).join("");
