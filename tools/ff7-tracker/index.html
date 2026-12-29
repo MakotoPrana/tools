@@ -459,8 +459,8 @@ function limitOf(it){
   if(PAIR[it.n]){const o=BASE_ITEMS.find(b=>b.n===PAIR[it.n]);return o&&(S.items[o.id]||0)>0?{n:0,k:"二択"}:{n:1,k:"二択"}}
   if(LIMIT[it.n]!=null)return {n:LIMIT[it.n],k:"上限"};
   const t=ISRC[it.n];if(ONE_CAT.test(it.c))return {n:1,k:""};if(!it.eq||!t)return {n:STACK,k:""};
-  if(/店|盗む|落とす|ドロップ|町|村|ドワーフ王国|合成|わいろ/.test(t))return {n:STACK,k:""};
-  const n=t.replace(/（.*?）/g,"").split(/[・。、]/).filter(x=>x.trim()).length;return {n:Math.max(1,Math.min(99,n)),k:"上限（推定）"}}
+  if(/店|盗む|落とす|ドロップ|町|村|ドワーフ王国|合成|わいろ|コロシアム|賭ける|変化|購入|買う/.test(t))return {n:STACK,k:""};
+  const n=/初期装備/.test(t)&&/『/.test(t)?(t.match(/『/g)||[]).length:t.replace(/（.*?）/g,"").split(/[・。、]/).filter(x=>x.trim()).length;return {n:Math.max(1,Math.min(99,n)),k:"上限（推定）"}}
 const iDef=it=>it.eq&&S.opt.eq1?Math.min(1,limitOf(it).n):limitOf(it).n;
 const itgt=it=>S.tgt[it.id]!=null?S.tgt[it.id]:iDef(it);
 
