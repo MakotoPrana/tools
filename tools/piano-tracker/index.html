@@ -41,7 +41,6 @@ button{cursor:pointer}
 .kb.full>em{color:#ff9dbf;font-weight:700}
 .keys{display:flex;flex-wrap:wrap;gap:4px 2px}
 .keys i{width:9px;height:30px;border-radius:0 0 3px 3px;background:linear-gradient(to top,var(--rec) var(--p,0%),#fff var(--p,0%))}
-.keys i.mn{height:20px;background:linear-gradient(to top,var(--rec) var(--p,0%),#0d0615 var(--p,0%))}
 .cap{margin:14px 0 0;font-size:13px;color:#d9c8ea}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
 input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;font-size:16px;width:100%}
@@ -94,7 +93,7 @@ label.c{display:flex!important;align-items:center;gap:8px;min-height:44px;font-s
   <div class="comps" id="comps"></div>
   <div class="sum"><div class="big" id="big"></div><div id="nums"></div></div>
   <div class="kbs" id="kbs"></div>
-  <p class="cap">鍵盤1本が1曲（1楽章）。白鍵は長調、黒鍵は短調。録音に近づくほど下から染まります。行を押すと、そのジャンルの曲目へ移動します。</p>
+  <p class="cap">鍵盤1本が1曲（1楽章）。録音に近づくほど下から染まり、録音済で全体が染まります。行を押すと、そのジャンルの曲目へ移動します。</p>
 </div></header>
 
 <main class="band"><div class="in">
@@ -252,7 +251,7 @@ COMPOSERS.filter(c=>!c.soon).forEach(c=>{c.groups=c.works.trim().split("\n").map
   G.items=parts.map((p,i)=>{let plain=p[0]==="=";if(plain)p=p.slice(1);let [body,cat]=p.split("@");const sp=body.indexOf(" "),k=sp<0?body:body.slice(0,sp),x=sp<0?"":body.slice(sp+1).trim(),kn=kname(k);
     const no=plain?"":mv?`第${i+1}楽章`:`第${i+1}番`;
     const label=multi?(mv?[no,x]:[no,kn,x]).filter(Boolean).join(" "):[/[長短]調/.test(t)?t:t.replace(/（.*）$/,"")+" "+kn+(t.match(/（.*）$/)||[""])[0],x].filter(Boolean).join(" ");
-    return {key:`${c.id}/${id}/${i+1}`,g,G,label,op:cat||(multi?(op&&!mv&&!plain?`${op}-${i+1}`:multi&&plain?"":op):op),mn:k!=="-"&&k[0]===k[0].toLowerCase(),kn,full:multi?`${t} ${label}`:label,n:opn(op)}});
+    return {key:`${c.id}/${id}/${i+1}`,g,G,label,op:cat||(multi?(op&&!mv&&!plain?`${op}-${i+1}`:multi&&plain?"":op):op),kn,full:multi?`${t} ${label}`:label,n:opn(op)}});
   return G})});
 
 /* ========== 状態 ========== */
@@ -278,7 +277,7 @@ const today=()=>{const d=new Date(),z=n=>String(n).padStart(2,"0");return `${d.g
 
 let cur=COMPOSERS.find(c=>!c.soon&&c.id===opt("cur"))||COMPOSERS[0],open=null,undo=null,tt=0;
 const inScope=(c,g)=>opt(`g/${c.id}/${g}`,!!c.genres.find(x=>x[0]===g)[2]);
-const customs=c=>Object.entries(S.custom).filter(([,v])=>v.c===c.id&&!v.del).map(([id,v],i)=>{const g=c.genres.some(x=>x[0]===v.g)?v.g:c.genres[0][0];const it={key:`${c.id}/${id}/1`,cid:id,g,label:String(v.n),full:String(v.n),op:String(v.o||""),kn:"",mn:false,n:opn(String(v.o||""))};it.G={g,id,op:it.op,t:it.label,multi:false,items:[it],ix:1e4+i};return it.G});
+const customs=c=>Object.entries(S.custom).filter(([,v])=>v.c===c.id&&!v.del).map(([id,v],i)=>{const g=c.genres.some(x=>x[0]===v.g)?v.g:c.genres[0][0];const it={key:`${c.id}/${id}/1`,cid:id,g,label:String(v.n),full:String(v.n),op:String(v.o||""),kn:"",n:opn(String(v.o||""))};it.G={g,id,op:it.op,t:it.label,multi:false,items:[it],ix:1e4+i};return it.G});
 const groups=c=>c.groups.concat(customs(c));
 const tracks=c=>groups(c).filter(G=>inScope(c,G.g)).flatMap(G=>G.items);
 const live=a=>a.filter(i=>!rec(i.key).x);
@@ -291,7 +290,7 @@ function head(){
   const a=live(tracks(cur)),d=done(a),n=s=>a.filter(i=>st(i.key)===s).length;
   $("big").innerHTML=`${pc(d,a.length)}<small>%</small>`;
   $("nums").innerHTML=`<p>${cur.full}　録音済 <b>${d}</b> / ${a.length}曲（楽章を含む）</p><p>録音待ち <b>${n(2)}</b>　練習中 <b>${n(1)}</b>　未着手 <b>${n(0)}</b></p>`;
-  $("kbs").innerHTML=cur.genres.filter(g=>inScope(cur,g[0])).map(([g,nm])=>{const x=a.filter(i=>i.g===g),k=done(x);return `<button class="kb${x.length&&k===x.length?" full":""}" data-g="${g}"><b>${nm}</b><span class="keys" aria-hidden="true">${x.map(i=>`<i class="${i.mn?"mn":""}" style="--p:${FILL[st(i.key)]}" title="${esc(i.full)}"></i>`).join("")}</span><em>${k} / ${x.length}</em></button>`}).join("");
+  $("kbs").innerHTML=cur.genres.filter(g=>inScope(cur,g[0])).map(([g,nm])=>{const x=a.filter(i=>i.g===g),k=done(x);return `<button class="kb${x.length&&k===x.length?" full":""}" data-g="${g}"><b>${nm}</b><span class="keys" aria-hidden="true">${x.map(i=>`<i style="--p:${FILL[st(i.key)]}" title="${esc(i.full)}"></i>`).join("")}</span><em>${k} / ${x.length}</em></button>`}).join("");
 }
 function row(i,full){const r=rec(i.key),s=st(i.key),o=open===i.key,url=/^https:\/\//.test(r.u||"")?r.u:"";
   return `<div class="row s${s}${r.x?" off":""}" data-k="${esc(i.key)}"><div class="hd"><button class="ck" role="checkbox" aria-checked="${s===3}" aria-label="${esc(i.full)}を録音済にする" style="--p:${FILL[s]}"><i></i></button><button class="nm" aria-expanded="${o}"><span>${esc(full?i.full:i.label)}${i.op?` <small class="op">${esc(i.op)}</small>`:""}${r.m&&!o?`<br><small>${esc(r.m)}</small>`:""}</span><em>${r.x?"対象外":s===3&&r.d?esc(r.d.replace(/-/g,"/")):ST[s]}</em></button></div>${o?`<div class="pan"><div class="seg w" role="group" aria-label="状態">${ST.map((t,n)=>`<button data-s="${n}" aria-pressed="${n===s}">${t}</button>`).join("")}</div>
