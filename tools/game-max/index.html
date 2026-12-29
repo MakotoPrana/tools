@@ -5373,7 +5373,7 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 </section>
 
 <section id="magic" hidden>
-<p class="note" style="margin:0 0 12px">覚えた魔法・手に入れた魔石・各キャラの技を押して記録します。魔法は魔石の習得値（×の数字）がたまると覚えます。</p>
+<p class="note" style="margin:0 0 12px">覚えた魔法・手に入れた魔石・各キャラの技を押して記録します。いちばん上で、キャラごとに覚えた魔法も記録できます（全員が全魔法を覚えるのが目標）。魔法は魔石の習得値（×の数字）がたまると覚えます。</p>
 <div id="magList"></div>
 </section>
 
@@ -5418,7 +5418,7 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 <div class="tbl"><table>
 <tr><th>目標</th><th>上限・条件</th></tr>
 <tr><td>レベル・能力</td><td>14人ともレベル99、HP 9999、MP 999、力・素早さ・体力・魔力 128</td></tr>
-<tr><td>魔法・技</td><td>魔法54種・魔石27種、必殺剣・必殺技・おどり・機械・青魔法・あばれる</td></tr>
+<tr><td>魔法・技</td><td>魔法54種（魔石を装備できる12人全員がすべて覚える）・魔石27種、必殺剣・必殺技・おどり・機械・青魔法・あばれる</td></tr>
 <tr><td>アイテム</td><td>武器・盾・頭・体・アクセサリ、消費アイテム、だいじなものを1つずつ</td></tr>
 <tr><td>ストーリー</td><td>主な出来事・8竜・モンスター図鑑（ギルは記録のみで、達成率には含めません）</td></tr>
 </table></div>
@@ -12477,7 +12477,7 @@ const MDEF={"m": "魔石をつけて戦闘で習得値をためる（Lvはティ
 const lvStr=()=>{const a=CHARS.map(([k])=>+((S.st[k]||{}).lv)||1);return a.length>4?"平均"+Math.round(a.reduce((x,y)=>x+y,0)/a.length):a.join("/")};
 /* ---------- 状態 ---------- */
 const LSK="ff6-tracker-v1";
-const blank=()=>({log:[],jobs:{},st:{},mg:{},items:{},tgt:{},ren:{},custom:[],hid:{},td:{},tp:{},x:{},opt:{},mt:{goals:["","",""],rows:[]},ts:0});
+const blank=()=>({log:[],jobs:{},st:{},mg:{},mc:{},items:{},tgt:{},ren:{},custom:[],hid:{},td:{},tp:{},x:{},opt:{},mt:{goals:["","",""],rows:[]},ts:0});
 let S=blank();
 try{const x=JSON.parse(localStorage.getItem(LSK)||"null");if(x)S=Object.assign(blank(),x)}catch(e){}
 /* 旧版（道具27種・番号のID）の記録を引き継ぐ */
@@ -12521,7 +12521,11 @@ const unwrap=s=>{if(!s)return null;if(typeof s.data==="function")return s.data()
 const jobSum=()=>{let a=0;const per={};JCH.forEach(([k])=>{const n=JOBS.filter((_,i)=>(S.jobs[k]||{})[i]).length;per[k]=n;a+=n});return {a,b:JCH.length*JOBS.length,per}};
 /* レベルは上限に届いていなくても、Lv1→0%・上限→100% の割合で進捗に入れる */
 const statSum=()=>{let a=0;CHARS.forEach(([k])=>{const st=S.st[k]||{};STATS.forEach(([s,,mx])=>{const v=Math.min(mx,+st[s]||0);a+=s==="lv"?Math.max(0,v-1)/(mx-1):v/mx})});return {a,b:CHARS.length*STATS.length}};
-const magSum=()=>{const g={};MAGIC.forEach(([k,t])=>g[k]=[t,0,0]);MG.forEach(m=>{g[m.k][2]++;if(S.mg[m.id])g[m.k][1]++});const a=MG.filter(m=>S.mg[m.id]).length;return {a,b:MG.length,g}};
+const MC_CH=CHARS.filter(([k,n])=>n!=="ゴゴ"&&n!=="ウーマロ"),MC_SP=MG.filter(m=>m.k==="m");
+const mcOf=k=>(S.mc||(S.mc={}))[k]||{};
+const mcCnt=k=>{const o=mcOf(k);return MC_SP.filter(m=>o[m.id]).length};
+const mcSum=()=>{let a=0;MC_CH.forEach(([k])=>a+=mcCnt(k));return {a,b:MC_CH.length*MC_SP.length}};
+const magSum=()=>{const g={};MAGIC.forEach(([k,t])=>g[k]=[t,0,0]);MG.forEach(m=>{g[m.k][2]++;if(S.mg[m.id])g[m.k][1]++});const c=mcSum();const a=MG.filter(m=>S.mg[m.id]).length+c.a;return {a,b:MG.length+c.b,g}};
 const itemSum=()=>{let n=0,t=0,k=0;const grp={};ITEMS().forEach(it=>{const g=itgt(it),v=Math.min(g,S.items[it.id]||0);n+=g?v/g:1;t+=1;if(v>=g)k++;const G=grp[it.c]||(grp[it.c]=[0,0]);if(v>=g)G[0]++;G[1]++});return {n,t,k,len:ITEMS().length,grp}};
 function xSum(){const x=S.x||{};const parts=[];
   const pair=(l,a,b)=>{if(+b>0)parts.push([l,Math.min(+a||0,+b),+b])};
@@ -12667,10 +12671,21 @@ $("chars").addEventListener("click",e=>{const b=e.target.closest("[data-mx],[dat
 
 /* ---------- 魔法 ---------- */
 function renderMagic(){
-  $("magList").innerHTML=MAGIC.map(([k,t])=>{const ms=MG.filter(m=>m.k===k);const c=ms.filter(m=>S.mg[m.id]).length;
+  $("magList").innerHTML=mcHTML()+MAGIC.map(([k,t])=>{const ms=MG.filter(m=>m.k===k);const c=ms.filter(m=>S.mg[m.id]).length;
     return `<div class="card" style="margin-bottom:12px"><div class="xsec"><h2>${t}</h2><b>${c} / ${ms.length}</b></div><div class="tg">${ms.map(m=>`<button data-mg="${m.id}" aria-pressed="${!!S.mg[m.id]}">${esc(m.n)}</button>`).join("")}</div><details class="cl" style="margin:10px 0 0"><summary>入手方法</summary>${MDEF[k]?`<div class="cr"><span class="h">共通：${MDEF[k]}</span></div>`:""}${ms.map(m=>`<div class="cr${S.mg[m.id]?" ok":""}"><span class="n">${esc(m.n)}</span><span class="c">${S.mg[m.id]?"済":""}</span><span class="h">${esc(MSRC[m.id]||(k==="s"?"":"場所は未確認"))}</span></div>`).join("")}</details><div style="margin-top:8px;display:flex;justify-content:flex-end"><button class="btn sm" data-mgall="${k}">すべて覚えた</button></div></div>`}).join("")+`<p class="note">魔法の名前は攻略資料により表記が違うことがあります。</p>`}
+function mcHTML(){const sel=MC_CH.some(([k])=>k===S.opt.mcSel)?S.opt.mcSel:MC_CH[0][0];const o=mcOf(sel),t=mcSum(),cn=(MC_CH.find(([k])=>k===sel)||[])[1];
+  return `<div class="card" style="margin-bottom:12px"><div class="xsec"><h2>全員が全魔法を覚える</h2><b>${t.a} / ${t.b}</b></div>
+<p class="note" style="margin:0 0 8px">魔石を装備できる${MC_CH.length}人が、魔法${MC_SP.length}種をすべて覚えるのが目標です（ゴゴ・ウーマロは魔石を装備できないので対象外）。キャラを選んで、覚えた魔法を押します。</p>
+<div class="tg" style="margin-bottom:10px">${MC_CH.map(([k,n])=>{const c=mcCnt(k);return `<button data-mcsel="${k}" aria-pressed="${k===sel}">${esc(n)} ${c===MC_SP.length?"✓":c+"/"+MC_SP.length}</button>`}).join("")}</div>
+<div class="xsec"><h2 style="font-size:15px">${esc(cn)}の魔法</h2><b>${mcCnt(sel)} / ${MC_SP.length}</b></div>
+<div class="tg">${MC_SP.map(m=>`<button data-mcs="${m.id}" aria-pressed="${!!o[m.id]}">${esc(m.n)}</button>`).join("")}</div>
+<div class="tg" style="margin-top:8px"><button data-mcall="${sel}">${esc(cn)}は全部覚えた</button></div></div>`}
 $("magList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.mg){const k=b.dataset.mg;S.mg[k]?delete S.mg[k]:S.mg[k]=1}
+  if(b.dataset.mcsel){S.opt.mcSel=b.dataset.mcsel;renderMagic();return}
+  const mcK=MC_CH.some(([k])=>k===S.opt.mcSel)?S.opt.mcSel:MC_CH[0][0];
+  if(b.dataset.mcs){const o=(S.mc||(S.mc={}))[mcK]||(S.mc[mcK]={});const id=b.dataset.mcs;if(o[id])delete o[id];else{o[id]=1;S.mg[id]=1}}
+  else if(b.dataset.mcall){const o=(S.mc||(S.mc={}))[mcK]||(S.mc[mcK]={});MC_SP.forEach(m=>{o[m.id]=1;S.mg[m.id]=1})}
+  else if(b.dataset.mg){const k=b.dataset.mg;S.mg[k]?delete S.mg[k]:S.mg[k]=1}
   else if(b.dataset.mgall){MG.filter(m=>m.k===b.dataset.mgall).forEach(m=>S.mg[m.id]=1)}else return;
   save();renderMagic();renderTodo();renderProg()});
 
@@ -12735,6 +12750,7 @@ function diffs(A,B){const o=[];const ja=(A.jobs||{}).hero||{},jb=(B.jobs||{}).he
   JOBS.forEach((j,i)=>{if(!!ja[i]!==!!jb[i])o.push(`${j}：${jb[i]?"済み":"取り消し"}`)});
   CHARS.forEach(([k,n])=>STATS.forEach(([sk,l])=>{const la=((A.st||{})[k]||{})[sk],lb=((B.st||{})[k]||{})[sk];if((la??null)!==(lb??null))o.push(`${n} ${l} ${la??"-"}→${lb??"-"}`)}));
   MG.forEach(m=>{if(!!(A.mg||{})[m.id]!==!!(B.mg||{})[m.id])o.push(`${m.n}：${(B.mg||{})[m.id]?"習得":"取り消し"}`)});
+  MC_CH.forEach(([k,n])=>{const a=(A.mc||{})[k]||{},b=(B.mc||{})[k]||{};MC_SP.forEach(m=>{if(!!a[m.id]!==!!b[m.id])o.push(`${n} ${m.n}：${b[m.id]?"習得":"取り消し"}`)})});
   const ids=new Set([...Object.keys(A.items||{}),...Object.keys(B.items||{})]);
   ids.forEach(id=>{const x=(A.items||{})[id]||0,y=(B.items||{})[id]||0;if(x!==y)o.push(`${nm(id)} ${x}→${y}`)});
   const xa=A.x||{},xb=B.x||{};[["gil","ギル"],["gilT","ギル目標"]].forEach(([k,l])=>{if((xa[k]??null)!==(xb[k]??null))o.push(`${l} ${xa[k]??"-"}→${xb[k]??"-"}`)});
