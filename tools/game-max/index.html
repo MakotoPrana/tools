@@ -9317,7 +9317,7 @@ function renderProg(){
   $("jobSum").innerHTML=JCH.map(([k,n])=>bar(n,j.per[k],JOBS.length)).join("");
   $("magSum").innerHTML=MAGIC.map(([k])=>bar(m.g[k][0],m.g[k][1],m.g[k][2])).join("");
   $("xSum").innerHTML=x.parts.map(([l,a,b])=>bar(l,a,b)).join("");
-  $("itemCat").innerHTML=ICATS.filter(c=>i.grp[c]).map(c=>bar(`${c}（${i.grp[c][0]}/${i.grp[c][1]}種）`,i.grp[c][2],i.grp[c][3])).join("");
+  $("itemCat").innerHTML=ICATS.filter(c=>i.grp[c]).map(c=>bar(c,i.grp[c][2],i.grp[c][3]).replace("</span>",`<small style="display:block;color:var(--mute)">${i.grp[c][0]}/${i.grp[c][1]}種</small></span>`)).join("");
   const left=TODOS.map((t,i)=>[t,i]).filter(([t,i])=>!tdDone(t,i));
   $("todoNext").innerHTML=left.length?left.slice(0,3).map(([t])=>`<li><span>${esc(t[2])}</span><span class="pill w">${esc(t[4])}</span></li>`).join("")+(left.length>3?`<li><span class="note">ほか ${left.length-3} 件は「時限TODO」タブ</span></li>`:""):`<li><span>取り逃しやすい項目はすべて済みました。</span><span class="pill ok">完了</span></li>`;
 }
