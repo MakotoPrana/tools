@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DQ9 星空の守り人の記録</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="ドラクエ9（DS版）のパーティ4人の全職業レベル99と転生10回、能力値、呪文とスキル、クエスト、宝の地図のボス、称号、装備と道具を記録するトラッカーと攻略ガイド。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Chakra+Petch:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: クリスタルを巡る旅の記録帳。静かで、残りがひと目でわかる
+   IDEA: 4つのクリスタルの光。進捗はクリスタルが満ちていくように
+   LAYOUT: 上部タブ（進捗/時限TODO/稼ぎどころ/ジョブ/ステータス/魔法/アイテム/そのほか/攻略/データ） */
+:root{
+--bg:#eceef6;--panel:#f9fafd;--line:#d3d8e8;--ink:#1a1f33;--mute:#5b6382;
+--acc:#1f5fa8;--acc2:#4a8ad6;--gold:#9a6b12;--ok:#2f7a4f;--warn:#b5482d;--chip:#e1e5f2;
+--fd:"Cinzel","Times New Roman",serif;--fj:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;--fn:"Chakra Petch","Zen Kaku Gothic New",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--bg:#10121c;--panel:#181b2a;--line:#2a2f47;--ink:#e2e5f3;--mute:#959bb8;
+--acc:#8ec0ff;--acc2:#bcdbff;--gold:#e6be62;--ok:#7bd89f;--warn:#ff8a6b;--chip:#20253a;color-scheme:dark}}
+:root[data-theme="dark"]{
+--bg:#10121c;--panel:#181b2a;--line:#2a2f47;--ink:#e2e5f3;--mute:#959bb8;
+--acc:#8ec0ff;--acc2:#bcdbff;--gold:#e6be62;--ok:#7bd89f;--warn:#ff8a6b;--chip:#20253a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--fj);overflow-x:clip}
+.wrap{max-width:1080px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.wrap{padding-block:18px 6px}
+.back{color:var(--mute);text-decoration:none;font-size:13px}
+.eyebrow{font:700 12px var(--fd);letter-spacing:.22em;color:var(--gold);margin-top:6px}
+h1{margin:2px 0 0;font:700 clamp(24px,5.6vw,36px)/1.15 var(--fj);text-wrap:balance}
+h2{margin:0 0 10px;font:700 19px/1.3 var(--fj);text-wrap:balance}
+h3{margin:0 0 6px;font:700 16px/1.35 var(--fj)}
+.sub{color:var(--mute);font-size:13px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;padding-block:8px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:1 0 auto;min-height:42px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--mute);font:700 14px var(--fj);cursor:pointer}
+nav button[aria-selected="true"]{background:var(--chip);color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+main.wrap{padding-block:16px 90px}
+section[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.goal{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
+.ring{position:relative;width:96px;aspect-ratio:1;max-width:100%}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;font:700 22px var(--fn);color:var(--acc)}
+.goal .k{font:700 11px var(--fd);letter-spacing:.18em;color:var(--mute)}
+.goal .t{font-weight:700;font-size:17px}
+.goal .n{font:500 14px var(--fn);color:var(--mute);font-variant-numeric:tabular-nums}
+.total{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:14px}
+.total .big{font:700 clamp(34px,9vw,52px)/1 var(--fn);color:var(--acc)}
+.bar{height:7px;border-radius:4px;background:var(--chip);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:4px;transition:width .4s}
+.bar.g i{background:linear-gradient(90deg,var(--gold),var(--acc2))}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.row b{font:500 14px var(--fn);white-space:nowrap;font-variant-numeric:tabular-nums}
+.stack{display:grid;gap:9px}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.todo li{display:flex;gap:8px;align-items:baseline;font-size:14px}
+.todo li span:first-child{flex:1}
+.pill{display:inline-block;font:700 11px var(--fj);padding:1px 8px;border-radius:999px;background:var(--chip);color:var(--mute);white-space:nowrap}
+.pill.w{color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn);background:transparent}
+.pill.ok{color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok);background:transparent}
+.pill.r{color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:transparent}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.controls input[type=search]{flex:1 1 220px}
+.controls select{flex:1 1 140px}
+input,select,textarea{font:16px var(--fj);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:42px}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{min-height:42px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:700 14px var(--fj);cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:700 13px var(--fn);cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+.count{font-size:13px;color:var(--mute);margin:2px 2px 8px}
+.list{display:grid;gap:6px}
+.it{background:var(--panel);border:1px solid var(--line);border-radius:11px}
+.it.done{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.it .hd{display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:54px}
+.lv{flex:none;width:38px;height:38px;border-radius:8px;display:grid;place-content:center;font:700 13px var(--fn);background:var(--chip);color:var(--mute);text-align:center;line-height:1}
+.lv small{display:block;font-size:9px;letter-spacing:.08em}
+.lv.rare{background:transparent;box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold)}
+.nm{flex:1;cursor:pointer}
+.nm .j{font-weight:700;line-height:1.3}
+.nm .e{font-size:12.5px;color:var(--mute);line-height:1.35}
+.qty{flex:none;display:flex;align-items:center;gap:4px}
+.qty input{width:64px;text-align:right;font:500 16px var(--fn);min-height:38px;padding:4px 6px}
+.qty .of{font:500 13px var(--fn);color:var(--mute);width:38px}
+.qty button{min-width:34px;min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:700 14px var(--fn);cursor:pointer;padding:0 6px}
+.qty button.mx{color:var(--acc)}
+.it.done .qty .of{color:var(--ok);font-weight:700}
+.body{border-top:1px solid var(--line);padding:10px 12px;display:grid;gap:8px;font-size:14px}
+.body label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.body label input{width:110px}
+.body label input.wide{flex:1 1 180px;width:auto}
+.more{display:flex;justify-content:center;margin-top:10px}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ch .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.ch .top .name{font-weight:700;font-size:18px}
+.ch .top .sc{font:700 14px var(--fn);color:var(--mute)}
+.ch.done .top .sc{color:var(--ok)}
+.st{display:grid;grid-template-columns:1fr;gap:5px}
+.sr{display:grid;grid-template-columns:4.6em 1fr 74px 40px;gap:8px;align-items:center}
+.sr.pmr{grid-template-columns:3em 1fr 40px 60px 40px 46px;gap:6px}
+.sr.pmr input{width:60px}
+.sr .sp{color:var(--ink);font-size:16px}
+.sr .l{font-size:14px;color:var(--mute)}
+.sr .bar{margin:0}
+.sr input{width:74px;text-align:right;font:500 15px var(--fn);min-height:36px;padding:3px 6px}
+.sr button{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--acc);font:700 11px var(--fn);cursor:pointer;padding:0}
+.sr.max .l{color:var(--ok);font-weight:700}
+.sr.max input{color:var(--ok)}
+.opts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:12px;font-size:14px}
+.opts label{display:flex;gap:6px;align-items:center}
+.opts input{min-height:auto;width:18px;height:18px}
+.guide{display:grid;gap:10px;max-width:820px}
+details.gd{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+details.gd>summary{cursor:pointer;padding:13px 16px;font-weight:700;font-size:16px;list-style:none;display:flex;gap:10px;align-items:baseline}
+details.gd>summary::-webkit-details-marker{display:none}
+details.gd>summary::before{content:"▸";color:var(--acc);transition:transform .15s}
+details.gd[open]>summary::before{transform:rotate(90deg)}
+details.gd .in{padding:0 16px 14px;font-size:15px}
+details.gd .in p{margin:0 0 10px}
+details.gd .in ul,details.gd .in ol{margin:0 0 10px;padding-left:1.3em}
+details.gd .in li{margin-bottom:4px}
+.tbl{overflow-x:auto;margin:0 0 10px}
+.tbl table{border-collapse:collapse;font-size:14px;min-width:460px;width:100%}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tbl th{color:var(--mute);font-weight:700;font-size:13px}
+.note{font-size:13px;color:var(--mute)}
+.callout{border-left:3px solid var(--warn);padding:6px 12px;background:var(--chip);border-radius:0 8px 8px 0;font-size:14px;margin:0 0 10px}
+kbd,.mono{font-family:var(--fn)}
+.form{display:grid;gap:10px}
+textarea{width:100%;min-height:120px;font:13px var(--fn)}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:14px}
+.xsec{margin:4px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.xsec h2{margin:0}
+.xsec b{font:700 14px var(--fn);color:var(--mute)}
+.gf .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.gf .top .name{flex:1;font-weight:700;font-size:16px}
+.gf .top input{width:70px;text-align:right;font:500 15px var(--fn);min-height:36px;padding:3px 6px}
+.tg{display:flex;flex-wrap:wrap;gap:5px}
+.tg button{min-height:32px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:700 12.5px var(--fj);cursor:pointer}
+.tg button[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.tg button:disabled{opacity:.4;cursor:default}
+.tg button.big{min-height:40px;padding:0 13px;font-size:14px}
+.gf.done{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:14px}
+.kv input,.kv select{width:100%;max-width:220px;font:500 16px var(--fn)}
+.mini{font:500 12px var(--fn);color:var(--mute)}
+.disc{margin:18px 0 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.disc:first-of-type{margin-top:0}
+.disc h2{margin:0;font-family:var(--fd);letter-spacing:.08em}
+.disc .mini{font-size:13px}
+.td{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer}
+.td .chk{flex:none;width:26px;height:26px;margin-top:2px;border-radius:7px;border:2px solid var(--line);display:grid;place-content:center;color:transparent;font-size:15px;background:transparent}
+.it.done .td .chk{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.it.done .td .j{text-decoration:line-through;text-decoration-color:var(--mute)}
+.td .j{font-weight:700;line-height:1.35}
+.td .e{font-size:13px;color:var(--mute);line-height:1.45;margin-top:2px}
+.td .dl{font-size:12.5px;color:var(--warn);margin-top:3px}
+.it.done .td .dl{color:var(--mute)}
+.td .why{font-size:12.5px;color:var(--acc);margin-top:3px}
+.it.done .td .why{color:var(--mute)}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.fchips button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:700 13px var(--fj);cursor:pointer}
+.fchips button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+details.cl{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+details.cl>summary{cursor:pointer;padding:12px 14px;font-weight:700;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;list-style:none}
+details.cl>summary::-webkit-details-marker{display:none}
+details.cl>summary::before{content:"▸";color:var(--acc);transition:transform .15s}
+details.cl[open]>summary::before{transform:rotate(90deg)}
+details.cl>summary .mini{margin-left:auto}
+.cr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 14px;border-top:1px solid var(--line);font-size:14px}
+.cr .n{font-weight:700}
+.cr .h{grid-column:1/-1;font-size:12.5px;color:var(--mute);line-height:1.45}
+.cr .c{font:500 13px var(--fn);color:var(--mute);white-space:nowrap}
+.cr.ok .c{color:var(--ok);font-weight:700}
+.cr.ok .n{color:var(--mute)}
+.e .src{color:var(--acc)}
+.sec-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.sec-h .mini{margin-left:auto}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:9px 14px;border-top:1px solid var(--line);cursor:pointer}
+.ck .chk{flex:none;width:24px;height:24px;margin-top:1px;border-radius:7px;border:2px solid var(--line);display:grid;place-content:center;color:transparent;font-size:14px}
+.ck.on .chk{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.ck .j{font-weight:700;font-size:14.5px;line-height:1.35}
+.ck.on .j{color:var(--mute);text-decoration:line-through}
+.ck .h{font-size:12.5px;color:var(--mute);line-height:1.45}
+.ck .q{margin-left:auto;font:500 12px var(--fn);color:var(--mute);white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.show{opacity:1}
+@media (max-width:520px){.it .hd{flex-wrap:wrap}.qty{margin-left:auto}.qty input{width:52px}.qty .of{width:30px}.goal{grid-template-columns:80px 1fr}.ring{width:80px}}
+.pc{display:grid;gap:10px}
+.pc .card{padding:12px 14px}
+.pc h2{font-size:14px;margin:0 0 6px}
+.pc .hrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.pc .tot{display:flex;align-items:baseline;gap:8px}
+.pc .big{font:700 34px/1 var(--fn);color:var(--acc)}
+.pc .pt{display:flex;align-items:center;gap:4px;font-size:13px}
+.pc .pt input{width:58px;min-height:36px;padding:4px 6px}
+.pc .pt input#ptM{width:48px}
+.pc .pt .btn{margin-left:4px}
+#ptInfo{margin:4px 0 10px;font-size:12px;color:var(--mute)}
+.gl{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}
+.gl .gt .ring{width:54px;margin:auto}
+.gl .gt .ring b{font-size:13px}
+.gl .gt .t{font-weight:700;font-size:12px;margin-top:3px;white-space:nowrap}
+.gl .gt .n{font:500 11px var(--fn);color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pc .todo{gap:4px}
+.pc .todo li{font-size:13px}
+.pc .todo li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12px}
+@media (min-width:700px){.pc{grid-template-columns:1fr 1fr}.pc>.card:first-child{grid-column:1/-1}.gl .gt .ring{width:72px}.gl .gt .ring b{font-size:16px}}
+.ptv{font:500 13px var(--fn);color:var(--mute)}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.gh h2{margin:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--mute);font:700 11px var(--fj);padding:4px 8px;min-height:28px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--acc);color:var(--panel)}
+#graph svg{display:block;width:100%;height:auto}
+#graph .em{font-size:12px;color:var(--mute);padding:10px 0}
+.hist summary{cursor:pointer;font-size:12px;color:var(--acc);margin-top:4px}
+.hi{border-top:1px solid var(--line);padding:8px 0;font-size:12.5px}
+.hi .t1{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.hi .t1 b{font:700 14px var(--fn);color:var(--acc)}
+.hi .c{margin:2px 0}
+.hi .ch{color:var(--mute)}
+.hi a{font-size:12px}
+.rbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--acc);border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:13px;width:max-content;max-width:calc(100% - 24px)}
+.rbar[hidden]{display:none}
+.rbar span{flex:1}
+dialog#rdlg{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:16px;width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px)}
+dialog#rdlg::backdrop{background:rgba(10,12,20,.5)}
+dialog#rdlg h2{font-size:17px;margin:0 0 10px}
+.fl{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+.ptin{display:flex;align-items:center;gap:6px}
+.ptin input{width:80px}
+#rC{min-height:70px;font:15px var(--fj)}
+.chg{margin:0;padding-left:1.2em;font-size:12.5px;color:var(--mute);max-height:150px;overflow:auto}
+.rbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.big2{font:700 28px var(--fn);color:var(--acc);margin:4px 0}
+#rImg{display:block;width:100%;border-radius:10px;border:1px solid var(--line);margin:8px 0 4px}
+.wrapb{flex-wrap:wrap}
+.xcnt{font:500 12px var(--fn);color:var(--mute);text-align:right;margin-top:4px}
+.xcnt.over{color:var(--warn);font-weight:700}
+.xbtn{display:inline-flex;align-items:center;text-decoration:none;background:#000;color:#fff;border-color:#000}
+.toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.sr.pmr{grid-template-columns:5.2em 1fr 38px 58px 38px 44px}
+.sr.pmr input{width:58px}
+.sr .l{white-space:nowrap}
+.mt-goals{display:grid;gap:12px}
+.mtg{display:grid;grid-template-columns:3.6em 1fr;gap:6px 8px;align-items:center}
+.mtg .lb{font-size:13px;font-weight:700}
+.mtg>input{width:100%}
+.mtg .nums,.mtg .bar{grid-column:2}
+.mtg .nums{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.mtg .nums label{display:flex;align-items:center;gap:6px}
+.mtg .nums input{width:80px;min-height:36px;padding:3px 6px;text-align:right;font:500 15px var(--fn)}
+.mtg .nums b{font:700 16px var(--fn);color:var(--ink)}
+.mtg.ok .nums b{color:var(--ok)}
+.mtg .bar{margin:0}
+.mtg .nums .del{margin-left:auto}
+.mt-sum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:10px 0 0}
+.mt-sum b{font:700 15px var(--fn);color:var(--ink)}
+.mt-add{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 8px}
+.mt-add .btn.pri{min-height:52px;padding:0 22px;font-size:17px;flex:1 1 120px}
+.mt-n{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.mt-n input{width:72px;min-height:52px;text-align:right;font:500 18px var(--fn);padding:4px 8px}
+.mrow{display:grid;grid-template-columns:3.4em 1fr;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}
+.mrow .no{font:700 16px var(--fn);color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.mrow select{width:100%;min-height:42px}
+.mrow.done .no{color:var(--ok)}
+.mrow.done select{border-color:var(--ok);color:var(--ok);font-weight:700}
+.mrow.new{animation:mtnew .8s ease-out}
+@keyframes mtnew{from{background:color-mix(in srgb,var(--acc) 18%,transparent)}to{background:transparent}}
+@media (prefers-reduced-motion:reduce){.mrow.new{animation:none}}
+#mtList{padding:0}
+#mtList .empty{padding:14px}
+</style>
+</head>
+<body>
+<header class="wrap">
+<a class="back" href="../game-guides/">‹ ゲーム攻略</a>
+<div class="eyebrow">DRAGON QUEST IX · NINTENDO DS</div>
+<h1>DQ9 星空の守り人の記録</h1>
+<div class="sub">パーティ4人の全12職レベル99と転生10回・能力値・呪文とスキル・クエスト・宝の地図のボス・称号・装備と道具を記録します（DS版）。<span id="sync">保存先：確認中…</span></div>
+</header>
+<nav><div class="wrap" role="tablist">
+<button role="tab" data-t="prog" aria-selected="true">進捗</button>
+<button role="tab" data-t="todo" aria-selected="false">時限TODO</button>
+<button role="tab" data-t="farm" aria-selected="false">稼ぎどころ</button>
+<button role="tab" data-t="story" aria-selected="false">ストーリー別</button>
+<button role="tab" data-t="jobs" aria-selected="false">職業・転生</button>
+<button role="tab" data-t="stats" aria-selected="false">レベル・能力</button>
+<button role="tab" data-t="magic" aria-selected="false">呪文・クエストなど</button>
+<button role="tab" data-t="items" aria-selected="false">アイテム</button>
+<button role="tab" data-t="extra" aria-selected="false">ゴールド</button>
+<button role="tab" data-t="guide" aria-selected="false">攻略ガイド</button>
+<button role="tab" data-t="data" aria-selected="false">データ</button>
+</div></nav>
+
+<main class="wrap">
+<section id="prog" class="pc">
+<div class="card">
+<div class="hrow">
+<div class="tot"><span class="big" id="totalPct">0%</span><span class="sub">総合達成率</span></div>
+<div class="pt" id="ptCard"><span class="ptv" id="ptView">—</span></div>
+</div>
+<p id="ptInfo"></p>
+<div class="gl" id="goals"></div>
+</div>
+<div class="card"><div class="gh"><h2>進捗グラフ</h2><div class="seg" role="group" aria-label="横軸"><button data-ax="d" aria-pressed="true">日付</button><button data-ax="h" aria-pressed="false">プレイ時間</button></div></div><div id="graph"></div><details class="hist"><summary>反映の履歴 <span class="mini" id="histN"></span></summary><div id="histList"></div></details></div>
+<div class="card"><h2>次の取り逃し注意</h2><ul class="todo" id="todoNext"></ul></div>
+<div class="card"><h2>アイテム（所持数）</h2><div class="cats" id="itemCat"></div></div>
+<div hidden><div id="jobSum"></div><div id="magSum"></div><div id="xSum"></div></div>
+</section>
+
+<section id="todo" hidden>
+<p class="note" style="margin:0 0 6px">取り逃しに注意するものと、やり直せないものです。赤字が期限です。</p>
+<div class="callout">ほとんどの宝箱とクエストは後からでも取れます。ただし、Wi-Fiで配信されていたものは、サービスが終わったため今は手に入りません。</div>
+<div class="opts"><label><input type="checkbox" id="tdHide"> 済んだ項目を隠す</label></div>
+<div id="tdList"></div>
+</section>
+
+<section id="farm" hidden>
+<p class="note" style="margin:0 0 6px">「ここでやっておくと後が楽」になる稼ぎと準備を、ストーリー順に並べました。青字は「なぜ今やるのか」です。</p>
+<div class="callout">レベル99と転生10回は、宝の地図のメタルキングやプラチナキングが出るフロアで進めるのが早道です。</div>
+<div class="opts"><label><input type="checkbox" id="fpHide"> 済んだ項目を隠す</label></div>
+<div id="fpList"></div>
+</section>
+
+<!-- ===== ストーリー別 ===== -->
+<section id="story" hidden>
+<p class="note" style="margin:0 0 6px">ストーリーで訪れる場所の順に、そこで手に入る収集物をまとめたチェックリストです。赤い「取り逃し注意」は、その時期を逃すと手に入らなくなるもの（時限TODO と同じ期限）です。チェックすると所持数（アイテムは1、魔法・召喚・歌は習得）に反映されます。入手先の文章から場所を自動で振り分けているので、ずれている項目もあります。場所が書かれていない「敵から盗む・落とす」などは一番最後にまとめています。</p>
+<div class="opts"><label><input type="checkbox" id="stMiss"> 取り逃し注意だけ表示</label><label><input type="checkbox" id="stHide"> 入手済みを隠す</label><label><input type="checkbox" id="stOpen"> すべて開く</label></div>
+<div id="stList"></div>
+</section>
+
+<section id="jobs" hidden>
+<p class="note" style="margin:0 0 12px">キャラごとに、レベル99にした職業と、10回転生した職業を押して記録します。4人×12職が目標です。</p>
+<div class="xgrid" id="jobList"></div>
+</section>
+
+<section id="stats" hidden>
+<p class="note" style="margin:0 0 12px">4人のレベルと能力値を入力します。目標はレベル99、HP・MP・能力値 999。999にするには、種での強化が必要です。</p>
+<div class="chars" id="chars"></div>
+</section>
+
+<section id="magic" hidden>
+<p class="note" style="margin:0 0 12px">誰かが覚えた呪文とスキル、達成したクエスト、倒した宝の地図のボス、手に入れた称号を押して記録します。</p>
+<div id="magList"></div>
+</section>
+
+<section id="items" hidden>
+<div class="controls">
+<input type="search" id="iq" placeholder="アイテム名で検索" autocomplete="off">
+<select id="ig"><option value="">道具・装備すべて</option><option>道具</option><option>装備</option></select>
+<select id="ic"></select>
+<select id="is">
+<option value="">すべての状態</option>
+<option value="todo">未完了</option>
+<option value="zero">未所持（0個）</option>
+<option value="done">目標に到達</option>
+</select>
+</div>
+<div class="opts"><label><input type="checkbox" id="eq1"> 武器・防具は1個入手で達成にする（オフ：入手できる上限まで）</label></div>
+<p class="note" style="margin:-4px 0 10px">目標は「入手できる上限」が初期値です。道具（消耗品）と、店・盗む・ドロップで手に入る装備は所持数の上限の99、宝箱やイベントでしか手に入らない装備はその数、だいじなもの・カードなど1つしか持てないものは1（例：ラグナロク 1）。「上限（推定）」は入手方法の文章から数えた値なので、違っていたら行を開いて目標を直してください。</p>
+<div class="count" id="iCnt"></div>
+<div class="list" id="iList"></div>
+<div class="card form" style="margin-top:14px">
+<h2>アイテムを追加</h2>
+<p class="note" style="margin:0">一覧にない道具や装備を追加できます。ゲームに無い項目や名前の違う項目は、行を開いて「一覧から外す」「表示名」で直せます。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="addName" placeholder="アイテム名" style="flex:1 1 200px"><select id="addCat" style="flex:1 1 140px"><option>道具</option><option>装備</option></select><button class="btn pri" id="addBtn">追加</button></div>
+<div id="hidBox"></div>
+</div>
+</section>
+
+<section id="extra" hidden>
+<div class="xsec"><h2>ゴールド</h2></div>
+<div class="card" style="margin-bottom:14px"><div class="kv">
+<label for="xGil">所持ゴールド</label><div><input type="number" inputmode="numeric" min="0" id="xGil" placeholder="0"> <span class="mini" id="xGilP"></span></div>
+<label for="xGilT">ゴールドの目標</label><input type="number" inputmode="numeric" min="1" id="xGilT">
+</div>
+<p class="note" style="margin:8px 0 10px">ゴールドは記録用です。総合達成率には含めません。目標は 9999999 を初期値にしています（変更できます）。</p>
+<div class="tg" id="chList" hidden></div>
+</div>
+</section>
+
+<section id="guide" hidden>
+<div class="guide">
+<details class="gd" open><summary>はじめに：目標</summary><div class="in">
+<div class="tbl"><table>
+<tr><th>目標</th><th>上限・条件</th></tr>
+<tr><td>職業・転生</td><td>4人が12職すべてでレベル99・転生10回（1つの職で主人公が10回転生すると「究極〜」の称号）</td></tr>
+<tr><td>レベル・能力</td><td>4人ともレベル99、HP・MP・能力値 999</td></tr>
+<tr><td>クエストなど</td><td>呪文64種、スキル26系統、秘伝の技、クエスト167件、宝の地図のボス25体、称号184種</td></tr>
+<tr><td>アイテム</td><td>全装備・道具・素材・秘伝書（896種）</td></tr>
+</table></div>
+<p class="note">DS版を前提にしています。一覧は攻略サイト「ドラゴンクエスト9 攻略の虎」の表からまとめ、入手先は店・宝箱・敵・錬金・宝の地図・クエストの一覧から作りました。Wi-Fiで配信されていたクエスト（No.121以降の多く）や、Wi-Fiショッピングの品は、サービスが終わったため新しくは手に入りません。</p>
+</div></details>
+<details class="gd"><summary>転生</summary><div class="in"><ul>
+<li>レベル99の職業を、スキルポイントを残したままレベル1に戻せます（クリア後のダーマ神殿）。</li>
+<li>1回の転生でその職業の証、主人公が10回転生すると「究極」の称号がもらえます。</li>
+</ul></div></details>
+<details class="gd"><summary>宝の地図</summary><div class="in"><ul>
+<li>ボスを倒すと次の地図が手に入ります。魔王の地図は、ボスに経験値を渡すとレベル99まで強くなります。</li>
+<li>宝箱のランクはIからSまであり、ランクごとに中身が決まっています。</li>
+</ul></div></details>
+<details class="gd"><summary>錬金</summary><div class="in"><ul>
+<li>リッカの宿屋の錬金釜（カマエル）で作ります。最強装備は、錬金が大成功したときだけ作れます。</li>
+</ul></div></details>
+<details class="gd"><summary>称号</summary><div class="in"><ul>
+<li>称号には、男女で名前が違うものや、特定の職業・装備が条件のものがあります。「／」や「・」で並んでいるものは、どちらか片方で達成です。</li>
+</ul></div></details>
+</div>
+</section>
+
+<section id="data" hidden>
+<div class="grid g2">
+<div class="card form">
+<h2>バックアップ</h2>
+<p class="note" style="margin:0">記録をJSONで書き出し・読み込みできます。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="expBtn">書き出してコピー</button><button class="btn" id="impBtn">下の欄から読み込む</button></div>
+<textarea id="io" placeholder="ここにJSONが入ります" aria-label="バックアップのJSON"></textarea>
+</div>
+<div class="card form">
+<h2>リセット</h2>
+<p class="note" style="margin:0">すべての記録を消します。元に戻せません。</p>
+<div><button class="btn" id="resetBtn">記録をすべてリセット</button></div>
+<p class="note" style="margin:0">このツールは非公式のファン製ツールです。株式会社スクウェア・エニックスとは関係ありません。データは各種攻略情報をもとにまとめたもので、版によって違う場合があります。</p>
+</div>
+</div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<div class="rbar" id="rbar" hidden><span id="rbarT">未反映の変更があります</span><button class="btn sm" id="rUndo">取り消す</button><button class="btn sm pri" id="rOpen">反映</button></div>
+<dialog id="rdlg" aria-labelledby="rdT">
+<form method="dialog" id="rForm">
+<div id="rStep1">
+<h2 id="rdT">進捗を反映する</h2>
+<label class="fl">今回遊んだ時間（累計に足します）</label>
+<div class="ptin"><input type="number" inputmode="numeric" min="0" id="rH" aria-label="今回のプレイ時間（時間）" placeholder="0"><span>時間</span><input type="number" inputmode="numeric" min="0" max="59" id="rM" aria-label="今回のプレイ時間（分）" placeholder="0"><span>分</span></div>
+<div class="mini" id="rSum"></div>
+<label class="fl" for="rC">コメント <span class="mini">（画像にも入ります・30文字まで）</span></label>
+<input id="rC" maxlength="30" placeholder="例：戦士で10回転生した！" style="width:100%">
+<label class="fl" for="rMemo">メモ <span class="mini">（Xの投稿と履歴に入ります）</span></label>
+<textarea id="rMemo" placeholder="例：まさゆきの地図で賢者Lv99。次は黒竜丸。" rows="3"></textarea>
+<div class="xcnt" id="rCnt"></div>
+<div class="fl">変わったところ（<span id="rN"></span>）</div>
+<ul class="chg" id="rChg"></ul>
+<div class="rbtns"><button type="button" class="btn" id="rCancel">キャンセル</button><button type="submit" class="btn pri" id="rSave">反映して保存</button></div>
+</div>
+<div id="rStep2" hidden>
+<h2>保存しました</h2>
+<p class="big2" id="rDone"></p>
+<p class="note" id="rDoneC"></p>
+<img id="rImg" alt="進捗ダッシュボードの画像" hidden>
+<p class="note" id="rImgN">画像を作っています…</p>
+<div class="rbtns wrapb"><button type="button" class="btn" id="rShare" hidden>画像つきでシェア</button><button type="button" class="btn" id="rDl" disabled>画像を保存</button><a class="btn xbtn" id="rX" target="_blank" rel="noopener">Xに投稿</a></div>
+<div class="rbtns"><button type="button" class="btn" id="rClose">閉じる</button></div>
+</div>
+</form>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1800)}
+const pct=(a,b)=>b?a/b*100:0;
+const clamp=(v,mx)=>Math.max(0,Math.min(mx,Math.round(+v||0)));
+
+/* ---------- データ ---------- */
+const CHARS=[["c0", "主人公"], ["c1", "仲間1"], ["c2", "仲間2"], ["c3", "仲間3"]];
+const JCH=[["c0", "主人公"], ["c1", "仲間1"], ["c2", "仲間2"], ["c3", "仲間3"]];
+const JOBS=["戦士 Lv99", "武闘家 Lv99", "魔法使い Lv99", "僧侶 Lv99", "旅芸人 Lv99", "盗賊 Lv99", "パラディン Lv99", "魔法戦士 Lv99", "バトルマスター Lv99", "レンジャー Lv99", "賢者 Lv99", "スーパースター Lv99", "戦士 転生10回", "武闘家 転生10回", "魔法使い 転生10回", "僧侶 転生10回", "旅芸人 転生10回", "盗賊 転生10回", "パラディン 転生10回", "魔法戦士 転生10回", "バトルマスター 転生10回", "レンジャー 転生10回", "賢者 転生10回", "スーパースター 転生10回"];
+const STATS=[["lv", "Lv", 99], ["hp", "HP", 999], ["mp", "MP", 999], ["str", "ちから", 999], ["agi", "すばやさ", 999], ["def", "みのまもり", 999], ["int", "かしこさ", 999], ["dex", "きようさ", 999], ["cha", "みりょく", 999], ["atkm", "こうげき魔力", 999], ["heam", "かいふく魔力", 999]];
+const MAGIC=[["m0_", "攻撃呪文", "メラ;メラミ;メラゾーマ;メラガイアー;ヒャド;ヒャダルコ;マヒャド;マヒャデドス;ドルマ;ドルクマ;ドルモーア;ドルマドン;バギ;バギマ;バギクロス;バギムーチョ;イオ;イオラ;イオナズン;イオグランデ;ザキ;ザラキ;ザラキーマ;メガンテ;マダンテ"], ["m1_", "回復呪文", "ホイミ;ベホイミ;ベホイム;ベホマ;ベホマラー;ベホマズン;キアリー;キアリク;ザメハ;ザオラル;ザオリク;メガザル"], ["m2_", "補助呪文", "スカラ;スクルト;ルカニ;ルカナン;ピオラ;ピオリム;ボミエ;ボミオス;バイキルト;ヘナトス;メダパニ;メダパニーマ;ラリホー;ラリホーマ;マヌーサ;マホトーン;マホカンタ;マホバリア;マジックバリア;マホトラ;マホキテ;バーハ;フバーハ;ディバインスペル"], ["m3_", "移動などの呪文", "ルーラ;リレミト;トラマナ"], ["s0_", "スキル：剣", "ドラゴン斬り;剣装備時攻撃力+10;メタル斬り;剣装備時会心率アップ;ミラクルソード;剣装備時攻撃力+20;はやぶさ斬り;剣装備時攻撃力+30;ギガスラッシュ;全職業で剣装備可"], ["s1_", "スキル：短剣", "ポイズンダガー;短剣装備時攻撃力+10;キラーブーン;短剣装備時会心率アップ;タナトスハント;短剣装備時攻撃力+20;アサシンアタック;攻撃力+30;バンパイアエッジ;全職業で短剣装備可"], ["s2_", "スキル：ヤリ", "しっぷうづき;槍装備時攻撃力+10;けものづき;きゅうしょづき;槍装備時会心率アップ;槍装備時攻撃力+20;一閃づき;槍装備時攻撃力+30;さみだれづき;全職業でヤリ装備可"], ["s3_", "スキル：棍", "棍装備時攻撃力+10;足ばらい;棍装備時会心率アップ;黄泉送り;棍装備時攻撃力+20;なぎはらい;みかわし+4%;氷結らんげき;棍装備時攻撃力+30;全職業で棍装備可"], ["s4_", "スキル：ツメ", "ウィングブロウ;ツメ装備時攻撃力+10;裂鋼拳;ツメ装備時会心率アップ;ネイルスクラッチ;ツメ装備時攻撃力+20;タイガークロー;ツメ装備時攻撃力+30;ゴールドフィンガー;全職業でツメ装備可"], ["s5_", "スキル：オノ", "たいぼく斬;オノ装備時攻撃力+10;蒼天魔斬;オノ装備時会心率アップ;かぶと割り;オノ装備時攻撃力+20;まじん斬り;オノ装備時攻撃力+30;オノむそう;全職業でオノ装備可"], ["s6_", "スキル：弓", "マジックアロー;弓装備時攻撃力+10;バードシュート;弓装備時会心率アップ;ニードルショット;弓装備時攻撃力+20;さみだれうち;弓装備時攻撃力+30;天使の矢;全職業で弓装備可"], ["s7_", "スキル：杖", "杖装備時最大MP+10;まふうじのつえ;杖装備時MP吸収率+2%;悪魔ばらい;杖装備時MP+30;しゅくふくのつえ;杖装備時MP吸収率+4%;杖装備時MP+60;杖装備時MP自動回復;全職業で杖装備可"], ["s8_", "スキル：ムチ", "らせん打ち;愛のムチ;ムチ装備時攻撃力+10;しばり打ち;ムチ装備時攻撃力+20;ねむり打ち;ムチ装備時攻撃力+30;ヒールウィップ;双竜打ち;全職業でムチ装備可"], ["s9_", "スキル：扇", "花ふぶき;扇装備時攻撃力+10;といきがえし;扇装備時会心率アップ;波紋演舞;扇装備時攻撃力+20;風姿花伝;扇装備時攻撃力+30;おうぎのまい;全職業で扇装備可"], ["s10_", "スキル：素手", "石つぶて;素手時攻撃力＋10;かまいたち;素手時会心率UP;せいけんづき;素手時みかわし率＋4％;ばくれつけん;素手時攻撃力＋30;岩石おとし;素手時攻撃力＋60"], ["s11_", "スキル：ハンマー", "ハートブレイク;ハンマー装備時攻撃力+10;ゴールドハンマー;かいしん率アップ;ラストバッター;ハンマー装備時攻撃力+20;ドラムクラッシュ;ハンマー装備時攻撃力+30;ランドインパクト;全職業でハンマー装備可"], ["s12_", "スキル：ブーメラン", "クロスカッター;パワフルスロー;ブーメラン装備時攻撃力+10;スライムブロウ;ブーメラン装備時攻撃力+20;シャインスコール;バーニングバード;ブーメラン装備時攻撃力+30;メタルウィング;全職業でハンマー装備可"], ["s13_", "スキル：盾", "シールドアタック;盾ｶﾞｰﾄﾞ＋2％;大ぼうぎょ;ビッグシールド;ミラーシールド;まもりのたて;うけながしのかまえ;全職業で盾装備可"], ["s14_", "スキル：ゆうかん（戦士）", "かばう;常時ちから+10;くちぶえ;常時みのまもり+20;体当たり;常時ちから+30;ロストアタック;常時みのまもり+40;常時最大HP+60;やいばくだき"], ["s15_", "スキル：きあい（武闘家）", "おたけび;常時すばやさ+10;ためる;常時ちから+10;ふとうふくつ;常時最大HP+30;しんとうめっきゃく;常時すばやさ+30;めいそう;常時すばやさ+60"], ["s16_", "スキル：しんこう心（僧侶）", "かみのおつげ;常時回復魔力+20;おはらい;常時最大MP+10;ゾンビガード;常時回復魔力+60;聖女の守り;常時最大MP+20;聖なる祈り;常時回復魔力+100"], ["s17_", "スキル：きょくげい（旅芸人）", "火ふき芸;瀕死時身かわし率アップ;ボケ;常時魅力+30;ツッコミ;常時攻撃魔力+30;タップダンス;常時回復魔力+30;キラージャグリング;常時器用+50"], ["s18_", "スキル：まほう（魔法使い）", "魔結界;常時攻撃魔力+20;ぶきみなひかり;常時最大MP+10;せいしんとういつ;呪文会心率アップ;魔力かくせい;常時攻撃魔力+60;常時最大MP+20;常時攻撃魔力+100"], ["s19_", "スキル：おたから（盗賊）", "常時器用+20;ぬすむ;常時すばやさ+20;おとしあな;常時最大HP+20;とうぞくのはな;常時器用+40;みやぶる;常時すばやさ+40;おたからさがし"], ["s20_", "スキル：とうこん（バトルマスター）", "常時最大HP+10;とうこん討ち;常時ちから+10;すてみ;常時最大HP+20;もろば斬り;常時ちから+30;無心こうげき;常時最大HP+30;テンションバーン"], ["s21_", "スキル：フォース（魔法戦士）", "ファイアフォース;常時ちから+10;アイスフォース;常時身の守り+10;ストームフォース;常時魅力+10;ダークフォース;常時攻撃魔力+30;ライトフォース;常時最大HP+30"], ["s22_", "スキル：サバイバル（レンジャー）", "なだめる;常時器用+10;みのがす;常時すばやさ+20;ステルス;常時身の守り+20;まもりのきり;常時器用+30;オオカミアタック;常時器用+60"], ["s23_", "スキル：はくあい（パラディン）", "やいばのぼうぎょ;常時身の守り+10;HPバサー;常時回復魔力+30;MPバサー;常時身の守り+30;みがわり;常時身の守り+60;におうだち;常時最大HP+80"], ["s24_", "スキル：さとり（賢者）", "常時回復魔力+20;ダーマのさとり;常時攻撃魔力+20;いやしの雨;常時回復魔力+40;いてつくはどう;常時攻撃魔力+40;しんぴのさとり;常時最大MP+60;使用MP25%節約"], ["s25_", "スキル：オーラ（スーパースター）", "常時みりょく+10;サインぜめ;常時すばやさ+20;スキャンダル;常時最大HP+20;メイクアップ;常時みりょく+20;スポットライト;常時みりょく+30;バックダンサー呼び"], ["h_", "秘伝の技", "ギガブレイク;ヒュプノスハント;ジゴスパーク;大地のかまえ;ゴッドスマッシュ;森羅万象斬;シャイニングボウ;ふっかつのつえ;地這い大蛇;ハッスルダンス;ビッグバン;ギガスロー;痛恨ガード;ミラクルムーン;オートカウンター;ひかりのはどう;つきのはどう;テンションキープ;オートぬすむ;たたかいのうた;ダブルこうげき;グランドネビュラ;フォースマスター;瀕死時会心率UP;やまびこのさとり;ゴールドシャワー"], ["p_", "必殺技・超必殺技", "会心必中;一喝;ゴスペルリング;ミラクルゾーン;アクロバットスター;お宝ハンター;EXPルーレット;テンションブースト;パラディンガード;妖精たちのポルカ;神の息吹;ダンスフィーバー;覇王斬;テンションマスター;精霊の守り;超ミラクルゾーン;スペクタクルショー;スーパールーレット"], ["q0_", "クエスト 1〜50", "001 人にはやさしく;002 ガッツ見せてよ;003 伝えて！ガッツを！！;004 ばんのうぐすりを求めて;005 おくすりをください;006 もっとおくすりを;007 気がかりなスキマ;008 だいじなところの黒インク;009 小悪魔のマストアイテム;010 こうもり羽のかみかざり;011 幸せだつごく計画;012 上品ファッションで決めろ･･･ぬしさま撃破後;013 もやせよ炎を;014 フカフカフワフワ！;015 お願い天使さま;016 にゃーにゃにゃー;017 キノコのこのこ;018 ぼくらのかわいいペット;019 ふんぬぬぬ…!!;020 あやしいマスク;021 ぜいたくな石やきイモ;022 服職人パラペーリ;023 歴史書をさがせ;024 まもれ！麦！;025 窓辺のダミ声男;026 じじいとテンツク;027 月夜のなみだ;028 デザートクラブ;029 ゴールドメッキマン;030 マミーのほうたい;031 ボクのアイドル;032 デザートタンクの油;033 おどる大先生;034 見知らぬ両親;035 ラボルチュの大事な人形;036 エライのはあたし;037 うるわしのキノコの世界;038 かわいいんだモン;039 幻の巨大魚を追え･･･クリア後;040 恐怖！草食人間;041 おしゃれスライム;042 しわくちゃの手紙（クエストNo.47クリア後）;043 ワシのメイドを今ここに;044 マダムのあかし;045 消えたテスト用紙;046 お受験に協力;047 まどろみの村長（クエストNo.06クリア後）;048 水……水を……;049 突撃！石マニア(クリア後);050 シスターのざんげ"], ["q50_", "クエスト 51〜100", "051 母へのおくりもの;052 至高の野菜;053 ようがんまじんの手形;054 ゴードンヘッドのスタンプ;055 精霊の泉;056 ビーン愛のメモリー;057 オレの恋人ぽおりーぬ;058 元気のない巨人･･･クリア後;059 メタスラダッシュ！･･･クリア後;060 王さまのお香･･･クリア後;061 大魔法使いギビリン;062 しかばねのきおく;063 その目をこらして･･･剣スキル30以上;064 思い出のバッジ･･･剣スキル100;065 打倒！メタルもどき･･･ヤリスキル30以上;066 さみだれてヤリ奥義･･･ヤリスキル100;067 短剣ドロボーを追え･･･短剣スキル30以上;068 短剣奥義への挑戦･･･短剣スキル100;069 ワシのコリをほぐして･･･杖スキル30以上;070 ワシのコシを治して･･･杖スキル100;071 黄泉送り･･･棍スキル30以上;072 あなたを想って･･･棍スキル100;073 ムチをたのむ･･･ムチスキル30以上;074 ムチ界のホープのキミに･･･ムチスキル100;075 コレクターズアイテム･･･ツメスキル30以上;076 ３人の弟子･･･ツメスキル100;077 つめたいのがお好き･･･扇スキル30以上;078 アレのためなら……･･･扇スキル100;079 オラのオノ･･･オノスキル30以上;080 まじん斬れ！･･･オノスキル100;081 ハンマーチャンス！･･･ハンマースキル30以上;082 こうらを背負って･･･ハンマースキル100;083 弓使いの条件･･･弓スキル30以上;084 トップをめざせ！･･･弓スキル100;085 もどれブーメラン！･･･ブーメランスキル30以上;086 それいけ！洞くつ探検隊･･･ブーメランスキル100;087 プリズナーのお気に入り･･･盾スキル30以上;088 プリスナーの盾･･･盾スキル100;089 素手で戦うということ･･･素手スキル30以上;090 徒手空拳の試練･･･素手スキル100;091 小さな村の用心棒･･･LV15以上の戦士;092 3人の戦士･･･LV40以上の戦士;093 タマゴの守り人;094 慈愛の心･･･LV40以上の僧侶;095 杖の妖精;096 妖精のねがい･･･LV40以上の魔法使い;097 ハオチュンの試練;098 武道家のきわみ;099 盗賊団の仲間入り;100 デュリオのカタキ打ち･･･LV40以上の盗賊"], ["q100_", "クエスト 101〜150", "101 芸人パノンの大特訓;102 一流芸人への道;103 バトルマスターの心得;104 ゲルザーの挑戦;105 ゲルザー！最後の勝負！･･･LV40以上のバトルマスター;106 導かれし精霊たち;107 パラディン勝負･･･LV15以上のパラディン;108 パラディン最強決定戦！！･･･LV40以上のパラディン;109 フォースイメージ;110 スカリオさまのフォース道･･･LV15以上の魔法戦士;111 フォース愛よ！永遠に！･･･LV40以上の魔法戦士;112 サバイバルの知恵;113 レンジャーの心･･･LV15以上のレンジャー;114 本物のレンジャー･･･LV40以上のレンジャー;115 本棚に眠る大賢者;116 まだまだ眠る大賢者;117 大賢者のヒミツ･･･LV40以上の賢者;118 さあ！きみもスターよ！･･･クリア後;119 ファンは大切よね！･･･クリア後;120 トップスターよ！再び！･･･クリア後;121 もふもふ雲;122 ステキなバースデー;123 リッカの夢の宝物;124 あぶない墓まいり;125 ルイーダのヒミツ（クエストNo/123クリア後）;126 ぱふぱふ少女チャミー;127 王の見る夢（クエストNo.6クリア後）;128 ぶちこわせスキマを;129 書物のカギをさがせ;130 モヤモヤゆうれいライフ(クリア後※要箱舟);131 ルディアノをキレイに（クエストNo/129クリア後）;132 フンガー！木は大事に！（クリア後）;133 帰ろう団へようこそ（クエストNo/131クリア後）;134 なぞの町内会費（クリア後）;135 第1回ルディアノ会合（本編クリア後、クエストNo/133クリア後）;136 めたる狩りの季節デス（クリア後）;137 悪魔の呼ぶ声（クエスト128、135クリア後）;138 神父になったきとうし（クリア後）;139 ロクサーヌのお願い（クリア後、クエスト125クリア後）;140 エルシオンの子は世界一！（クリア後、クエスト36クリア後）;141 ベクセリアのなぞ（クエストNo/46クリア後）;142 願いをかなえて（クリア後）;143 さまよえる王（クエストNo/141クリア後）;144 武器かじ屋の悲願;145 名をうばわれし王;146 せんぱいとお呼び!;147 運転士試験（本編クリア後、クエストNo/146クリア後）;148 サンディようぎしゃ（本編クリア後、クエストNo/147クリア後）;149 まぼろしの樹のなぞ（本編クリア後、クエストNo/148クリア後）;150 世界滅亡！？（本編クリア後、クエストNo/149クリア後）"], ["q150_", "クエスト 151〜169", "151 ワケあり商人(クリア後);152 クロースさんの馬(クリア後);153 食べられたたましい(クリア後);154 クロースさんのなやみ(クリア後);155 ハッピークリスマス(クリア後、152クリア後);156 宿王グランプリ迫る!（クリア後、137、139クリア後）;157 宿王を目指して（クリア後、156クリア後）;158 はだか一貫で突き進め（クリア後）;160 ミルチャのゆくえ（クリア後、クエストNo159クリア後）;161 竜のなみだ（クリア後、No159クリア後）;162 竜もどきの夢（クリア後、No160クリア後）;163 星のまたたき（クリア後、No157クリア後）;164 エッサのゆううつ（クリア後、No61クリア後）;165 マイネームイズ、スライム;166 モンスターレポート（クリア後）;167 キレイになるピ！（クリア後）;168 ツボ職人ガリレー（クリア後）"], ["b_", "宝の地図のボス", "黒竜丸;ハヌマーン;スライムジェネラル;Sキラーマシン;イデアドラゴン;ブラッドナイト;アトラス;怪力軍曹イボイノス;邪眼皇帝アウルート;魔神剣レパルド;破壊神フォロボス;グレイナル;バラモス;ムドー;ドルマゲス;竜王;デスピサロ;ミルドラース;シドー;ゾーマ;エスターク;デスタムーア;ダークドレアム;オルゴ、デミーラ;ラプソーン"], ["t_", "称号（条件クリア）", "星空の守り人;超強者;絶対王者;神話の英雄;伝説の勇者;洞くつを制せし者;洞くつ王;超洞くつ王;最強洞くつ覇者;一人前もぐり屋;ベテランもぐり師;ダンジョンタイガー、ダンジョンキャット;ダンジョンウルフ;ダンジョンマスター;お助けマン/お助けウーマン;クエストボーイ、クエストギャル;クエストヒーロー、クエストヒロイン;クエストスター;クエストキング、クエストクイーン;全開パフォーマー;レシピビギナー;レシピマニア;レシピソムリエ、レシピソムリエール;錬金レシピの鉄人;錬金レシピ王;一人前錬金術師;ベテラン錬金術師;有名錬金術師;スターアルケミスト;究極錬金術師;万物の創世者;大志を抱く旅人;迷いなき旅人;夢を追いし旅人;時の旅人;永遠の旅人;ムチムチむちうち団;星クズの旅団;太陽の旅団;悠久の旅団;伝説のキャラバン;草原のそうじ屋;バトルマシーン;じごくのそうじ屋;バトルの申し子;エリート戦闘民族;称号コレクター;ミスター称号/ミス称号;100の名を持つ男、100の名を持つ女;称号王;大称号王;一日呼び込み隊長、一日呼び込み署長;嵐の呼び込み師、嵐の呼び込みレディ;宿王の使い;すれちがい大使;特別親善大使;かけだし魔物キラー;いっぱし魔物キラー;やり手の魔物キラー;グランド魔物キラー;モンスター博士;一流コレクター;コレクション王、コレクション女王;町のしゃれ者;おしゃれリーダー;おしゃれマスター;ファッション王、ファッション女王;ファッション大魔王;くじけぬ心;不屈のたましい;ネバーギブアップ;プチセレブ;超リッチマン、超リッチガール;ミリオネア冒険者;銀行王、銀行女王;ゴールド神;無類の草好き;ラッキーボーイ、ラッキーガール;ハッピーバースディ;超戦士;超僧侶;超魔法使い;超武闘家;超盗賊;超旅芸人;超バトルマスター;超魔法戦士;超パラディン;超レンジャー;超賢者;超スーパースター;究極戦神;究極大法皇;究極大魔道;究極武闘王、究極武闘姫;究極大盗賊;究極旅芸神;究極バトルキング、究極バトルクイーン;究極魔道騎士;究極聖騎士長;究極レンジャー王、究極レンジャー女王;究極大賢者;究極ウルトラスター;ストリートプリンス、自然体クイーン;かっこつけマン、かっこつけ美少女;きゅんきゅん王子、モテかわ姫;背中で語る男;ツンデレラ;純真美少年、大自然のアイドル;伝説の紳士;社交界のバラ;勇者のまつえい;ローレシア;サマルトリア王子;ムーンブルク王女;王宮の戦士;おてんば姫;サントハイムの長老;高望み神官;マイホーム武器商人;情熱の踊り子;うるわしき占い師;天空の幼なじみ;天空のおじょうさま;天空のおネエちゃん;モヒカン武闘家;さすらいの夢占い師;お気楽大魔道士;さすらいの王子;わがままずきん;呪われし王;人情深き盗賊;ムチムチ魔法使い;イケメン聖堂騎士;炎のチャンピオン;ゴスロリ僧侶;そして伝説へ…;導かれし者たち;天空の花むこ;幻の大地;エデンの戦士たち;トロデーン近衛隊長;美少女妖精;賢者の申し子;ザ、スーパースター;戦士の中の戦士;けいけんな僧侶;有名旅芸人;やり手の盗賊;プロバトルマスター;ロイヤルパラディン;鉄拳武闘家;高貴なる魔法戦士;大魔法使い;ハイパーレンジャー;超神速エース;光速キング、光速クイーン;寝オチ容疑者;青空スローライフ;魔界クラッシャー;流行の発信地;博愛主義者;マルチーズ;まごころ天使;宝の地図マスター;すれちがいヒーロー、すれちがいヒロイン;称号アーティスト;さすらいの錬金術師;魔物生息調査員;不屈のエンジェル;おしゃれ旅ガラス、おしゃれハニー;錬金レシピ研究家;貯キング、貯蓄プリンセス;無鉄砲天使;モンスターバスター;早解きジャック;のんびりノンキ君、おっとりノンキ娘;ワイワイ冒険者;無敵キング、無敵クイーン;世界の守護天使;勇気ある旅人;天からの贈り物;女神のお気に入り;伝説の救世主"]];
+const MG=[];MAGIC.forEach(([k,t,raw])=>raw.split(";").forEach((n,i)=>MG.push({id:k+i,k,t,n})));
+const IDEF=[["装備", "剣", "インフェルノソード;ヴァルキリーソード;きせきのつるぎ;きせきのつるぎ改;ぎんがのつるぎ;どうのつるぎ;さんぞくのサーベル;すいせいのつるぎ;戦士の剣;たまはがねのつるぎ;てつのつるぎ;ドラゴンキラー;ドラゴンスレイヤー;はがねのつるぎ;はぐれメタルの剣;はじゃのつるぎ;はやぶさの剣;はやぶさの剣改;ひかりのつるぎ;プラチナソード;兵士の剣;ほしくずのつるぎ;ほのおのつるぎ;まけんしのレイピア;メタルキングの剣;レイピア;ロトのつるぎ"], ["装備", "短剣", "アサシンダガー;キラーピアス;くだものナイフ;グラディウス;こおりのやいば;こがらしのダガー;サウザンドダガー;サラマンダー;シーブスナイフ;聖なるナイフ;ソウルブレイカー;ソードブレイカー;どくがのナイフ;どくばり;トリリオンダガー;バタフライダガー;ビリオンダガー;フェンリルのキバ;ブロンズナイフ;ミリオンダガー"], ["装備", "ヤリ", "いなずまのやり;えいゆうのやり;きしんのまそう;グラコスのやり;さじんのやり;たけやり;たまはがねのやり;ディバインスピア;てつのやり;トライデント;はがねのやり;バトルフォーク;パルチザン;ハルベルト;ホーリーランス;らいじんのやり;ロングスピア"], ["装備", "棍", "オリハルこん;かしのこん;えんぶのこん;スコールロッド;シェンロンロッド;しゅらのこん;だいこくばしら;たまはがねのこん;てんびんぼう;テンペストロッド;てつのこん;ドラゴンロッド;にょらいのこん;はがねのこん;ぼさつのこん;まどろみのこん;みょうおうのこん;ものほしざお;ゆめみのこん;レイニーロッド;ろうがぼう"], ["装備", "ツメ", "あくまのツメ;いしのツメ;オオワシのツメ;オリハルコンのツメ;ガルーダのツメ;サタンネイル;しゃくねつのツメ;じゅうおうのツメ;神竜のツメ;たまはがねのツメ;てっこうかぎ;てつのツメ;ドリルナックル;ドラゴンクロー;ハイパードリル;はがねのツメ;はやぶさのツメ;ほのおのツメ;まじゅうのツメ;まよけのツメ;竜王のツメ;竜神のツメ;竜神王のツメ"], ["装備", "オノ", "カイザーアックス;ギガントアックス;キングアックス;きんのオノ;グラビティアックス;グレートアックス;ゴッドアックス;たつじんのオノ;たまはがねのオノ;てつのオノ;はおうのオノ;はがねのオノ;はしゃのオノ;バトルアックス;ふぶきのオノ;ブリザードアックス;フルムーンアックス;ふんさいのおおなた;ムーンアックス"], ["装備", "弓", "あらしの弓;オーディーンボウ;かぜきりの弓;かりうどの弓;クロスボウ;ケイロンの弓;ケルビムの弓;サイクロンボウ;セラフィムの弓;じごくの弓;ショートボウ;スナイピングボウ;大天使の弓;天使の弓;ビッグボウガン;むげんの弓;むげんの大弓;ゆうわくの弓;ロングボウ"], ["装備", "杖", "いかづちの杖;ウィザードスタッフ;うみなりの杖;オーロラの杖;かがやきの杖;かしの杖;ガナンのおうしゃく;けんじゃの杖;さばきの杖;ストロトスの杖;せんこうの杖;大けんじゃの杖;てんばつの杖;ドラゴンの杖;ひかりの杖;マグマの杖;マジカルメイス;まてきの杖;まどうしの杖;ミラクルメイス;ようせいの杖;らいていの杖;ルーンスタッフ;わだつみの杖"], ["装備", "ムチ", "あくまのムチ;いばらのムチ;カルベロビュート;皮のムチ;グリンガムのムチ;サイドワインダー;女王のムチ;女帝のムチ;真グリンガムのムチ;続グリンガムのムチ;だいあくまのムチ;だいじゃのムチ;たまはがねのムチ;チェーンクロス;超グリンガムのムチ;てつのムチ;ドラゴンテイル;バスターウィップ;バトルリボン;はがねのムチ;へびがわのムチ;女神のムチ"], ["装備", "扇", "カメのおうぎ;きりんのおうぎ;げんぶのおうぎ;さいしゅうおうぎ;白のブーケ;すざくのおうぎ;せいりゅうのおうぎ;たいようのおうぎ;たつまきのおうぎ;たまはがねのおうぎ;ちょうぜつおうぎ;つきのおうぎ;てつのおうぎ;トリのおうぎ;ネコのおうぎ;バトルファン;はがねのおうぎ;はねのおうぎ;びゃっこのおうぎ;ひっさつのおうぎ;風林火山;ヘビのおうぎ;ほしのおうぎ;むそうおうぎ;れっぷうのおうぎ"], ["装備", "ハンマー", "アトラスのかなづち;ウォーハンマー;ウォ－ハンマー改;おおかなづち;おにのかなぼう;ガイアのてっつい;ギガクラッシャー;きょじんのハンマー;きょだいスパナ;こんぼう;ジャイアントクラブ;大地くだき;大地のかなづち;たいりくくだき;つちのハンマー;プレートくだき;ほしくだき;まじんのかなづち;メガトンハンマー"], ["装備", "ブーメラン", "イーグルフェザー;ウィングエッジ;かぜのブーメラン;きりさきブーメラン;クレセントエッジ;クロスブーメラン;コメットエッジ;スーパーノヴァ;ツインスワロー;ハイブーメラン;ハイパーノヴァ;ビクトリーエッジ;ブーメラン;フレイムカッター;ヘキサグラム;ペンタグラム;ほのおのブーメラン;メテオエッジ;やいばのブーメラン"], ["装備", "盾", "うろこの盾;ウロボロスの盾;えいえんの盾;大おやぶんの盾;おなべのふた;おやぶんの盾;オーガシールド;皮の盾;キトンシールド;キャットガーダー;げんまの盾;こうらの盾;こおりの盾;ゴールドトレイ;さびついた盾;シルバートレイ;スライムトレイ;せいきしの盾;聖女の盾;せいどうの盾;せいれいの盾;戦士の盾;たまはがねの盾;ダークシールド;ちからの盾;ちからの盾改;てつの盾;ドラゴンシールド;はがねの盾;はぐれメタルの盾;はめつの盾;ふうじんの盾;プラチナシールド;ほのおの盾;ホワイトシールド;まほうの盾;みかがみの盾;女神の盾;メタスラの盾;メタルキングの盾;メビウスの盾;ライトシールド;りんねの盾;ロトの盾"], ["装備", "かぶと", "赤いアフロ;アポロンのかんむり;あらくれマスク;アリーナハット;いやしのメガネ;インテリクラウン;うさみみバンド;おしゃれなバンダナ;がいこつマスク;かげのターバン;皮のぼうし;きせきのかぶと;木のぼうし;きんのかみかざり・（女性専用）;きんのサークレット;ぎんかめん;ぎんのかみかざり・（女性専用）;グレートヘルム;けがわのフード;サタンヘルム;さとりのかんむり;さびついたかぶと;サークレット;サングラス;じあいのかぶと;しっぷうのバンダナ;白いシルクハット;しゅくふくのかぶと;しんぱんのかぶと;しんぴのカロット;スライムのかんむり;聖なるカロット;戦士のかぶと;たいようのかんむり;たまはがねのかぶと;ターバン;チェインフード;ちしきのぼうし;ちりょくのかぶと;てつかぶと;てっかめん;天空のかぶと;ドクロのかぶと;トロデーンバンダナ;とんがりぼうし;ぬくもりのシャプカ;ねこみみバンド;はがねのかぶと;バタフライマスク;バッファローメット;はねぼうし;はねかざりバンド;はるかぜのぼうし;ハンターぼうし;バンダナ;ビーバーハット;ぶおうのハチガネ;プラチナヘッド;ブリリアンハット;古強者のかぶと;ヘアバンド;ヘッドバンド;ほしのサークレット;まがんのぼうし;マジカルハット;マジカルハット改;マジカルメガネ;まじょのターバン;ミスリルフード;ミスリルヘルム;メタスラヘルム;もうぎゅうヘルム;やみのターバン;竜戦士のかぶと;ロトのかぶと"], ["装備", "よろい", "あくむのころも;あつでのよろい;あぶない水着上;あぶないビスチェ;アマゾネスチェイン;アリーナの服;いけない水着上;いんじゃのころも;ウィッチローブ;うろこのよろい;えいこうのよろい;エンペラーコート;エルシオンブレザー;エンプレスローブ;おうじゃのマント;おおぞらのトーガ;おしゃれなスーツ;おどりこのドレス;おどりこの服;がいこつスーツ;かくれみの服;カメのこうら;カラフルチュチュ;皮のドレス;皮のよろい;ギガントアーマー;ぎぞくのジャケット;ぎぞくのチュニック;きぬのローブ;ぎょうじゃのほうい;きれいなベスト;きわどい水着上;キングコート;ぎんのむねあて;クインローブ;くさりかたびら;けいこぎ上;けがわのベスト;けがわのポンチョ;ケルビムのローブ;けんじゃのローブ;けんぽうぎ上;げんまのほうい;げんまのよろい;ゴールドメイル;コンバットアーマー;コンバットメイル;さいじょのマント;さとりのマント;さとりのワンピース;さびついたよろい;サマードレス;シェンロンローブ;しっこくのマント;しましまTシャツ;ジャガードレス;しゅぎょうぎ上;しょうりのよろい;シルクのビスチェ;シルバーメイル;白いTシャツ;しんぴのビスチェ;しんぴのよろい;しんぴのよろい改;しんわのよろい;スターなスーツ;スパンコールドレス;スライムの服;せいじゃのほうい;せいどうのよろい;せいれいのほうい;せいれいのよろい;セラフィムのローブ;セレシアのころも;セレシアのはごろも;戦士のよろい;そうてんのトーガ;そらのトーガ;大地のキルト;大天使のローブ;だいまどうローブ;たびびとのふく;たまはがねのよろい;ダンサーのシャツ;チェインドレス;てつのむねあて;てつのよろい;天空の服;天使のふく;天使のローブ;でんせつのよろい;てんのトーガ;ドクロのTシャツ;トータスアーマー;ドハデなスーツ;ドラゴンメイル;ドラゴンスーツ;ドラゴンローブ;にそうのころも;ぬののふく;ノーブルなマント;はがねのよろい;はぐれメタルのよろい;はでなふく;ハードスケイル;バニースーツ;ひかりのタキシード;ひかりのドレス;ヒュプノスガウン;ビロードのマント;フェンサーコート;フェンサードレス;ふしぎなボレロ;ぶしんのどうぎ上;ぶしんのドレス;ぶどうぎ;プラチナメイル;プリンスコート;プリンセスローブ;古強者のよろい;ホーリーチェイン;まじないしの服;まじょの服;まほうのほうい;みかわしのふく;水のはごろも;ミラーアーマー;メタスラのよろい;メタルキングのよろい;やいばのよろい;やすらぎのローブ;やみのころも;ゆうしゃの服;ラダトームよろい;リフレクトアーマー;竜のどうぎ上;竜戦士のよろい;ルイーダの服;レイドックの服;レインボーチュチュ;レザーマント;ロトのよろい;若草色のドレス"], ["装備", "グローブ", "アマゾネスのこて;オープンフィンガー;アマテラスのこて;あさのぐんて;おしゃれなグローブ;あつでのグローブ;皮のこて;かみわざのてぶくろ;ぎんのリスト;げんまのこて;カグツチのこて;皮のてぶくろ;ゴームのてぶくろ;剣士のグローブ;かたてグローブ;きふじんのてぶくろ;かいとうグローブ;しんくのグローブ;くらやみのミトン;やみわだのミトン;せいれいのこて;さとりのうでまき;さびついたこて;スサノオのこて;たびびとのてぶくろ;あおのグローブ;戦士のグローブ;かぎあけグローブ;射手のてぶくろ;女王のてぶくろ;さとりのてぶくろ;しんかんのグローブ;てつのこて;たまはがねのこて;とうしのうであて;ツクヨミのこて;たつじんのてぶくろ;ぬののてぶくろ;はがねのこて;ぶおうのうであて;ヘビーガントレット;ぶしんのリスト;はぐれメタルのこて;ひめのてぶくろ;古強者のグローブ;まほうのこて;ミドルガントレット;メタルグラブ;メタスラのこて;メタルキングのこて;マタドールグラブ;まじょのてぶくろ;めいじんのてぶくろ;ゆびぬきグローブ;竜戦士のこて;ライトガントレット;ロトのこて;わざしのてぶくろ"], ["装備", "ズボン", "赤いスカート;青いスカート;アリーナタイツ;うみかぜのスカート;エルシオンズボン;エルシオンスカート;あみタイツ;アマゾネスボトム;あぶない水着下;いけない水着下;がいこつタイツ;皮のこしまき;けいこぎ下;けんぽうぎ下;剣士のズボン;グリーンタイツ;きわどい水着下;ステテコパンツ;しゅぎょうぎ下;戦士のズボン;しんぴのズボン;しんそくのパオ;しのびのズボン;そうげんのズボン;さとりのズボン;ぜったいのズボン;チェックのスカート;ドレススカート;てつのひざあて;たまはがねひざあて;デニムスカート;チェインニーソ;てっぺきのレギンス;天空のズボン;とうめいタイツ;ぬののズボン;ニーソックス;はる色スカート;はがねのひざあて;はでなズボン;ブルージーンズ;バトルパンツ;ホワイトタイツ;ぶしんのどうぎ下;ふめつのズボン;ブーメランパンツ;ビクトリーパンツ;ブルーガード;ブラックガード;マジカルスカート;まどうのズボン;まじゅつのズボン;ワンダフルズボン;まもりのスパッツ;むてきのズボン;ゆうきゅうのズボン;レッドタイツ;竜戦士のズボン;竜のどうぎ下"], ["装備", "くつ", "エンジニアブーツ;アマゾネスブーツ;おしゃれなブーツ;ホーリーグリーブ;ウエスタンブーツ;あらしのブーツ;えいゆうのブーツ;おうじゃのブーツ;イケてるミュール;ウーシュシューズ;あんぜんぐつ;いのりのローファー;エナメルのくつ;オベロンのくつ;えいちのサンダル;イデアのサンダル;皮のブーツ;ゴームのながぐつ;かるわざしのブーツ;皮のくつ;木のくつ;カンフーシューズ;かんぜんぐつ;戦士のブーツ;じゅんれいのブーツ;しんかんのブーツ;スパイクレガース;しんくのブーツ;せいじゃくのブーツ;さとりのブーツ;サンダル;すてきなサボ;白のシューズ;しわよせのくつ;しあわせのくつ;しんりのサンダル;てつのグリーブ;たまはがねグリーブ;とんがりブーツ;ちんもくのブーツ;ちえのブーツ;ていおうのブーツ;てんていのブーツ;てつゲタ;トロデーンブーツ;だいまどうシューズ;はがねのグリーブ;ぶしんのブーツ;はやてのブーツ;古強者のブーツ;はぐれメタルブーツ;ハイヒール;ピンヒール;ぶとうのくつ;ばんぜんぐつ;まじょのブーツ;メタスラブーツ;メタルキングブーツ;まどうしのサンダル;むまのサンダル;ゆうしゃのブーツ;ようせいのくつ;竜戦士のブーツ;りせいのサンダル;ルイーダのくつ;レイドックブーツ"], ["装備", "アクセサリー", "いかりのタトゥー;うさぎのおまもり;インテリのうでわ;いやしのうでわ;いのりのゆびわ;あくまのタトゥー;命のゆびわ;ごうけつのうでわ;きんのブレスレット;きんのゆびわ;きんのロザリオ;けんじゃの証;けっこんゆびわ;スライムピアス;しょくにんのベルト;ソーサリーリング;しんごんのじゅず;スーパーリング;しにがみの首かざり;戦士の証;そうりょの証;スーパースターの証;ちからのゆびわ;ちからのルビー;ちょうネクタイ;ドクロのゆびわ;エルフのおまもり;とうぞくの証;旅芸人の証;ピンクパール;はやてのリング;ほしふるうでわ;ひらめきのジュエル;はげんのリング;はどくのリング;ビーナスのなみだ;ぶとうかの証;バトルマスターの証;パラディンの証;まもりのルビー;まよけの聖印;まんげつのリング;めざましリング;女神のゆびわ;まほうつかいの証;魔法戦士の証;ようせいのうでわ;竜のうろこ;ロイヤルバッジ;りせいのリング;ラッキーペンダント;レンジャーの証"], ["道具", "道具", "やくそう;上やくそう;特やくそう;いやしそう;どくけしそう;上どくけしそう;特どくけしそう;きつけそう;せいすい;キメラのつばさ;まほうのせいすい;どくがのこな;ゆめみの花;めざめの花;まんげつそう;天使のすず;けんじゃのせいすい;エルフののみぐすり;おもいでのすず;まだらくもいと;おかしなくすり;ばんのうぐすり;超ばんのうぐすり;つきのめぐみ;せかいじゅのは;せかいじゅのしずく;ばくだん石;ハッピークラッカー;おせちりょうり;ふつうのチョコ;ごうかなチョコ;ふつうのクッキー;ごうかなクッキー;クリスマスケーキ;バースデーケーキ;けんじゃの石;グビアナどうか;グビアナぎんか;グビアナきんか;うつくしそう;命のきのみ;ふしぎなきのみ;きようさのたね;すばやさのたね;まもりのたね;ちからのたね;まりょくのたね;しんこうのたね;スキルのたね;アギロホイッスル;うしのふん;うまのふん"], ["道具", "錬金素材", "ようがんのカケラ;きよめの水;かぜきりのはね;まりょくの土;こおりのけっしょう;いかずちのたま;よるのとばり;ひかりの石;てつのクギ;てっこうせき;プラチナこうせき;ミスリルこうせき;ヘビーメタル;きんかい;オリハルコン;つけもの石;命の石;かがみ石;たいようの石;こうもりのはね;まじゅうの皮;まじゅうのツノ;スライムゼリー;べっこう;ガマのあぶら;へびのぬけがら;どくどくヘドロ;ネコずな;みがきずな;うるわしキノコ;げんこつダケ;ちょうのはね;みかわしそう;さとりそう;あやかしそう;白いかいがら;赤いサンゴ;緑のコケ;花のみつ;さえずりのみつ;ぶどうエキス;とうこんエキス;よごれたほうたい;にじいろの布きれ;ヘパイトスのひだね;せいじゃのはい;うらみのほうじゅ;せいれいせき;げんませき;あまつゆのいと;リサイクルストーン;天使のはね;天使のソーマ;ほしのカケラ;ときのすいしょう;しんかのひせき"], ["道具", "錬金用オーブ", "レッドオーブ;ブルーオーブ;イエローオーブ;グリーンオーブ;パープルオーブ;シルバーオーブ"], ["道具", "秘伝書", "剣の秘伝書;短剣の秘伝書;ヤリの秘伝書;棍の秘伝書;ツメの秘伝書;オノの秘伝書;弓の秘伝書;杖の秘伝書;ムチの秘伝書;扇の秘伝書;ハンマーの秘伝書;ブーメランの秘伝書;盾の秘伝書;素手の秘伝書;戦士の秘伝書;僧侶の秘伝書;まほうつかいの書;ぶとうかの秘伝書;盗賊の秘伝書;旅芸人の秘伝書;バトルマスターの書;パラディンの秘伝書;魔法戦士の秘伝書;レンジャーの秘伝書;けんじゃの秘伝書;スーパースターの書"], ["道具", "大事なもの", "とうぞくのカギ;まほうのカギ;さいごのカギ"], ["道具", "ちいさなメダル", "ちいさなメダル|集めた枚数"]];
+const GROUPS=["道具","武器","防具"];
+const ICATS=IDEF.map(d=>d[1]).concat("追加した項目");
+const BASE_ITEMS=[];IDEF.forEach(([g,c,raw])=>raw.split(";").forEach(x=>{let [n,m]=x.split("|");m=m||"";const lim=m.startsWith("!");if(lim)m=m.slice(1);BASE_ITEMS.push({id:"n:"+c+":"+n,g,c,n,m,lim,eq:g!=="道具"})}));
+const TODOS=[[1, "注意", "スキルポイントの割り振り", "1つのスキルに入れられるのは100ポイントまでです。割り振りはやり直せないので、武器は1〜2種類に絞ります。足りない分は転生で増やします。", "割り振る前", ""], [2, "注意", "秘伝書は捨てない", "各スキルを100にした後のクエストで、秘伝書が1冊ずつ手に入ります。預けずに持っていると秘伝の技が使えます。", "", ""], [3, "注意", "もとになる装備を錬金に使いすぎない", "最強装備は、宝の地図のランクS（上位の箱）から出る装備を錬金して作ります。大成功になるかは運なので、もとの装備は1つずつ大事に使います。", "錬金する前", ""], [4, "注意", "よい宝の地図は残す", "ボスを倒した地図を更新する前に、メタル系のフロアや上位の宝箱がある地図を残しておきます。", "地図を捨てる前", ""]];
+const TIPS=[[4, "レベル", "メタルキングだけのフロア", "「まさゆきの地図」（見えざる魔神の地図Lv87）の地下15階は、メタルキングだけが出ることで有名です。", "レベル99と転生10回に向いています。"], [4, "アイテム", "上位の宝箱を開ける", "宝の地図の高ランクの宝箱には、メタスラ装備や最強装備のもとになる武器が入っています。", "「川崎ロッカーの地図」は宝箱の多さで有名です。"], [2, "道具", "フィールドの素材を拾う", "地面の光っている場所の素材は、時間がたつと復活します。", "錬金の素材を所持上限まで集めるときに使えます。"], [3, "職業", "転生で証をもらう", "Lv99の職業で転生すると、その職業の「証」がもらえます。", "証は全12種類です。"]];
+const ISRC={"インフェルノソード": "錬金：ほのおのつるぎ＋たいようの石＋ばくだん石x3", "ヴァルキリーソード": "店：カルバドの集落・店：ナザム村・落とす：デンガー", "きせきのつるぎ": "ちいさなメダル32枚の景品・落とす：スライムジェネラル", "きせきのつるぎ改": "錬金：きせきのつるぎ＋いやしのうでわx2", "ぎんがのつるぎ": "錬金：すいせいのつるぎを錬金する際に、まれに大成功して作れる", "どうのつるぎ": "店：ウォルロ村・店：セントシュタイン城下町・落とす：がいこつ", "さんぞくのサーベル": "店：グビアナ城下町・店：カルバドの集落・落とす：りゅう兵士", "すいせいのつるぎ": "錬金：りゅうせいのつるぎ＋しんかのひせきx3＋シルバーオーブx3", "戦士の剣": "錬金：兵士の剣＋ちからのルビー＋戦士のかぶと・クエスト063の報酬・落とす：ちていのばんにん", "たまはがねのつるぎ": "錬金：はがねのつるぎ＋てっこうせきx2＋ヘパイトスのひだね", "てつのつるぎ": "店：ベクセリア・店：ダーマ神殿・落とす：さまようよろい・落とす：スライムナイト・落とす：ビッグフェイス", "ドラゴンキラー": "店：ナザム村・落とす：シュプリンガー", "ドラゴンスレイヤー": "錬金：ドラゴンキラー＋ごうけつのうでわ", "はがねのつるぎ": "錬金：てつのつるぎ＋てっこうせき＋ようがんのカケラ", "はぐれメタルの剣": "錬金：メタスラの剣＋オリハルコン＋スライムゼリーx6", "はじゃのつるぎ": "店：カラコタばし・店：サンマロウ・落とす：ウパパロン・落とす：じごくのよろい・落とす：ダークホビット", "はやぶさの剣": "店：セントシュタイン城下町・落とす：ゴッドライダー・落とす：デンガー", "はやぶさの剣改": "錬金：はやぶさの剣＋ほしふるうでわ", "ひかりのつるぎ": "錬金：はじゃのつるぎ＋ひかりの石x3＋せいすい", "プラチナソード": "錬金：てつのつるぎ＋プラチナこくせき＋ヘパイトスのひだね・店：グビアナ城下町・店：サンマロウ・落とす：死霊の騎士", "兵士の剣": "店：ウォルロ村・店：セントシュタイン城下町・落とす：ウパソルジャー・落とす：はにわナイト", "ほしくずのつるぎ": "錬金：すいせいのつるぎ＋リサイクルストーン・宝の地図の宝箱：ランクS", "ほのおのつるぎ": "錬金：ヴァルキリーソード＋ようがんのカケラx3＋ばくだん石・店：ドミールの里・落とす：エビルフレイム", "まけんしのレイピア": "錬金：レイピア＋あやかしそうx3＋ミスリルこうせき・落とす：ギュメイ将軍", "メタルキングの剣": "錬金：はぐれメタルの剣＋オリハルコン＋スライムのかんむり", "レイピア": "店：ベクセリア・店：セントシュタイン城下町", "ロトのつるぎ": "錬金：さびついた剣＋みがきずなx9＋オリハルコン", "アサシンダガー": "錬金：シーブスナイフ＋どくばり＋よるのとばりx2・店：グビアナ城下町・店：カルバドの集落・落とす：アサシンドール・落とす：ランドンクイナ", "キラーピアス": "錬金：シーブスナイフ＋スライムピアス＋はやてのリングx3・店：サンマロウ", "くだものナイフ": "店：セントシュタイン城下町", "グラディウス": "錬金：サラマンダー＋リサイクルストーン・店：セントシュタイン城下町", "こおりのやいば": "錬金：まほうの盾＋こおりのけっしょう＋やいばのブーメラン・クエスト067の報酬・店：ナザム村・落とす：マッドブリザード", "こがらしのダガー": "宝の地図の宝箱：ランクB・錬金：レシピ未確認", "サウザンドダガー": "錬金：ビリオンダガー＋リサイクルストーン・宝の地図の宝箱：ランクS", "サラマンダー": "錬金：グラディウス＋たいようの石＋赤いサンゴ×3", "シーブスナイフ": "店：サンマロウ・落とす：ガニラス", "聖なるナイフ": "錬金：ブロンズナイフ＋せいすいx3・店：ベクセリア・店：セントシュタイン城下町", "ソウルブレイカー": "錬金：ソードブレイカー＋いやしのうでわ＋ようせいのうでわ", "ソードブレイカー": "店：ドミールの里・落とす：ナイトリッチ", "どくがのナイフ": "錬金：聖なるナイフ＋どくがのこなx2＋どくどくヘドロ・店：ベクセリア・店：ダーマ神殿・落とす：キラークラブ・落とす：じごくのハサミ", "どくばり": "錬金：まじゅうのツノ＋どくどくヘドロx3・店：カラコタばし・店：サンマロウ・落とす：アサシンエミュー", "トリリオンダガー": "錬金：レシピ未確認", "バタフライダガー": "錬金：どくがのナイフ＋どくがのこなx3＋ちょうのはねx3", "ビリオンダガー": "錬金：ミリオンダガー＋しんかのひせきx3＋パープルオーブx3", "フェンリルのキバ": "錬金：こおりのやいば＋こおりのけっしょうx5＋まじゅうのツノx3", "ブロンズナイフ": "店：ベクセリア・店：セントシュタイン城下町", "ミリオンダガー": "錬金：サウザンドダガー＋しんかのひせき＋パープルオーブ", "いなずまのやり": "錬金：ディバインスピア＋いかずちのたまx3＋ミスリルこうせき・店：ドミールの里", "えいゆうのやり": "宝の地図の宝箱：ランクB", "きしんのまそう": "錬金：えんまのまそう＋リサイクルストーン・宝の地図の宝箱：ランクS", "グラコスのやり": "錬金：レシピ未確認", "さじんのやり": "錬金：ホーリーランス＋ネコずなx2＋みがきずなx2・店：グビアナ城下町・店：カルバドの集落・店：ナザム村", "たけやり": "店：セントシュタイン城下町", "たまはがねのやり": "錬金：はがねのやり＋てっこうせきx2＋ヘパイトスのひだね", "ディバインスピア": "錬金：ロングスピア＋まよけの聖印＋プラチナこうせきx2・宝箱など：ガナン帝国城（1F北：マップ上：宝箱）", "てつのやり": "店：ベクセリア・店：セントシュタイン城下町・落とす：とっしんこぞう", "トライデント": "錬金：バトルフォーク＋白いかいがらx2＋赤いサンゴx2・落とす：だいおうクジラ", "はがねのやり": "錬金：てつのやり＋てっこうせき＋ようがんのカケラ", "バトルフォーク": "店：グビアナ城下町・店：サンマロウ・落とす：しにがみ兵", "パルチザン": "店：エルシオン学院・店：カルバドの集落・落とす：キマライガー・落とす：ゾンビナイト", "ハルベルト": "錬金：パルチザン＋バトルアックス・クエスト065の報酬・店：ナザム村・落とす：マジックアーマー", "ホーリーランス": "錬金：てつのやり＋きんのロザリオ・店：カラコタばし・店：サンマロウ・落とす：タイガーランス", "らいじんのやり": "錬金：いなずまのやり＋いかずちのたまx5＋きんかい", "ロングスピア": "店：ベクセリア・店：ダーマ神殿・落とす：ぶっちズキーニャ・落とす：ブラックベジター", "オリハルこん": "錬金：オリハルコンx3＋ヘパイトスのひだねx3", "かしのこん": "店：ベクセリア・店：ダーマ神殿", "えんぶのこん": "店：グビアナ城下町・店：カルバドの集落", "スコールロッド": "錬金：レイニーロッド＋あまつゆのいとx2＋はやてのリング", "シェンロンロッド": "錬金：ドラゴンロッド＋竜のうろこ＋天使のソーマx3", "しゅらのこん": "錬金：ぼさつのこん＋リサイクルストーン・宝の地図の宝箱：ランクS", "だいこくばしら": "錬金：かしのこんx3＋しょくにんのベルト・店：グビアナ城下町・店：サンマロウ", "たまはがねのこん": "錬金：はがねのこん＋てっこうせきx2＋ヘパイトスのひだね", "てんびんぼう": "店：ベクセリア・店：セントシュタイン城下町", "テンペストロッド": "錬金：レシピ未確認", "てつのこん": "店：カラコタばし・店：サンマロウ", "ドラゴンロッド": "店：セントシュタイン城下町", "にょらいのこん": "錬金：ぼさつのこんを錬金する際にまれに大成功して作れる", "はがねのこん": "錬金：てつのこん＋てっこうせき＋ようがんのカケラ", "ぼさつのこん": "錬金：みょうおうのこん＋しんかのひせきx3＋ブルーオーブx3", "まどろみのこん": "店：カルバドの集落", "みょうおうのこん": "錬金：しゅらのこん＋しんかのひせき＋ルーオーブ", "ものほしざお": "店：セントシュタイン城下町", "ゆめみのこん": "錬金：まどろみのこん＋ゆめみの花x3＋あやかしそう", "レイニーロッド": "錬金：えんぶのこん＋きよめの水x3＋かぜきりのはねx3・店：ナザム村・店：ドミールの里・落とす：ヘルミラージュ", "ろうがぼう": "店：ドミールの里", "あくまのツメ": "店：セントシュタイン城下町", "いしのツメ": "店：セントシュタイン城下町", "オオワシのツメ": "錬金：はやぶさのツメ＋はやてのリング・クエスト075の報酬", "オリハルコンのツメ": "錬金：しゃくねつのツメ＋オリハルコンx2＋ヘパイトスのひだねx3", "ガルーダのツメ": "錬金：オオワシのツメ＋せいれいせきx2", "サタンネイル": "錬金：あくまのツメ＋あくまのタトゥーx4＋こうもりのはねx4", "しゃくねつのツメ": "錬金：ほのおのツメ＋たいようの石＋ばくだん石x3", "じゅうおうのツメ": "錬金：まじゅうのツメ＋ロイヤルバッジ＋まじゅうのツノx9", "神竜のツメ": "錬金：レシピ未確認", "たまはがねのツメ": "錬金：はがねのツメ＋てっこうせきx2＋ヘパイトスのひだね", "てっこうかぎ": "落とす：オーシャンクロー", "てつのツメ": "店：ベクセリア・店：セントシュタイン城下町・落とす：リカント", "ドリルナックル": "店：グビアナ城下町・店：カルバドの集落・店：ナザム村・落とす：アイアンクック・落とす：Sキラーマシン・落とす：エビルチャリオット・など", "ドラゴンクロー": "店：ナザム村・店：ドミールの里・落とす：ドラゴン・ウー・落とす：レッドドラゴン", "ハイパードリル": "錬金：ドリルナックル＋てつのクギx5＋てっこうせき", "はがねのツメ": "錬金：てつのツメ＋てっこうせき＋ようがんのカケラ", "はやぶさのツメ": "店：グビアナ城下町・店：サンマロウ・落とす：アイスビックル・落とす：デッドペッカー", "ほのおのツメ": "錬金：ドラゴンクロー＋ようがんのカケラx3＋ばくだん石・店：ドミールの里・落とす：ハヌマーン", "まじゅうのツメ": "宝の地図の宝箱：ランクB・落とす：じごくのヌエ", "まよけのツメ": "錬金：きんのロザリオ＋せいすいx5＋命の石・店：カラコタばし・店：サンマロウ・落とす：クローハンズ・落とす：リカントマムル", "竜王のツメ": "錬金：竜神王のツメ＋リサイクルストーン・宝の地図の宝箱：ランクS", "竜神のツメ": "錬金：竜王のツメ＋しんかのひせきx3＋レッドオーブ", "竜神王のツメ": "錬金：竜神のツメ＋しんかのひせきx3＋レッドオーブx3", "カイザーアックス": "錬金：キングアックス＋スライムのかんむり＋ロイヤルバッジ", "ギガントアックス": "錬金：グレートアックス＋しんかのひせき＋パープルオーブ", "キングアックス": "錬金：きんのオノ＋スライムのかんむり・店：ドミールの里", "きんのオノ": "錬金：てつのオノ＋きんかい", "グラビティアックス": "錬金：ギガントアックス＋しんかのひせきx3＋パープルオーブx3", "グレートアックス": "錬金：グラビティアックス＋リサイクルストーン・宝の地図の宝箱：ランクS", "ゴッドアックス": "錬金：グラビティアックスを錬金する際、まれに大成功して作れる", "たつじんのオノ": "クエスト079の報酬・落とす：Sキラーマシン", "たまはがねのオノ": "錬金：はがねのオノ＋てっこうせきx2＋ヘパイトスのひだね", "てつのオノ": "店：ツォの浜", "はおうのオノ": "錬金：はしゃのオノ＋げんませき＋ちからのルビー", "はがねのオノ": "錬金：てつのオノ＋てっこうせき＋ようがんのカケラ", "はしゃのオノ": "店：カラコタばし", "バトルアックス": "店：グビアナ城下町・店：カルバドの集落・店：ナザム村", "ふぶきのオノ": "錬金：カイザーアックス＋こおりのけっしょうx3＋こおりのやいばx3・店：セントシュタイン城下町", "ブリザードアックス": "錬金：ふぶきのオノ＋こおりのけっしょうx6＋しんかのひせき", "フルムーンアックス": "錬金：ムーンアックス＋まんげつのリング＋おかしなくすりx3", "ふんさいのおおなた": "宝の地図の宝箱：ランクB・錬金：レシピ未確認", "ムーンアックス": "錬金：バトルアックス＋つきのめぐみ＋おかしなくすり・店：ナザム村・店：ドミールの里", "あらしの弓": "錬金：かぜきりの弓＋てんばつの杖＋あまつゆのいとx2・クエスト083の報酬", "オーディーンボウ": "錬金：じごくの弓＋せいじゃのはいx3", "かぜきりの弓": "錬金：かりうどの弓＋かぜきりのはねx3＋はやてのリング・店：ナザム村・店：ドミールの里", "かりうどの弓": "店：カルバドの集落・店：ナザム村", "クロスボウ": "錬金：ロングボウ＋チェーンクロス・店：カルバドの集落・落とす：メタルハンター", "ケイロンの弓": "店：カラコタばし", "ケルビムの弓": "錬金：大天使の弓＋しんかのひせきx3＋イエローオーブx3", "サイクロンボウ": "錬金：あらしの弓＋かぜのブーメラン＋あまつゆのいとx3", "セラフィムの弓": "錬金：ケルビムの弓を錬金する際、まれに大成功して作れる", "じごくの弓": "錬金：オーディーンボウ＋うらみのほうじゅ・宝の地図の宝箱：ランクC", "ショートボウ": "店：ツォのはま", "スナイピングボウ": "錬金：かりうどの弓＋ハンターぼうし＋射手のてぶくろ", "大天使の弓": "錬金：天使の弓＋しんかのひせき＋イエローオーブ", "天使の弓": "錬金：ケルビムの弓＋リサイクルストーン・宝の地図の宝箱：ランクS", "ビッグボウガン": "店：ドミールの里", "むげんの弓": "錬金：ビッグボウガン＋おかしなくすり＋せいれいせきx3・店：セントシュタイン城下町", "むげんの大弓": "錬金：むげんの弓＋おかしなくすりx2、げんませきx3", "ゆうわくの弓": "宝の地図の宝箱：ランクF", "ロングボウ": "錬金：ショートボウ＋ものほしざお", "いかづちの杖": "店：グビアナ城下町", "ウィザードスタッフ": "錬金：ルーンスタッフ＋ソーサリーリング＋けんじゃのせいすいx3", "うみなりの杖": "錬金：ストロスの杖＋白いかいがらx3＋赤いサンゴx3・店：グビアナ城下町・店：サンマロウ・落とす：うみうしひめ・落とす：スネークロード・落とす：ヘルダイバー", "オーロラの杖": "錬金：ちょうせんこうの杖を錬金する際、まれに大成功して作れる", "かがやきの杖": "錬金：しんかのひせき＋ひかりの杖＋ブルーオーブ", "かしの杖": "店：ベクセリア・店：セントシュタイン城下町・落とす：ねこまどう・落とす：みならいあくま", "ガナンのおうしゃく": "落とす：暗黒皇帝ガナサダイ", "けんじゃの杖": "店：セントシュタイン城下町", "さばきの杖": "錬金：まどうしの杖＋かぜきりのはね＋まほうのせいすい・店：ベクセリア・店：ダーマ神殿", "ストロトスの杖": "店：カラコタばし", "せんこうの杖": "錬金：かがやきの杖＋しんかのひせきx3＋ブルーオーブx3", "大けんじゃの杖": "錬金：けんじゃの杖＋しんかのひせき＋けんじゃのせいすいx3", "てんばつの杖": "錬金：さばきの杖＋かぜきりのはねx3＋けんじゃのせいすい", "ドラゴンの杖": "宝の地図の宝箱：ランクB・クエスト137の報酬", "ひかりの杖": "錬金：せんこうの杖＋リサイクルストーン・宝の地図の宝箱：ランクS", "マグマの杖": "錬金：ストロスの杖＋ばくだん石x3＋ひかりの石x3・落とす：マグマロン・店：エルシオン学院", "マジカルメイス": "店：ドミールの里", "まてきの杖": "宝の地図の宝箱：ランクE・クエスト069の報酬", "まどうしの杖": "店：ベクセリア・店：セントシュタイン城下町・落とす：ベビーマジシャン・落とす：まじゅつし", "ミラクルメイス": "錬金：マジカルメイス＋天使のはね＋ミスリルこうせきx3", "らいていの杖": "錬金：いかずちの杖＋いかずちのたまx5＋けんじゃのせいすい", "ルーンスタッフ": "錬金：ストロスの杖＋まもりのルビー＋まほうのせいすいx5・店：ナザム村", "わだつみの杖": "錬金：うみなりの杖＋あまつゆのいと＋せいれいせき", "あくまのムチ": "錬金：てつのムチ＋あくまのタトゥー＋こうもりのはねx3・宝の地図の宝箱：ランクC・宝箱など：カラコタばし（キャプテン、メダルのテント内：宝箱※要さいごのカギ）・落とす：キマイラロード", "いばらのムチ": "店：ベクセリア・店：セントシュタイン城下町・落とす：メーダロード", "カルベロビュート": "宝の地図の宝箱：ランクB", "皮のムチ": "店：ウォルロ村・店：セントシュタイン城下町・落とす：メーダ", "グリンガムのムチ": "錬金：真グリンガムのムチ＋リサイクルストーン・宝の地図の宝箱：ランクS", "サイドワインダー": "錬金：だいじゃのムチ＋へびのぬけがらx6＋いかりのタトゥー", "女王のムチ": "店：セントシュタイン城下町", "女帝のムチ": "錬金：女王のムチ＋クインヒール＋ロイヤルバッジ", "真グリンガムのムチ": "錬金：続グリンガムのムチ＋しんかのひせき×3＋グリーンオーブ×3", "続グリンガムのムチ": "錬金：グリンガムのムチ＋しんかのひせき＋グリーンオーブ", "だいあくまのムチ": "錬金：あくまのムチ＋あくまのタトゥーx2＋うらみのほうじゅ", "だいじゃのムチ": "錬金：へびがわのムチ＋へびのぬけがらx5＋まじゅうのツノ", "たまはがねのムチ": "錬金：はがねのムチ＋てっこうせきx2＋ヘパイトスのひだね", "チェーンクロス": "店：グビアナ城下町・店：サンマロウ", "超グリンガムのムチ": "錬金：真グリンガムのムチを錬金する際に、まれに大成功して作れる", "てつのムチ": "店：グビアナ城下町・店：カルバドの集落", "ドラゴンテイル": "錬金：てつのムチ＋竜のうろこx3＋とうこんエキス・店：ナザム村・店：ドミールの里・落とす：黒龍丸・落とす：黒竜丸（宝の地図のボス）", "バスターウィップ": "錬金：大あくまのムチ＋せいじゃのはい", "バトルリボン": "店：ベクセリア・店：ダーマ神殿", "はがねのムチ": "錬金：てつのムチ＋てっこうせき＋ようがんのカケラ・クエスト073の報酬", "へびがわのムチ": "錬金：皮のムチ＋へびのぬけがらx3・店：カラコタばし・店：サンマロウ", "女神のムチ": "錬金：女帝のムチ＋女神のゆびわ＋しんかのひせき", "カメのおうぎ": "錬金：バトルファン＋べっこうx2＋緑のコケ・店：サンマロウ", "きりんのおうぎ": "錬金：たいようのおうぎ＋いやしのうでわ＋うまのふんx9・店：セントシュタイン城下町・落とす：レジェンドホース・落とす：れんごく天馬", "げんぶのおうぎ": "錬金：カメのおうぎ＋まりょくの土x3＋カメのこうら", "さいしゅうおうぎ": "錬金：ちょうぜつおうぎを錬金する際、まれに大成功して作れる", "白のブーケ": "入手先：宝の地図の宝箱", "すざくのおうぎ": "錬金：トリのおうぎ＋ようがんのカケラx3＋ウイングエッジ", "せいりゅうのおうぎ": "錬金：へびのおうぎ＋いかずちのたま＋竜のうろこ", "たいようのおうぎ": "錬金：つきのおうぎ＋たいようの石＋赤いサンゴ", "たつまきのおうぎ": "錬金：れっぷうのおうぎ＋せいれいせき＋ヘパイトスのひだね", "たまはがねのおうぎ": "錬金：はがねのおうぎ＋てっこうせきx2＋ヘパイトスのひだね", "ちょうぜつおうぎ": "錬金：むそうおうぎ＋しんかのひせきx3＋グリーンオーブx3", "つきのおうぎ": "錬金：ほしのおうぎ＋まんげつのリング＋ほしのカケラ・クエスト022の報酬", "てつのおうぎ": "店：ベクセリア・店：セントシュタイン城下町", "トリのおうぎ": "錬金：バトルファン＋かぜきりのはねx2＋赤いサンゴx2・店：グビアナ城下町・落とす：マッドファルコン・落とす：れんごくまちょう", "ネコのおうぎ": "錬金：バトルファン＋ネコずなx2＋白いかいがらx2・店：エルシオン学院", "バトルファン": "店：ベクセリア・店：ダーマ神殿", "はがねのおうぎ": "錬金：てつのおうぎ＋てっこうせき＋ようがんのカケラ", "はねのおうぎ": "店：ウォルロ村・店：セントシュタイン城下町・宝箱など：キサゴナいせき（B2F左上：宝箱）・落とす：メタッピー", "びゃっこのおうぎ": "錬金：ネコのおうぎ＋こおりのけっしょうx3＋キトンシールド・クエスト077の報酬", "ひっさつのおうぎ": "錬金：ちょうぜつおうぎ＋リサイクルストーン・宝の地図の宝箱：ランクS", "風林火山": "宝の地図の宝箱：ランクB", "ヘビのおうぎ": "店：カルバドの集落", "ほしのおうぎ": "店：ドミールの里", "むそうおうぎ": "錬金：ひっさつのおうぎ＋しんかのひせき＋グリーンオーブ", "れっぷうのおうぎ": "錬金：はねのおうぎ＋かぜきりのはね＋はやてのリング・店：カラコタばし・店：サンマロウ", "アトラスのかなづち": "錬金：きょじんのハンマー＋しんかのひせき＋いかりのタトゥー", "ウォーハンマー": "店：グビアナ城下町・店：カルバドの集落", "ウォ－ハンマー改": "錬金：レシピ未確認", "おおかなづち": "店：ツォのはま", "おにのかなぼう": "店：カラコタばし・落とす：トロルキング", "ガイアのてっつい": "錬金：大地のかなづち＋まりょくの土x7＋げんませきx3", "ギガクラッシャー": "錬金：メガトンハンマー＋オリハルコン＋ごうけつのうでわ", "きょじんのハンマー": "落とす：アトラス・店：セントシュタイン城下町（クリア後）", "きょだいスパナ": "店：ナザム村・店：ドミールの里", "こんぼう": "宝の地図の宝箱：ランクI・落とす：おおきづち・落とす：サイクロプス・落とす：トロル・など", "ジャイアントクラブ": "錬金：こんぼう＋うるわしキノコx3・落とす：ギガンテス", "大地くだき": "錬金：プレートくだき＋リサイクルストーン・宝の地図の宝箱：ランクS", "大地のかなづち": "錬金：つちのハンマー＋まりょくの土x5＋ヘビーメタルx2・クエスト081の報酬", "たいりくくだき": "錬金：大地くだき＋しんかのひせき＋イエローオーブ", "つちのハンマー": "錬金：ウォーハンマー改＋まりょくの土x3＋つけもの石・店：ドミールの里", "プレートくだき": "錬金：たいりくくだき＋しんかのひせきx3＋イエローオーブx3", "ほしくだき": "錬金：プレートくだきを錬金する際、まれに大成功して作れる", "まじんのかなづち": "宝の地図の宝箱：ランクC・クエスト168の報酬・落とす：ヘルガーディアン", "メガトンハンマー": "錬金：まじんのかなづち＋オリハルコン＋ヘビーメタルx3・宝の地図の宝箱：ランクB", "イーグルフェザー": "錬金：ツインスワロー＋オオワシのツメ＋かぜきりのはねx3・クエスト085の報酬", "ウィングエッジ": "店：カルバドの集落", "かぜのブーメラン": "錬金：ツインスワロー＋かぜきりのはねx3＋はやてのリング・店：ドミールの里", "きりさきブーメラン": "錬金：やいばのブーメラン＋まじゅうのツノx3＋てつのクギx3", "クレセントエッジ": "錬金：ウイングエッジ＋つきのめぐみx3", "クロスブーメラン": "錬金：ハイブーメラン＋クロスボウ＋きんのロザリオ・店：グビアナ城下町・店：カルバドの集落", "コメットエッジ": "錬金：メテオエッジ＋しんかのひせき＋シルバーオーブ", "スーパーノヴァ": "錬金：コメットエッジ＋しんかのひせきx3＋シルバーオーブx3", "ツインスワロー": "店：ナザム村・店：ドミールの里", "ハイブーメラン": "錬金：ブーメラン＋てつのクギx3", "ハイパーノヴァ": "錬金：スーパーノヴァを錬金する際、まれに大成功して作れる", "ビクトリーエッジ": "錬金：クレセントエッジ＋とうこんエキスx3＋ミスリルこうせき", "ブーメラン": "店：ツォのはま", "フレイムカッター": "錬金：ほのおのブーメラン＋たいようの石＋ばくだん石x3", "ヘキサグラム": "錬金：ペンタグラム＋ほしのカケラx3＋ミスリルこうせきx3", "ペンタグラム": "錬金：ヘキサグラム＋リサイクルストーン・宝の地図の宝箱：ランクB", "ほのおのブーメラン": "錬金：かぜのブーメラン＋ようがんのカケラx3＋ばくだん石x3・店：セントシュタイン城下町", "メテオエッジ": "錬金：スーパーノヴァ＋リサイクルストーン・宝の地図の宝箱：ランクS", "やいばのブーメラン": "店：カルバドの集落・店：サンマロウ", "うろこの盾": "店：エラフィタ村・店：セントシュタイン城下町・落とす：はにわナイト", "ウロボロスの盾": "錬金：レシピ未確認", "えいえんの盾": "錬金：りんねの盾＋しんかのひせき＋グリーンオーブ", "大おやぶんの盾": "錬金：おやぶんの盾＋しんかのひせき＋ごうけつのうでわ", "おなべのふた": "店：ウォルロ村・落とす：ウパソルジャー", "おやぶんの盾": "店：カラコタばし・落とす：まおうのかめん", "オーガシールド": "錬金：ダークシールド＋ヘビーメタルx2＋まじゅうのツノx5", "皮の盾": "店：ウォルロ村・店：セントシュタイン城下町・宝箱など：キサゴナいせき（1F右の部屋：宝箱）", "キトンシールド": "錬金：ライトシールド＋ネコずな・クエスト016の報酬", "キャットガーダー": "錬金：キトンシールド＋ネコずな", "げんまの盾": "錬金：せいれいの盾＋げんませき", "こうらの盾": "錬金：うろこの盾＋べっこう・店：ベクセリア", "こおりの盾": "錬金：まほうの盾＋こおりのけっしょう＋命の石・店：カルバドの集落・落とす：トーテムキラー・落とす：ふゆしょうぐん", "ゴールドトレイ": "錬金：シルバートレイ＋きんのブレスレット", "さびついた盾": "クエスト049の報酬", "シルバートレイ": "宝の地図の宝箱：ランクH", "スライムトレイ": "宝の地図の宝箱：ランクG", "せいきしの盾": "錬金：ホワイトシールド＋まよけの聖印＋ミスリルこうせき・錬金：神の国，錬金釜", "聖女の盾": "錬金：はめつの盾＋せいじゃのはいx3", "せいどうの盾": "店：エラフィタ村・店：ベクセリア・落とす：シールドこぞう", "せいれいの盾": "錬金：まほうの盾＋せいれいせき", "戦士の盾": "店：ナザム村", "たまはがねの盾": "錬金：はがねの盾＋てっこうせきx2＋ヘパイトスのひだね", "ダークシールド": "宝箱など：ガナン帝国城（1F：マップ左：宝箱）・落とす：ナイトキング・落とす：ナイトリッチ", "ちからの盾": "錬金：戦士の盾＋ちからのルビー＋ばんのうぐすり・店：カラコタばし・店：ドミールの里", "ちからの盾改": "錬金：ちからの盾＋いやしのうでわx2", "てつの盾": "店：ツォのはま・落とす：かいぞくウーパー", "ドラゴンシールド": "錬金：まほうの盾＋竜のうろこx3＋ちからのルビー・店：ナザム村・店：ドミールの里・落とす：ガメゴンレジェンド", "はがねの盾": "錬金：てつの盾＋てっこうせき＋まりょくの土", "はぐれメタルの盾": "錬金：メタスラの盾＋オリハルコン＋スライムゼリーx6", "はめつの盾": "宝の地図の宝箱：ランクD・落とす：サタンメイル", "ふうじんの盾": "錬金：まほうの盾＋かぜきりのはねx3＋まもりのルビー・店：ドミールの里", "プラチナシールド": "錬金：ライトシールド＋プラチナこうせき＋ヘパイトスのひだね・店：サンマロウ", "ほのおの盾": "錬金：まほうの盾＋ようがんのカケラ＋命の石・店：カルバドの集落・落とす：ヒートギズモ・落とす：れんごくまちょう", "ホワイトシールド": "錬金：ライトシールド＋白いかいがらx5＋せいすいx5・クエスト087の報酬", "まほうの盾": "店：グビアナ城下町・宝箱など：グビアナ地下水道（B2F：マップ上：宝箱）・落とす：ガオン・落とす：ダークホビット", "みかがみの盾": "錬金：せいきしの盾＋かがみ石x3＋ミスリルこうせきx2・店：セントシュタイン城下町", "女神の盾": "錬金：聖女の盾＋女神のゆびわ＋オリハルコン", "メタスラの盾": "宝の地図の宝箱：ランクA", "メタルキングの盾": "錬金：はぐれメタルの盾＋オリハルコン＋スライムのかんむり", "メビウスの盾": "錬金：えいえんの盾＋しんかのひせきx3＋グリーンオーブx3", "ライトシールド": "店：カラコタばし・店：サンマロウ・落とす：ビッグフェイス・落とす：メタルライダー", "りんねの盾": "錬金：メビウスの盾＋リサイクルストーン・錬金：宝の地図，錬金釜", "ロトの盾": "錬金：さびついた盾＋みがきずなx9＋オリハルコン", "赤いアフロ": "Wi-Fiショッピング（配信終了）", "アポロンのかんむり": "錬金：たいようのかんむり＋しんかのひせき＋たいようの石", "あらくれマスク": "宝の地図の宝箱：ランクE・宝箱など：カズチャ村（B1F：左下：宝箱※要さいごのカギ）・店：カズチャ村（宝箱）", "アリーナハット": "店：プロフィールで設定した誕生日にアリーナと会話する", "いやしのメガネ": "店：エルシオン学院", "インテリクラウン": "錬金：ちりょくのかぶと＋インテリのうでわ、けんじゃのせいすい", "うさみみバンド": "錬金：ヘアバンド＋うさぎのおまもりx2・店：カラコタばし", "おしゃれなバンダナ": "錬金：バンダナ＋ちょうネクタイ・宝箱など：ルディアノ城（東の塔を登った先：宝箱）", "がいこつマスク": "Wi-Fiショッピング（配信終了）", "かげのターバン": "錬金：ターバン＋よるのとばりx2・店：カラコタばし・落とす：アサシンドール", "皮のぼうし": "店：エラフィタ村・店：セントシュタイン城下町・落とす：アローインプ・落とす：リリパット", "きせきのかぶと": "錬金：しゅくふくのかぶと＋しんかのひせきx3＋パープルオーブx3", "木のぼうし": "店：エラフィタ村・店：ベクセリア・落とす：トーテムキラー", "きんのかみかざり・（女性専用）": "錬金：レシピ未確認", "きんのサークレット": "錬金：サークレット＋きんのゆびわ＋きんのブレスレット", "ぎんかめん": "錬金：てっかめん＋シルバートレイ＋ぎんのかみかざり", "ぎんのかみかざり・（女性専用）": "店：ツォのはま", "グレートヘルム": "錬金：サタンヘルム＋せいじゃのはい", "けがわのフード": "錬金：皮のぼうし＋まじゅうの皮＋やわらかウール・店：ふなつきば", "サタンヘルム": "錬金：グレートヘルム＋うらみのほうじゅ・宝の地図の宝箱：ランクC・宝箱など：ドミール火山（マップ右下：宝箱）・落とす：てっこうまじん・落とす：ヘルガーディアン", "さとりのかんむり": "錬金：ちりょくのかぶと＋さとりそうx5＋ミスリルこうせき・クエスト164の報酬", "さびついたかぶと": "ちいさなメダル62枚の景品", "サークレット": "店：サンマロウ", "サングラス": "Wi-Fiショッピング（配信終了）", "じあいのかぶと": "錬金：きせきのかぶと＋リサイクルストーン・落とす：怪力軍曹イボイノス", "しっぷうのバンダナ": "錬金：おしゃれなバンダナ＋はやてのリング・ちいさなメダル8枚の景品", "しゅくふくのかぶと": "錬金：じあいのかぶと＋しんかのひせき＋パープルオーブ・クエスト145の報酬", "しんぱんのかぶと": "錬金：レシピ未確認", "しんぴのカロット": "店：ナザム村", "スライムのかんむり": "落とす：スライムベホマズン・落とす：メタルキング・落とす：スライムジェネラル（宝の地図のボス）", "聖なるカロット": "店：グビアナ城下町", "戦士のかぶと": "店：サンマロウ", "たいようのかんむり": "錬金：ドクロのかぶと＋せいじゃのはいx3", "たまはがねのかぶと": "錬金：はがねのかぶと＋てっこうせきx2＋ヘパイトスのひだね", "ターバン": "店：ベクセリア・落とす：ミイラ男", "チェインフード": "店：カルバドの集落", "ちしきのぼうし": "錬金：はねぼうし＋インテリのうでわx2・店：セントシュタイン城下町", "ちりょくのかぶと": "錬金：はがねのかぶと＋きんのサークレット＋ひらめきのジュエルx3・店：エルシオン学院・店：ナザム村・落とす：スライムマデュラ", "てつかぶと": "店：カラコタばし・落とす：ウパパロン・落とす：メタルライダー", "てっかめん": "宝の地図の宝箱：ランクH・店：サンマロウ・落とす：サタンメイル・落とす：しにがみ兵・落とす：デビルアーマー", "天空のかぶと": "落とす：ドルマゲス", "ドクロのかぶと": "錬金：アポロンのかんむり＋うらみのほうじゅ・宝の地図の宝箱：ランクD・落とす：ヴァルハラー・落とす：ナイトキング", "トロデーンバンダナ": "落とす：ドルマゲス", "とんがりぼうし": "錬金：皮のぼうし＋まじゅうのツノ・店：ふなつきば・落とす：しにがみ・落とす：ひとつめピエロ", "ぬくもりのシャプカ": "錬金：けがわのフード＋うさぎのおまもり＋やわらかウール・店：カルバドの集落", "ねこみみバンド": "錬金：ヘアバンド＋ネコずな・店：カラコタばし・店：サンマロウ", "はがねのかぶと": "錬金：てつのかぶと＋てっこうせき＋まりょくの土", "バタフライマスク": "錬金：レシピ未確認", "バッファローメット": "錬金：もうぎゅうヘルム＋まじゅのツノx4＋ごうけつのうでわ", "はねぼうし": "錬金：皮のぼうし＋かぜきりのはね・店：ツォのはま", "はねかざりバンド": "錬金：ヘアバンド＋かぜきりのはねx2・店：サンマロウ", "はるかぜのぼうし": "錬金：ふゆぞらのぼうし＋しんかのひせき＋グリーンオーブ・落とす：邪眼皇帝アウルート・錬金：邪眼皇帝アウルート/錬金釜", "ハンターぼうし": "錬金：とんがりぼうし＋やわらかウール＋まじゅうの皮・店：カルバドの集落", "バンダナ": "店：ウォルロ村・店：セントシュタイン城下町・宝箱など：サンマロウ（宿屋右上の部屋：タンス）", "ビーバーハット": "錬金：はねぼうし＋はねかざりバンド＋まじゅうの皮・店：グビアナ城下町", "ぶおうのハチガネ": "店：ドミールの里", "プラチナヘッド": "錬金：てっかめん＋プラチナこうせき＋ヘパイトスのひだね・店：グビアナ城下町・落とす：スライムジェネラル", "ブリリアンハット": "店：ナザム村", "古強者のかぶと": "クエスト034の報酬・落とす：ヴァルハラー・落とす：まかいファイター", "ヘアバンド": "店：セントシュタイン城下町", "ヘッドバンド": "店：カルバドの集落", "ほしのサークレット": "錬金：きんのサークレット＋ほしのカケラ", "まがんのぼうし": "店：カルバドの集落", "マジカルハット": "店：ドミールの里", "マジカルハット改": "錬金：マジカルハット＋いのりのゆびわx2＋ひらめきのジュエル", "マジカルメガネ": "クエスト149の報酬・落とす：イデアラゴン・落とす：イデアドラゴン（宝の地図のボス）", "まじょのターバン": "錬金：ターバン＋ガマのあぶら＋へびのぬけがら・店：グビアナ城下町", "ミスリルフード": "錬金：チェインフード＋ミスリルこうせきx2", "ミスリルヘルム": "錬金：プラチナヘッド＋ミスリルこうせきx3・店：ドミールの里", "メタスラヘルム": "宝の地図の宝箱：ランクA・クエスト142の報酬", "もうぎゅうヘルム": "錬金：たまはがねのかぶと＋まじゅうのツノx2＋いかりのタトゥー・店：ナザム村・落とす：ヘルバトラー", "やみのターバン": "店：グビアナ城下町", "竜戦士のかぶと": "入手先：ドミール火山", "ロトのかぶと": "錬金：さびついたかぶと＋みがきずなx9＋オリハルコン", "あくむのころも": "宝箱など：アルマの塔（6F：マップ左上：宝箱）", "あつでのよろい": "店：カラコタばし・店：サンマロウ・落とす：リザードマン", "あぶない水着上": "店：カラコタばし", "あぶないビスチェ": "宝の地図の宝箱：ランクE", "アマゾネスチェイン": "店：カルバドの集落", "アリーナの服": "入手先：リッカの宿屋、ゲストルームでアリーナと会話", "いけない水着上": "錬金：レシピ未確認", "いんじゃのころも": "錬金：まじないしの服＋ソーサリーリング＋よごれたほうたいx3", "ウィッチローブ": "店：セントシュタイン城下町", "うろこのよろい": "店：セントシュタイン城下町・宝箱など：キサゴナいせき（西セントシュタイン地方側の入り口から入ってすぐ：宝箱）・落とす：アイスビックル", "えいこうのよろい": "錬金：しょうりのよろい＋しんかのひせき＋レッドオーブ・クエスト145の報酬", "エンペラーコート": "錬金：レシピ未確認", "エルシオンブレザー": "店：エルシオン学院", "エンプレスローブ": "錬金：レシピ未確認", "おうじゃのマント": "クエスト145の報酬・落とす：ゴッドライダー", "おおぞらのトーガ": "錬金：てんのトーガ＋しんかのひせきx3＋ブルーオーブx3", "おしゃれなスーツ": "店：サンマロウ・落とす：影の騎士", "おどりこのドレス": "クエスト101の報酬", "おどりこの服": "店：ツォのはま・宝箱など：ドミールの里（北西にある２軒の東側の家：タンス）", "がいこつスーツ": "Wi-Fiショッピング（配信終了）", "かくれみの服": "錬金：みかわしの服＋みかわしそうx2＋やわらかウール", "カメのこうら": "錬金：てつのむねあて＋べっこう＋緑のコケ・店：ふなつきば・店：ツォのはま", "カラフルチュチュ": "店：セントシュタイン城下町・落とす：にじくじゃく", "皮のドレス": "店：エラフィタ村・店：セントシュタイン城下町", "皮のよろい": "店：ウォルロ村・店：セントシュタイン城下町", "ギガントアーマー": "店：セントシュタイン城下町", "ぎぞくのジャケット": "落とす：デスタランチュラ", "きぬのローブ": "店：エラフィタ村・店：セントシュタイン城下町・宝箱など：グビアナ城下町（左下の家2F：タンス）・落とす：しにがみ・落とす：ねこまどう・落とす：ゆうれい", "ぎょうじゃのほうい": "クエスト093の報酬・落とす：デスプリースト", "きれいなベスト": "店：サンマロウ", "きわどい水着上": "錬金：レシピ未確認", "キングコート": "錬金：レシピ未確認", "ぎんのむねあて": "錬金：てつのむねあて＋シルバートレイ", "くさりかたびら": "店：ベクセリア・店：セントシュタイン城下町・落とす：死霊の騎士", "けいこぎ上": "店：セントシュタイン城下町", "けがわのベスト": "錬金：けがわのポンチョ＋まじゅうの皮x3・店：カルバドの集落・落とす：サイクロプス", "けがわのポンチョ": "錬金：レザーマント＋まじゅうの皮x3・落とす：ビッグボック", "ケルビムのローブ": "錬金：大天使のローブ＋しんかのひせきx3＋イエローオーブx3", "けんじゃのローブ": "錬金：せいじゃのほうい＋いんじゃのころも＋さとりそうx3・クエスト116の報酬", "けんぽうぎ上": "錬金：しゅぎょうぎ上＋ぶどうエキス＋まじゅうの皮x2・店：サンマロウ", "げんまのほうい": "錬金：せいれいのほうい＋げんませき", "げんまのよろい": "錬金：せいれいのよろい＋げんませき", "ゴールドメイル": "錬金：シルバーメイル＋きんのゆびわ＋きんのブレスレット", "コンバットアーマー": "クエスト104の報酬・落とす：魔剣神レパルド・落とす：魔神剣レパルド（宝の地図のボス）", "コンバットメイル": "クエスト104の報酬・落とす：ファイナルウェポン", "さいじょのマント": "店：セントシュタイン城下町", "さとりのマント": "錬金：ノーブルなマント＋さとりそうx6＋けんじゃのせいすいx3・クエスト154の報酬", "さとりのワンピース": "宝の地図の宝箱：ランクD・クエスト046の報酬・落とす：じごくのヌエ", "サマードレス": "店：グビアナ城下町", "シェンロンローブ": "錬金：ドラゴンローブ＋竜のどうぎ上＋ドラゴンスーツ", "しっこくのマント": "錬金：やみのころも＋こうもりのはねx4＋あくまのタトゥーx3", "しましまTシャツ": "店：ナザム村", "ジャガードレス": "店：カラコタばし", "しゅぎょうぎ上": "錬金：けいこぎ上＋ぶどうエキス", "しょうりのよろい": "錬金：でんせつのよろい＋リサイクルストーン・落とす：魔剣神レパルド・落とす：魔神剣レパルド（宝の地図のボス）", "シルクのビスチェ": "錬金：レシピ未確認", "シルバーメイル": "店：サンマロウ・落とす：じごくのよろい・落とす：デビルアーマー", "白いTシャツ": "店：ベクセリア・店：ダーマ神殿", "しんぴのビスチェ": "錬金：シルクのビスチェ＋みかわしそうx7＋天使のソーマx3", "しんぴのよろい": "ちいさなメダル40枚の景品・落とす：ブラッドナイト", "しんぴのよろい改": "錬金：しんぴのよろい＋まもりのルビー＋いやしのうでわ", "スターなスーツ": "錬金：ドハデなスーツ＋ほしのカケラx3", "スパンコールドレス": "店：サンマロウ・落とす：ヘルヴィーナス", "スライムの服": "錬金：はでな服＋スライムゼリーx3", "せいじゃのほうい": "錬金：ぎょうじゃのほうい＋しんごんのじゅず＋よごれたほうたいx3", "せいどうのよろい": "店：ベクセリア", "せいれいのほうい": "錬金：まほうのほうい＋せいれいせき", "せいれいのよろい": "錬金：まほうのよろい＋せいれいせき", "セレシアのころも": "錬金：あくむのころも＋せいじゃのはいx3", "セレシアのはごろも": "錬金：セレシアのころも＋しんかのひせき＋天使のはねx7", "戦士のよろい": "クエスト091の報酬・落とす：怪力軍曹イボイノス", "そらのトーガ": "錬金：おおぞらのトーガ＋リサイクルストーン・落とす：アトラス（宝の地図のボス）", "大地のキルト": "クエスト113の報酬・落とす：うみうしひめ", "大天使のローブ": "錬金：天使のローブ＋しんかのひせき＋イエローオーブ", "だいまどうローブ": "落とす：ビュアール・店：クリア後ショップ", "たびびとのふく": "店：ウォルロ村", "たまはがねのよろい": "錬金：はがねのよろい＋てっこうせきx2＋ヘパイトスのひだね", "チェインドレス": "落とす：ギリメカラ", "てつのむねあて": "店：ベクセリア・落とす：がいこつ兵", "てつのよろい": "店：ツォのはま・落とす：さまようよろい", "天空の服": "落とす：ドルマゲス", "天使のふく": "入手先：初期装備", "天使のローブ": "錬金：ケルビムのローブ＋リサイクルストーン・落とす：破壊神フォロボス", "でんせつのよろい": "錬金：えいこうのよろい＋しんかのひせきx3＋レッドオーブx3", "てんのトーガ": "錬金：そらのトーガ＋しんかのひせき＋ブルーオーブ", "ドクロのTシャツ": "ちいさなメダル18枚の景品", "トータスアーマー": "錬金：カメのこうら＋べっこう＋緑のコケ", "ドハデなスーツ": "クエスト119の報酬・落とす：イデアラゴン・落とす：イデアドラゴン（宝の地図のボス）", "ドラゴンメイル": "錬金：まほうのよろい＋竜のうろこx2＋ちからのルビー・店：ナザム村・店：ドミールの里・落とす：クローハンズ", "ドラゴンスーツ": "錬金：レシピ未確認", "にそうのころも": "クエスト093の報酬・落とす：ワイトキング", "ぬののふく": "宝箱など：グビアナ城下町（宿屋2F：タンス）・宝箱など：セントシュタイン城（1F一番上の部屋：タンス）・落とす：リリパット・店：ウォルロ村", "ノーブルなマント": "錬金：ビロードのマント＋ちょうネクタイ＋ひかりの石x3・クエスト012の報酬", "はがねのよろい": "錬金：てつのよろい＋てっこうせき＋ようがんのカケラ", "はぐれメタルのよろい": "錬金：メタスラよろい＋オリハルコン＋スライムゼリーx6", "はでなふく": "店：ベクセリア", "ハードスケイル": "錬金：うろこのよろい＋うろこの盾＋へびのぬけがら", "バニースーツ": "ちいさなメダル13枚の景品・店：カラコタばし", "ひかりのタキシード": "錬金：レシピ未確認", "ひかりのドレス": "錬金：レシピ未確認", "ヒュプノスガウン": "錬金：やすらぎのローブ＋ゆめみの花x3、やわらかウールx3", "ビロードのマント": "店：グビアナ城下町", "フェンサーコート": "落とす：魔剣神レパルド・落とす：魔神剣レパルド（宝の地図のボス）", "フェンサードレス": "落とす：ヘルヴィーナス", "ふしぎなボレロ": "宝の地図の宝箱：ランクF・クエスト042の報酬", "ぶしんのどうぎ上": "店：セントシュタイン城下町", "ぶしんのドレス": "店：セントシュタイン城下町", "ぶどうぎ": "店：サンマロウ", "プラチナメイル": "錬金：ゴールドメイル＋プラチナこうせき＋ヘパイトスのひだね", "プリンスコート": "クエスト053の報酬", "プリンセスローブ": "クエスト054の報酬", "古強者のよろい": "宝の地図の宝箱：ランクD", "ホーリーチェイン": "錬金：くさりかたびら＋まよけの聖印＋ミスリルこうせき", "まじないしの服": "クエスト095の報酬・落とす：スネークロード", "まじょの服": "クエスト095の報酬・落とす：じごくのメンドーサ", "まほうのほうい": "店：グビアナ城下町・落とす：きとうし・落とす：ようじゅつし", "みかわしのふく": "店：ツォの浜", "水のはごろも": "錬金：せいれいのほうい＋あまつゆのいとx3・店：ナザム村・店：ドミールの里・落とす：ヘルミラージュ", "ミラーアーマー": "錬金：まほうのよろい＋かがみ石x3＋はげんのリング・店：ドミールの里・宝箱など：絶望と憎悪の魔宮（1F：マップ左：宝箱）", "メタスラのよろい": "宝の地図の宝箱：ランクA・錬金：レシピ未確認", "メタルキングのよろい": "錬金：はぐれメタルのよろい＋オリハルコン＋スライムのかんむり", "やいばのよろい": "錬金：まほうのよろい＋まじゅうのツノx2＋てつのクギx5・宝箱など：ベクセリア（宿屋2F、魔法の鍵の部屋：宝箱）・落とす：ダークデンデン", "やすらぎのローブ": "店：ふなつきば・店：ダーマ神殿", "やみのころも": "錬金：ビロードのマント＋よるのとばりx3＋みかわしそうx3・店：ドミールの里", "ゆうしゃの服": "落とす：バラモス", "ラダトームよろい": "落とす：竜王（宝の地図のボス）", "リフレクトアーマー": "錬金：ミラーアーマー＋かがみ石x5＋スーパーリング", "竜のどうぎ上": "錬金：けんぽうぎ上＋竜のうろこx2＋ぶどうエキスx2・店：ナザム村", "レイドックの服": "落とす：ムドー", "レインボーチュチュ": "錬金：レシピ未確認", "レザーマント": "店：エラフィタ村・落とす：アローインプ", "ロトのよろい": "錬金：さびついたよろい＋みがきずなx3＋オリハルコン", "若草色のドレス": "店：カラコタばし", "アマゾネスのこて": "店：カルバドの集落", "オープンフィンガー": "宝の地図の宝箱：ランクC・クエスト122の報酬", "アマテラスのこて": "錬金：レシピ未確認", "あさのぐんて": "店：エラフィタ村・宝箱など：セントシュタイン城下町（宿屋横の井戸の中：宝箱）・落とす：かまっち", "おしゃれなグローブ": "店：グビアナ城下町", "あつでのグローブ": "店：カラコタばし・落とす：ラストテンツク", "皮のこて": "店：エラフィタ村・店：ベクセリア・店：セントシュタイン城下町・落とす：どくやずきん", "かみわざのてぶくろ": "錬金：レシピ未確認", "ぎんのリスト": "店：ふなつきば・落とす：メダパニつむり", "げんまのこて": "錬金：せいれいのこて＋げんませき", "カグツチのこて": "錬金：スサノオのこて＋リサイクルストーン・落とす：黒竜丸（宝の地図のボス）", "皮のてぶくろ": "錬金：ぬののてぶくろ＋まじゅうの皮・店：ベクセリア", "ゴームのてぶくろ": "店：ふなつきば・店：ツォのはま", "剣士のグローブ": "店：ナザム村", "かたてグローブ": "クエスト035の報酬・宝箱など：エルシオン地下校舎（B2F：マップ中央やや右：宝箱）", "きふじんのてぶくろ": "店：ドミールの里", "かいとうグローブ": "店：ドミールの里", "しんくのグローブ": "店：セントシュタイン城下町", "くらやみのミトン": "錬金：あつでのグローブ＋よるのとばりx3", "やみわだのミトン": "錬金：くらやみのミトン＋うらみのほうじゅ＋よるのとばりx3", "せいれいのこて": "錬金：まほうのこて＋せいれいせき", "さとりのうでまき": "錬金：ぶおうのうであてろ＋さとりそうx3＋けんじゃのせいすいx2・クエスト140の報酬", "スサノオのこて": "錬金：ツクヨミのこて＋しんかのひせきx3＋レッドオーブx3", "たびびとのてぶくろ": "店：カラコタばし", "あおのグローブ": "宝箱など：海べのどうくつ（海べのどうくつ1F：マップ上：宝箱）・落とす：きとうし", "戦士のグローブ": "店：サンマロウ", "かぎあけグローブ": "店：カラコタばし", "射手のてぶくろ": "店：カルバドの集落", "女王のてぶくろ": "錬金：ひめのてぶくろ＋クインヒール", "さとりのてぶくろ": "錬金：あつでのグローブ＋さとりそうx3＋けんじゃのせいすいx2", "しんかんのグローブ": "クエスト127の報酬・落とす：メフィストフェレス", "てつのこて": "店：ベクセリア・店：ツォのはま・宝箱など：ダーマの塔（5F：マップ右上：宝箱）・落とす：なぞの黒騎士", "たまはがねのこて": "錬金：はがねのこて＋てっこうせきx2＋ヘパイトスのひだね", "とうしのうであて": "店：ドミールの里・宝箱など：閉ざされた牢獄（B2F：マップ右上：宝箱）", "ツクヨミのこて": "錬金：カグツチのこて＋しんかのひせき＋レッドオーブ・クエスト145の報酬", "たつじんのてぶくろ": "錬金：めいじんのてぶくろ＋しんかのひせきx3＋シルバーオーブx3", "ぬののてぶくろ": "店：ウォルロ村・店：セントシュタイン城下町・宝箱など：ナザム村（宿屋：タンス）・宝箱など：サンマロウ（マキナの屋敷の左の家：タンス）・落とす：がいこつ", "はがねのこて": "錬金：てつのこて＋てっこうせき＋まりょくの土", "ぶおうのうであて": "店：ナザム村", "ヘビーガントレット": "錬金：ミドルガントレット＋ヘビーメタルx2＋とうこんエキス", "ぶしんのリスト": "宝の地図の宝箱：ランクC", "はぐれメタルのこて": "錬金：メタスラのこて＋オリハルコン＋スライムゼリーx5", "ひめのてぶくろ": "錬金：きふじんのてぶくろ＋ロイヤルバッジ", "古強者のグローブ": "宝の地図の宝箱：ランクC", "まほうのこて": "店：グビアナ城下町", "ミドルガントレット": "錬金：ライトガントレット＋てっこうせきx2＋とうこんエキス", "メタルグラブ": "店：ナザム村", "メタスラのこて": "宝の地図の宝箱：ランクA", "メタルキングのこて": "錬金：はぐれメタルのこて＋オリハルコン＋スライムのかんむり", "マタドールグラブ": "錬金：剣士のグローブ＋みかわしそうx4＋しっぷうのバンダナ・宝の地図の宝箱：ランクD", "まじょのてぶくろ": "クエスト131の報酬", "めいじんのてぶくろ": "錬金：わざしのてぶくろ＋しんかのひせき＋シルバーオーブ", "ゆびぬきグローブ": "店：グビアナ城下町", "竜戦士のこて": "入手先：ドミール火山", "ライトガントレット": "店：ドミールの里・宝箱など：魔獣の洞窟（B2F：マップ右下：宝箱）", "ロトのこて": "錬金：さびついたこて＋みがきずなx9＋オリハルコン", "わざしのてぶくろ": "錬金：たつじんのてぶくろ＋リサイクルストーン・落とす：スライムジェネラル", "赤いスカート": "店：ベクセリア", "青いスカート": "店：カルバドの集落", "アリーナタイツ": "入手先：主人公の職業が武闘家の状態でアリーナと会話", "うみかぜのスカート": "店：ドミールの里", "エルシオンズボン": "店：エルシオン学院", "エルシオンスカート": "店：エルシオン学院", "あみタイツ": "店：ふなつきば・店：カラコタばし", "アマゾネスボトム": "店：カルバドの集落", "あぶない水着下": "店：カラコタばし", "いけない水着下": "錬金：レシピ未確認", "がいこつタイツ": "Wi-Fiショッピング（配信終了）", "皮のこしまき": "錬金：ステテコパンツ＋まじゅうの皮・店：エラフィタ村・店：ベクセリア・落とす：おおきづち・落とす：ブラウニー", "けいこぎ下": "店：セントシュタイン城下町", "けんぽうぎ下": "錬金：しゅぎょうぎ下＋ぶどうエキス＋まじゅうの皮x2・店：サンマロウ", "剣士のズボン": "店：グビアナ城下町", "グリーンタイツ": "錬金：ニーソックス＋緑のコケ×4・店：カルバドの集落", "きわどい水着下": "錬金：レシピ未確認", "ステテコパンツ": "店：ウォルロ村・落とす：ドロザラー", "しゅぎょうぎ下": "錬金：けいこぎ下＋ぶどうエキス", "戦士のズボン": "店：サンマロウ", "しんぴのズボン": "錬金：まどうのズボン＋ひらめきのジュエル＋やわらかウールx2", "しんそくのパオ": "クエスト097の報酬", "しのびのズボン": "店：グビアナ城下町", "そうげんのズボン": "店：カルバドの集落", "さとりのズボン": "錬金：竜のどうぎ下＋けんじゃのせいすいx2＋さとりそうx3・クエスト140の報酬", "ぜったいのズボン": "錬金：レシピ未確認", "チェックのスカート": "店：ナザム村", "ドレススカート": "店：サンマロウ", "てつのひざあて": "店：ベクセリア・店：ダーマ神殿・宝箱など：海べのどうくつ（海べのどうくつ入り口：マップ中央やや右下：宝箱）", "たまはがねひざあて": "錬金：レシピ未確認", "デニムスカート": "店：カラコタばし", "チェインニーソ": "錬金：ニーソックス＋くさりかたびらx2＋てつのクギx2・店：カルバドの集落", "てっぺきのレギンス": "錬金：まもりのスパッツ＋ヘビーメタル＋オリハルコン", "天空のズボン": "落とす：ドルマゲス", "とうめいタイツ": "錬金：レッドタイツ＋グリーンタイツ＋ホワイトタイツ・ちいさなメダル25枚の景品", "ぬののズボン": "店：ウォルロ村・店：セントシュタイン城下町・落とす：みならいあくま", "ニーソックス": "宝の地図の宝箱：ランクI・店：カラコタばし・店：ツォのはま・宝箱など：グビアナ城下町（入り口すぐ左の家：タンス）", "はる色スカート": "店：ダーマ神殿", "はがねのひざあて": "錬金：てつのひざあて＋てっこうせき＋ようがんのカケラ", "はでなズボン": "店：サンマロウ", "ブルージーンズ": "店：カラコタばし・宝箱など：海べのどうくつ（海べのどうくつ：マップ左下：宝箱）", "バトルパンツ": "店：ドミールの里", "ホワイトタイツ": "錬金：ニーソックス＋白いかいがらx4・店：エルシオン学院・落とす：ハヌマーン", "ぶしんのどうぎ下": "店：セントシュタイン城下町", "ふめつのズボン": "錬金：むてきのズボン＋しんかのひせき＋パープルオーブ", "ブーメランパンツ": "店：ふなつきば・店：ツォのはま・落とす：どくどくゾンビ・落とす：ボストロール", "ビクトリーパンツ": "錬金：レシピ未確認", "ブルーガード": "店：エラフィタ村", "ブラックガード": "店：エルシオン学院", "マジカルスカート": "クエスト031の報酬・店：エルシオン学院", "まどうのズボン": "店：グビアナ城下町", "まじゅつのズボン": "店：ナザム村", "ワンダフルズボン": "錬金：はでなズボン＋うるわしキノコx3＋あやかしそう", "まもりのスパッツ": "店：カラコタばし", "むてきのズボン": "錬金：ゆうきゅうのズボン＋リサイクルストーン・落とす：ハヌマーン（宝の地図のボス）", "ゆうきゅうのズボン": "錬金：ふめつのズボン＋しんかのひせきx3＋パープルオーブx3", "レッドタイツ": "錬金：ニーソックス＋赤いサンゴx4・店：グビアナ城下町・宝箱など：エルシオン学院（カギのかかった部屋：宝箱）・落とす：アカイライ", "竜のどうぎ下": "錬金：けんぽうぎ下＋竜のうろこx2＋ぶどうエキスx2・店：ナザム村", "エンジニアブーツ": "錬金：皮のブーツ＋まじゅうの皮", "アマゾネスブーツ": "店：サンマロウ", "おしゃれなブーツ": "店：サンマロウ", "ホーリーグリーブ": "店：サンマロウ", "ウエスタンブーツ": "店：サンマロウ", "あらしのブーツ": "店：ドミールの里", "えいゆうのブーツ": "錬金：ていおうのブーツ＋リサイクルストーン・落とす：Sキラーマシン（宝の地図のボス）", "おうじゃのブーツ": "錬金：えいゆうのブーツ＋しんかのひせき＋イエローオーブ", "イケてるミュール": "店：サンマロウ", "ウーシュシューズ": "錬金：カンフーシューズ＋ぶどうエキスx2", "あんぜんぐつ": "店：ナザム村・宝箱など：ドミール火山（5F：：宝箱）・落とす：アロダイタス", "いのりのローファー": "店：クリア後ショップ", "エナメルのくつ": "落とす：ラストテンツク・店：クリア後ショップ", "オベロンのくつ": "錬金：ようせいのくつ＋しんかのひせき", "えいちのサンダル": "錬金：えいちのサンダル＋しんかのひせきx3＋ブルーオーブx3", "皮のブーツ": "店：エラフィタ村・店：ベクセリア", "ゴームのながぐつ": "店：ふなつきば・店：ツォのはま", "かるわざしのブーツ": "店：サンマロウ", "皮のくつ": "店：エルシオン学院・店：ウォルロ村・店：セントシュタイン城下町・宝箱など：ベクセリア（マップ左中央の家、上：タンス）・宝箱など：グビアナ城下町（宿屋1F：タンス）・落とす：ベビーマジシャン", "木のくつ": "店：エラフィタ村・店：ベクセリア・宝箱など：ルディアノ城（B1Fマップ右上から回り込んだ先：宝箱）・落とす：おおくちばし", "カンフーシューズ": "店：サンマロウ", "かんぜんぐつ": "錬金：ばんぜんぐつ＋まもりのルビー＋オリハルコン", "戦士のブーツ": "店：サンマロウ", "じゅんれいのブーツ": "店：サンマロウ", "しんかんのブーツ": "宝の地図の宝箱：ランクC・落とす：メフィストフェレス", "スパイクレガース": "錬金：はがねのグリーブ＋まじゅうのツノx2＋てつのクギx2・店：ナザム村", "しんくのブーツ": "店：セントシュタイン城下町・落とす：ブラッドナイト", "せいじゃくのブーツ": "店：グビアナ城下町", "さとりのブーツ": "錬金：ちえのブーツ＋さとりそうx3＋けんじゃのせいすいx2・クエスト140の報酬", "サンダル": "店：ウォルロ村・宝箱など：ベクセリア（マップ右中央の家、2階：タンス）", "すてきなサボ": "錬金：木のくつ＋うるわしのキノコx2", "白のシューズ": "店：サンマロウ", "しわよせのくつ": "宝の地図の宝箱：ランクD・落とす：はぐれメタル", "しあわせのくつ": "錬金：しわよせのくつ＋ラッキーペンダント", "しんりのサンダル": "錬金：りせいのサンダル＋しんかのひせき＋ブルーオーブ", "てつのグリーブ": "店：ベクセリア・店：ツォのはま", "たまはがねグリーブ": "錬金：はがねのグリーブ＋てっこうせきx2＋ヘパイトスのひだね", "とんがりブーツ": "店：サンマロウ", "ちんもくのブーツ": "店：カラコタばし", "ちえのブーツ": "店：セントシュタイン城下町", "ていおうのブーツ": "錬金：おうじゃのブーツ＋しんかのひせきx3＋イエローオーブx3", "てんていのブーツ": "錬金：レシピ未確認", "てつゲタ": "店：ふなつきば・落とす：ヘルビースト", "トロデーンブーツ": "落とす：ドルマゲス", "だいまどうシューズ": "宝の地図の宝箱：ランクD", "はがねのグリーブ": "錬金：てつのグリーブ＋てっこうせき＋まりょくの土", "ぶしんのブーツ": "宝の地図の宝箱：ランクD・クエスト133の報酬", "はやてのブーツ": "店：カルバドの集落", "古強者のブーツ": "宝の地図の宝箱：ランクD", "はぐれメタルブーツ": "錬金：メタスラブーツ＋オリハルコン＋スライムゼリーx6", "ハイヒール": "店：カラコタばし・店：セントシュタイン城下町・落とす：妖女イシュタル", "ピンヒール": "錬金：レシピ未確認", "ぶとうのくつ": "店：ドミールの里", "ばんぜんぐつ": "錬金：あんぜんぐつ＋まもりのルビー＋ミスリルこうせき", "まじょのブーツ": "宝の地図の宝箱：ランクD", "メタスラブーツ": "宝の地図の宝箱：ランクA", "メタルキングブーツ": "錬金：はぐれメタルブーツ＋オリハルコン＋スライムのかんむり", "まどうしのサンダル": "店：サンマロウ", "むまのサンダル": "錬金：まどうしのサンダル＋ゆめみの花x3＋うるわしキノコx2", "ゆうしゃのブーツ": "落とす：バラモス", "ようせいのくつ": "錬金：しあわせのくつ＋エルフのおまもりx2・ちいさなメダルと交換（20枚、80枚達成後）", "竜戦士のブーツ": "入手先：ドミール火山", "りせいのサンダル": "錬金：えいちのサンダル＋リサイクルストーン・落とす：イデアラゴン・落とす：イデアドラゴン（宝の地図のボス）", "レイドックブーツ": "落とす：ムドー", "いかりのタトゥー": "錬金：あくまのタトゥー＋とうこんエキス・クエスト089の報酬・落とす：アトラス・落とす：グール・落とす：ゴレオン将軍・など", "うさぎのおまもり": "宝の地図の宝箱：ランクI・店：ツォのはま", "インテリのうでわ": "錬金：きんのブレスレット＋ひらめきのジュエルx2・クエスト045の報酬・宝箱など：エルシオン地下校舎（B1F：下の段、マップ中央やや右：宝箱）", "いやしのうでわ": "錬金：きんのブレスレット＋命のゆびわx2", "いのりのゆびわ": "錬金：きんのゆびわ＋けんじゃのせいすいx2・ちいさなメダルと交換（3枚、80枚達成後）・クエスト017の報酬・宝箱など：魔獣の洞窟（B1F：マップ中央やや下：宝箱）・落とす：マポレーナ", "あくまのタトゥー": "宝箱など：ナザム村（武器屋：宝箱）・落とす：アーゴンデビル・落とす：石の番人・落とす：ヌボーン・など", "命のゆびわ": "錬金：いのりのゆびわ、命の石x3・クエスト019の報酬", "ごうけつのうでわ": "錬金：きんのブレスレット＋ちからのゆびわ＋いかりのタトゥー・クエスト128の報酬", "きんのブレスレット": "宝の地図の宝箱：ランクH・店：カラコタばし・店：ツォのはま・宝箱など：ルディアノ城（ルディアノ城1F、左上：宝箱）・落とす：ひとくいばこ", "きんのゆびわ": "宝の地図の宝箱：ランクH・店：カラコタばし・店：セントシュタイン城下町・店：ツォのはま・落とす：ウィングデビル・落とす：ゴールドマン・落とす：ドラキーマ", "きんのロザリオ": "宝箱など：エルシオン学院（エルシオン学院1F：左下の部屋：宝箱）・落とす：がいこつ兵・落とす：デスプリースト・落とす：ミミック", "けんじゃの証": "入手先：賢者で転生", "スライムピアス": "錬金：スライムゼリー＋きんのゆびわ・店：カラコタばし・店：ツォのはま・落とす：スライムタワー", "しょくにんのベルト": "錬金：皮のこしまき＋あおのグローブ＋よごれたほうたい・クエスト014の報酬", "ソーサリーリング": "錬金：ドクロのゆびわ＋せいじゃのはい", "しんごんのじゅず": "錬金：ピンクパール＋きよめの水x3＋さとりそうx3", "スーパーリング": "錬金：めざましリング＋はげんのリング＋はどくのリング・クエスト143の報酬", "しにがみの首かざり": "錬金：ラッキーペンダント＋うらみのほうじゅ", "戦士の証": "入手先：戦士で転生する", "そうりょの証": "入手先：僧侶で転生する", "スーパースターの証": "入手先：スーパースターで転生", "ちからのゆびわ": "錬金：きんのゆびわ＋とうこんエキス・宝の地図の宝箱：ランクG・宝箱など：サンマロウ（マキナの屋敷2F右の部屋：鍵宝箱）・落とす：ギガンテス・落とす：くさった死体・落とす：バブーン", "ちからのルビー": "錬金：ちからのゆびわ＋ルビーのげんせき・落とす：デスカイザー・落とす：ヒババンゴ・落とす：フォロボシータ・など", "ちょうネクタイ": "錬金：ちょうのはねx2＋よごれたほうたい・店：ふなつきば・店：グビアナ城下町・店：カラコタばし・落とす：デザートタンク", "ドクロのゆびわ": "錬金：ソーサリーリング＋うらみのほうじゅ・宝の地図の宝箱：ランクC・落とす：ウィングデビル", "エルフのおまもり": "錬金：まよけの聖印＋エルフののみぐすり＋緑のコケx3・クエスト027の報酬", "とうぞくの証": "入手先：盗賊で転生", "旅芸人の証": "入手先：旅芸人で転生", "ピンクパール": "店：グビアナ城下町・店：カラコタばし・落とす：おどるほうせき", "はやてのリング": "錬金：いのりのゆびわ＋かぜきりのはねx2・宝の地図の宝箱：ランクG・宝箱など：ふなつきば（よろず屋のうしろ：宝箱）・落とす：かまいたち・落とす：はぐれメタル・落とす：レッドサイクロン", "ほしふるうでわ": "錬金：きんかい＋はやてのリングx2＋ほしのかけらx3・ちいさなメダル50枚の景品", "ひらめきのジュエル": "宝の地図の宝箱：ランクF", "はげんのリング": "錬金：きんのゆびわ＋さじんのやり＋ばんのうぐすり・宝箱など：カズチャ村（B1F：左上：宝箱）", "はどくのリング": "錬金：きんのゆびわ＋どくばり＋特どくけしそう", "ビーナスのなみだ": "クエスト059の報酬", "ぶとうかの証": "入手先：武闘家で転生", "バトルマスターの証": "入手先：バトルマスターで転生", "パラディンの証": "入手先：パラディンで転生", "まもりのルビー": "錬金：竜のうろこ＋ルビーのげんせき・クエスト030の報酬・宝箱など：絶望と憎悪の魔宮（5F：マップ右下：宝箱）・落とす：名をうばわれし王", "まよけの聖印": "錬金：きんのロザリオ＋せいすいx5＋命の石・宝箱など：魔獣の洞窟（B2F：マップ上：宝箱）", "まんげつのリング": "錬金：きんのゆびわ＋どくがのナイフ＋つきのめぐみ・クエスト130の報酬", "めざましリング": "錬金：きんのゆびわ＋まどろみのこん＋めざめの花x3", "女神のゆびわ": "錬金：命のゆびわ＋天使のソーマ＋きんかい・宝箱など：天使界（2F：右上牢屋の中：宝箱：要さいごのカギ）・錬金：天使界２階/錬金釜", "まほうつかいの証": "入手先：魔法使いで転生", "魔法戦士の証": "入手先：魔法戦士で転生", "ようせいのうでわ": "錬金：きんのブレスレット＋いのりのゆびわ＋エルフのおまもり", "竜のうろこ": "落とす：アノン・落とす：アルマトラ・落とす：アンドレアル・など", "ロイヤルバッジ": "錬金：ラッキーペンダント＋ちからのルビー＋まもりのルビー", "りせいのリング": "錬金：きんのゆびわ＋ムーンアックス＋天使のすずx3", "ラッキーペンダント": "錬金：しにがみの首かざり＋せいじゃのはい", "レンジャーの証": "入手先：レンジャーで転生", "やくそう": "採取：ウォルロ地方・宝の地図の宝箱：ランクI・店：エルシオン学院・店：ウォルロ村・店：ふなつきば・宝箱など：ベクセリア（町長の家、1F：つぼ）・宝箱など：グビアナ城下町（井戸の中：タル）・宝箱など：グビアナ城下町（最上階左上：タル）・落とす：おばけキノコ・落とす：スライム・落とす：スライム(キングスライム)・など", "上やくそう": "錬金：やくそうx2・宝の地図の宝箱：ランクI・店：グビアナ城下町・店：カルバドの集落・店：ナザム村・宝箱など：サンマロウ（マップ中央の道具屋：つぼ）・宝箱など：ダーマの塔（1F：マップ右下：タル）・落とす：じんめんじゅ・落とす：ぶっちズキーニャ・落とす：ベホイミスライム・など", "特やくそう": "錬金：上やくそうx2・宝箱など：絶望と憎悪の魔宮（9F：マップ上：つぼ）・宝箱など：ドミール火山（B4F：マップ中央：つぼ）・落とす：トロルキング・落とす：ブラックタヌー", "いやしそう": "錬金：やくそう＋上やくそう・採取：東ベクセリア地方、東ナザム・宝の地図の宝箱：ランクH・店：サンマロウ・落とす：ウドラー・落とす：オーシャンボーン・落とす：まだらイチョウ", "どくけしそう": "採取：ウォルロ地方、エラフィタ地方・宝の地図の宝箱：ランクI・店：エルシオン学院・店：ウォルロ村・店：ふなつきば・宝箱など：ベクセリア（宿屋左上：つぼ）・宝箱など：ベクセリア（マップ左中央の家、右下：タンス）・宝箱など：グビアナ城下町（最上階左上：タル）・落とす：ズッキーニャ・落とす：デンデンがえる・落とす：どくやずきん・など", "上どくけしそう": "錬金：どくけしそう＋やくそう・宝の地図の宝箱：ランクH・店：グビアナ城下町・店：ナザム村・店：ドミールの里・宝箱など：絶望と憎悪の魔宮（4F：マップ左上：つぼ）・落とす：アサシンエミュー・落とす：じんめんじゅ・落とす：メーダロード", "特どくけしそう": "錬金：上どくけしそうx2・宝箱など：閉ざされた牢獄（B3F：マップ左：つぼ）", "きつけそう": "錬金：上やくそう＋まんげつそう・店：サンマロウ・落とす：しびれくらげ・落とす：まだらイチョウ・落とす：ようがんピロー", "せいすい": "採取：西ベクセリア地方・宝の地図の宝箱：ランクI・宝の地図の宝箱：ランクH・店：エラフィタ村・店：エルシオン学院・店：ふなつきば・宝箱など：天使界（1F-2F：中央やや左：宝箱）・落とす：さまようたましい・落とす：メラゴースト・落とす：モーモン・など", "キメラのつばさ": "宝の地図の宝箱：ランクI・店：エラフィタ村・店：エルシオン学院・店：ウォルロ村・宝箱など：ドミールの里（北西にある２軒の東側の家：つぼ）・宝箱など：天使界（1F：右の部屋：宝箱）・宝箱など：絶望と憎悪の魔宮（11F：つぼ：つぼ）・落とす：おおくちばし・落とす：ガチャコッコ・落とす：キメラ・など", "まほうのせいすい": "錬金：せいすい＋まりょくの土＋花のみつ・宝の地図の宝箱：ランクI・宝の地図の宝箱：ランクF・宝の地図の宝箱：ランクE・店：エルシオン学院・店：ふなつきば・店：グビアナ城下町・宝箱など：ダーマの塔（7F：マップ右上：宝箱）・宝箱など：ドミール火山（グレイナルの家：つぼ）・落とす：ひとつめピエロ・落とす：まじゅつし・落とす：メラゴースト・など", "どくがのこな": "採取：西セントシュタイン・店：カルバドの集落・店：ナザム村・店：ドミールの里・落とす：ウドラー・落とす：ギズモ・落とす：しびれあげは・など", "ゆめみの花": "採取：サンマロウ地方、エルマニオン雪原、東ナザム地方・クエスト001の報酬・店：サンマロウ・落とす：おばけキノコ・落とす：キラークラブ・落とす：マッドオックス", "めざめの花": "採取：カズチィチィ山、サンマロウ地方、竜の門・店：サンマロウ・宝箱など：天使界（1F-2F：右上：宝箱）", "まんげつそう": "宝の地図の宝箱：ランクI・店：エラフィタ村・店：エルシオン学院・店：ふなつきば・落とす：しびれくらげ・落とす：じんめんちょう・落とす：ズッキーニャ・など", "天使のすず": "宝の地図の宝箱：ランクH・店：グビアナ城下町・店：カラコタばし・店：カルバドの集落・宝箱など：カラコタばし（マップ左下の民家：つぼ）・宝箱など：絶望と憎悪の魔宮（11F：マップ下：つぼ）・落とす：さまようたましい・落とす：とっしんこぞう・など", "けんじゃのせいすい": "錬金：まほうのせいすい＋まりょくの土＋花のみつx3・宝の地図の宝箱：ランクD・宝の地図の宝箱：ランクC・宝の地図の宝箱：ランクB・宝の地図の宝箱：ランクA・落とす：ゲルニック将軍・落とす：邪眼皇帝アウルート・落とす：フロストギズモ・など", "エルフののみぐすり": "錬金：せかいじゅのは＋まりょくの土x3＋花のみつx5・ちいさなメダルと交換（5枚、80枚達成後）・クエスト038の報酬・落とす：じごくのメンドーサ", "おもいでのすず": "宝の地図の宝箱：ランクI・宝の地図の宝箱：ランクS・店：ふなつきば・店：ベクセリア・店：グビアナ城下町・宝箱など：ガナン帝国城（2F：マップ左下：タル）・など", "まだらくもいと": "採取：ウォルロ地方、竜のしっぽ地方・店：カルバドの集落・店：ナザム村・店：ドミールの里・落とす：ギズモ・落とす：デスタランチュラ・落とす：ボーンスパイダ・など", "おかしなくすり": "錬金：うるわしキノコ＋どくどくヘドロ＋うしのふんx3・宝の地図の宝箱：ランクD・落とす：ドロヌーバ", "ばんのうぐすり": "錬金：特やくそう＋いやしそう＋まんげつそう・宝の地図の宝箱：ランクE・落とす：キャノンキング・落とす：ベホイムスライム", "超ばんのうぐすり": "錬金：ばんのうぐすり＋天使のすず＋めざめの花・宝の地図の宝箱：ランクD・宝の地図の宝箱：ランクC", "つきのめぐみ": "錬金：まんげつそうx3・落とす：イエローサタン・落とす：にじくじゃく", "せかいじゅのは": "宝の地図の宝箱：ランクS・クエスト160の報酬・落とす：闇竜バルボロス・落とす：グレイナル（宝の地図のボス）", "せかいじゅのしずく": "錬金：せかいじゅのは＋エルフののみぐすり・クエスト040の報酬・クエスト123の報酬・落とす：メガザルロック", "ばくだん石": "採取：ガナン帝国領、ジャーホジ地方・宝の地図の宝箱：ランクH・クエスト055の報酬・落とす：じごくぐるま・落とす：スマイルロック・落とす：ばくだんいわ・など", "ハッピークラッカー": "Wi-Fiショッピング（配信終了）", "けんじゃの石": "錬金：オリハルコン＋さえずりのみつx3＋シルバーオーブ", "グビアナどうか": "宝箱など：ガナン帝国城（1F西：マップ中央：つぼ）", "グビアナきんか": "クエスト052の報酬・落とす：ゴールデントーテム・落とす：ゴールドマン", "うつくしそう": "クエスト009の報酬・落とす：リビングスタチュー・落とす：レッドサイクロン", "命のきのみ": "クエスト006の報酬・落とす：メタルスライム", "ふしぎなきのみ": "クエスト008の報酬・クエスト047の報酬・宝箱など：海べのどうくつ（海べのどうくつ：マップ右下：宝箱）・宝箱など：絶望と憎悪の魔宮（2F：マップ上：宝箱）・落とす：ようじゅつし", "きようさのたね": "クエスト022の報酬・宝箱など：ビタリ山（2F：マップ中央上部、ツルを登った先：宝箱）・宝箱など：ガナン帝国城（1F：マップ右：宝箱）・落とす：ホワイトランサー", "すばやさのたね": "クエスト041の報酬・クエスト057の報酬・宝箱など：海べのどうくつ（海べのどうくつ2F：マップ右下：宝箱）・落とす：キラーマシン", "まもりのたね": "クエスト024の報酬・クエスト048の報酬・クエスト056の報酬・宝箱など：アルマの塔（1F：マップ左中央：宝箱）・宝箱など：ドミール火山（B2F：マップ右：宝箱）・落とす：キラーアーマー", "ちからのたね": "クエスト007の報酬・宝箱など：ふなつきば（よろず屋のうしろ：宝箱）・宝箱など：セントシュタイン城下町（武器屋：宝箱）・落とす：トロル・落とす：ブラウニー", "まりょくのたね": "宝箱など：カラコタばし（キャプテン、メダルのテント内：宝箱）・落とす：ヘルクラウダー", "しんこうのたね": "クエスト050の報酬・宝箱など：エルシオン地下校舎（B1F：上の段、マップ中央付近：宝箱）・宝箱など：絶望と憎悪の魔宮（6F：マップ上、牢屋の中：宝箱）・落とす：ワイトキング", "スキルのたね": "クエスト018の報酬・宝箱など：ふういんのほこら（1F広い部屋、左から2列目の通路一番奥：宝箱）・宝箱など：ガナン帝国城（ガナン帝国城：マップ右上：宝箱）・宝箱など：絶望と憎悪の魔宮（1F：マップ中央右：宝箱）・落とす：プラチナキング", "アギロホイッスル": "クエスト039の報酬", "うしのふん": "採取：エラフィタ地方・宝箱など：グビアナ城下町（浴場右：つぼ）・宝箱など：カルバドの集落（宿屋：つぼ）・宝箱など：グビアナ地下水道（B1F：マップ左上：つぼ）・落とす：突げきホーン・落とす：ドロヌーバ・落とす：わらいぶくろ", "うまのふん": "採取：カルバド大草原・宝箱など：カルバドの集落（武器屋：つぼ）・宝箱など：カルバドの集落（マップ中央上のテント：つぼ）・宝箱など：サンマロウ（マップ上部中央、花壇横の：タル）・落とす：ホワイトランサー・落とす：レジェンドホース・など", "ようがんのカケラ": "採取：アユルダーマ島、竜のあぎと地方・宝の地図の宝箱：ランクH・宝箱など：カズチャ村（入り口すぐのテント：つぼ）・宝箱など：魔獣の洞窟（B1F：マップ中央やや左：つぼ）・宝箱など：絶望と憎悪の魔宮（6F：マップ上、牢屋の中：つぼ）・落とす：エビルフレイム・落とす：ジェリーマン・落とす：マグマロン・など", "きよめの水": "採取：ベレンの岸辺、カズチィチィ山・落とす：ガオン", "かぜきりのはね": "採取：サンマロウ地方、ダダマルダ山・宝箱など：絶望と憎悪の魔宮（9F：マップ右上：つぼ）・宝箱など：ダーマの塔（5F：マップ左上：つぼ）・宝箱など：閉ざされた牢獄（B3F：マップ左：つぼB3F：マップ左：つぼ）・落とす：キメラ・落とす：デッドペッカー", "まりょくの土": "採取：ダダマルダ山、アユルダーマ島・宝の地図の宝箱：ランクH・落とす：ちていのばんにん・落とす：ビッグモアイ・落とす：ヘルジャッカル", "こおりのけっしょう": "採取：エルマニオン雪原、エルマニオン海岸・宝箱など：グビアナ地下水道（B2F：マップ中央やや左：タル）・落とす：デビルスノー・落とす：ひょうがまじん・落とす：ふゆしょうぐん・など", "いかずちのたま": "採取：アシュバル地方、竜のつばさ地方・落とす：くもの大王・落とす：ヘルクラウダー", "よるのとばり": "採取：グビアナ砂漠、オンゴリの崖方・宝箱など：ガナン帝国城（1F：マップ中央：つぼ）・落とす：あんこくまじん・落とす：影の騎士・落とす：かまっち", "ひかりの石": "採取：グビアナ砂漠、竜の門・落とす：アンドレアル・落とす：おどるほうせき・落とす：スターキメラ", "てつのクギ": "宝の地図の宝箱：ランクH・落とす：オクトスパイカー・落とす：ガチャコッコ・落とす：キラーマシン", "てっこうせき": "採取：西ベクセリア地方、アユルダーマ島、ビタリ海岸・宝の地図の宝箱：ランクG・宝箱など：ダーマの塔（4F：マップ左下：宝箱）・落とす：アイアンクック・落とす：エビルチャリオット・落とす：てっこうまじん・など", "プラチナこうせき": "採取：サンマロウ地方、エルマニオン海岸・クエスト028の報酬・落とす：アイアンブルドー・落とす：ストロングアニマル・落とす：プラチナキング", "ミスリルこうせき": "採取：西ベクセリア地方、カズチィチィ山・宝の地図の宝箱：ランクD・宝の地図の宝箱：ランクB・宝箱など：グビアナ地下水道（B2F魔法の鍵で開けた扉の先：マップ上：宝箱）・落とす：ゴーレム・落とす：ファイナルウェポン・落とす：メタルブラザーズ", "ヘビーメタル": "錬金：つけもの石x3＋てっこうせきx3・宝の地図の宝箱：ランクD・宝の地図の宝箱：ランクC・落とす：ギガントドラゴン・落とす：ギリメカラ・落とす：ゴレオン将軍", "きんかい": "錬金：天使のソーマx3＋げんませきx2＋さえずりのみつx5・宝の地図の宝箱：ランクB・宝の地図の宝箱：ランクS・クエスト161の報酬・宝箱など：魔獣の洞窟（B3F：マップ下：宝箱）・落とす：ギガントヒルズ・落とす：ゴールデントーテム・落とす：ゴールデンスライム・など", "オリハルコン": "宝の地図の宝箱：ランクA・宝の地図の宝箱：ランクS・ちいさなメダルと交換（15枚、80枚達成後）・クエスト144の報酬・宝箱など：天使界（2F：右上牢屋の中：宝箱：要さいごのカギ）・落とす：ゴールデンスライム・落とす：メタルキング・落とす：グレイナル（宝の地図のボス）・など", "つけもの石": "採取：ガナン帝国領、ジャーホジ地方・宝の地図の宝箱：ランクF・落とす：あんこくまじん・落とす：うごくせきぞう・落とす：ゴーレム・など", "命の石": "採取：グビアナ砂漠、ジャーホジ地方・宝の地図の宝箱：ランクG・宝箱など：カズチャ村（マップ中央やや右上：宝箱）・宝箱など：サンマロウ北のどうくつ（1F奥：牢屋の中：つぼ）・落とす：うごくせきぞう・落とす：ガニラス・落とす：ストーンマン・など", "かがみ石": "採取：ヤハーン湿地、竜のくび地方・宝の地図の宝箱：ランクF・落とす：キマイラロード・落とす：ゴードンヘッド", "たいようの石": "錬金：ほしのカケラx2＋かがみ石x3＋ヘパイトスのひだね", "こうもりのはね": "宝箱など：ダーマの塔（2F：3Fへ上がる階段の横：つぼ）・落とす：アーゴンデビル・落とす：アロダイタス・落とす：イエローサタン・など", "まじゅうの皮": "落とす：アイアンブルドー・落とす：アンクルホーン・落とす：ギャングアニマル・など", "まじゅうのツノ": "落とす：オクトスパイカー・落とす：ギャオース・落とす：ゴートドン・など", "スライムゼリー": "落とす：キングスライム・落とす：スライム・落とす：スライムタワー・など", "べっこう": "宝箱など：カズチャ村（井戸の中：つぼ）・宝箱など：魔獣の洞窟（B1F：マップ中央やや左：つぼ）・宝箱など：ダーマの塔（1F：マップ右下：タル）・落とす：ガメゴン・落とす：ガメゴンロード・落とす：ガメゴンレジェンド・など", "ガマのあぶら": "宝の地図の宝箱：ランクG・宝箱など：魔獣の洞窟（B2F：マップ右下：つぼ）・宝箱など：閉ざされた牢獄（B2F：マップ左：タル）・落とす：ガマキャノン・落とす：キャノンキング・落とす：ダークデンデン・など", "へびのぬけがら": "落とす：ウインスグネーク・落とす：オーシャンナーガ", "どくどくヘドロ": "採取：ほろびの森、ガナン帝国領、どくどくヘドロ<・宝の地図の宝箱：ランクF・落とす：ガマキャノン・落とす：くさった死体・落とす：グール・など", "ネコずな": "採取：グビアナ砂漠・宝箱など：ビタリ山（3F：4F、5Fの洞窟を抜けた先：宝箱）・落とす：サンドシャーク・落とす：ジャガーメイジ・落とす：デザートランナー・など", "みがきずな": "採取：グビアナ砂漠、竜のつばさ地方・落とす：かまいたち・落とす：サンドシャーク・落とす：だいおうクジラ・など", "うるわしキノコ": "採取：西ベクセリア地方、グビアナ砂漠、東ナザム", "げんこつダケ": "採取：竜のあぎと地方、カルバド大草原・宝の地図の宝箱：ランクH・宝の地図の宝箱：ランクG・落とす：マタンゴ・落とす：マージマタンゴ", "ちょうのはね": "落とす：しびれあげは・落とす：じんめんちょう・落とす：ひとくいが", "みかわしそう": "採取：東ベクセリア地方、アシュバル地方、西ナザム地方・宝箱など：ふういんのほこら（1F広い部屋、マップ右下：宝箱）", "さとりそう": "採取：アイスバリー海岸、西ナザム地方、竜のくび地方", "あやかしそう": "採取：ヤハーン湿地、西ナザム地方・宝の地図の宝箱：ランクE・落とす：クラウンヘッド・落とす：デビルスノー・落とす：破壊神フォロボス・など", "白いかいがら": "採取：東セントシュタイン、アシュバル地方・落とす：うずしおキング・落とす：じごくのハサミ", "赤いサンゴ": "採取：アユルダーマ島、東ナザム地方・落とす：アカイライ・落とす：うずしおキング・落とす：ぐんたいガニ・など", "緑のコケ": "採取：ヤハーン湿地、西ナザム地方・落とす：かいぞくウーパー・落とす：グリーンドラゴン・落とす：ぬしさま", "花のみつ": "採取：サンマロウ地方、ダダマルダ山、エルマニオン海岸・宝の地図の宝箱：ランクF・落とす：ピンクモーモン", "さえずりのみつ": "錬金：花のみつx3＋きよめの水＋ゆめみの花", "ぶどうエキス": "錬金：げんこつダケx2＋みかわしそう＋いやしそう・宝の地図の宝箱：ランクE・クエスト037の報酬", "とうこんエキス": "錬金：げんこつダケx2＋めざめの花＋きつけそう・宝の地図の宝箱：ランクE・宝の地図の宝箱：ランクC・落とす：いにしえの魔神・落とす：怪力軍曹イボイノス", "よごれたほうたい": "落とす：マミー", "にじいろの布きれ": "錬金：よごれたほうたいx3＋ひかりの石＋あまつゆのいと", "ヘパイトスのひだね": "錬金：ようがんのカケラ＋まりょくの土＋ガマのあぶら・宝の地図の宝箱：ランクE・宝の地図の宝箱：ランクD・宝箱など：カズチャ村（B1F：左上：宝箱）・宝箱など：サンマロウ北のどうくつ（1F：マップ上：宝箱）・落とす：じごくぐるま・落とす：ばくだんいわ・落とす：ようがんまじん", "せいじゃのはい": "宝の地図の宝箱：ランクF・宝の地図の宝箱：ランクC・ちいさなメダルと交換（8枚、80枚達成後）・宝箱など：カラコタばし（キャプテン、メダルのテント内：宝箱※要さいごのカギ）・宝箱など：ドミール火山（B3F：マップ下：宝箱）・落とす：シーバーン・落とす：ヘルビースト・落とす：マポレーナ", "うらみのほうじゅ": "錬金：ピンクパール＋あくまのタトゥーx2＋あやかしそうx3・宝の地図の宝箱：ランクF・落とす：ブラッドマミー・落とす：ホラービースト・落とす：マミー・錬金：ゲルニック将軍/錬金釜", "せいれいせき": "錬金：いかずちのたまx2＋こおりのけっしょうx2＋おかしなくすり・宝の地図の宝箱：ランクB・クエスト060の報酬・宝箱など：グビアナ地下水道（B1F：マップ左上：宝箱）・落とす：呪幻師シャルマナ・錬金：呪幻師シャルマナ/錬金釜", "げんませき": "錬金：せいれいせき＋超ばんのうぐすり＋あやかしそうx2・宝の地図の宝箱：ランクA・クエスト051の報酬・落とす：大怪像ガドンゴ・錬金：大怪像ガドンゴ/錬金釜", "あまつゆのいと": "錬金：きよめの水x3＋まだらくもいとx5・落とす：ぬしさま・落とす：ぬしさま（2回目）・錬金：ぬしさま/錬金釜", "リサイクルストーン": "宝の地図の宝箱：ランクS・ちいさなメダルと交換（10枚、80枚達成後）・落とす：だいまじん・落とす：ひょうがまじん", "天使のはね": "錬金：かぜきりのはねx3＋きよめの水x2＋天使のすず・宝の地図の宝箱：ランクD・宝の地図の宝箱：ランクA・クエスト121の報酬", "天使のソーマ": "錬金：ほしのカケラx2＋けんじゃのせいすいx2＋天使のはねx2・宝の地図の宝箱：ランクS", "ほしのカケラ": "錬金：ひかりの石x3＋よるのとばりx3・宝の地図の宝箱：ランクC・クエスト061の報酬・落とす：スターキメラ", "ときのすいしょう": "宝箱など：アルマの塔（6F：マップ左上：宝箱）", "しんかのひせき": "錬金：天使のソーマx2＋げんませきx2＋ときのすいしょう", "レッドオーブ": "クエスト166の報酬・落とす：シドー・落とす：竜王", "ブルーオーブ": "落とす：オルゴ・デミーラ", "イエローオーブ": "落とす：デスタムーア・落とす：ムドー", "グリーンオーブ": "落とす：エスターク・落とす：デスピサロ", "パープルオーブ": "落とす：ドルマゲス・落とす：ラプソーン", "シルバーオーブ": "クエスト153の報酬・落とす：ゾーマ・落とす：バラモス", "剣の秘伝書": "クエスト64の報酬（ギガブレイク）", "短剣の秘伝書": "クエスト68の報酬（ヒュプノスハント）", "ヤリの秘伝書": "クエスト66の報酬（ジゴスパーク）", "棍の秘伝書": "クエスト72の報酬（大地のかまえ）", "ツメの秘伝書": "クエスト76の報酬（ゴッドスマッシュ）", "オノの秘伝書": "クエスト80の報酬（森羅万象斬）", "弓の秘伝書": "クエスト84の報酬（シャイニングボウ）", "杖の秘伝書": "クエスト70の報酬（ふっかつのつえ）", "ムチの秘伝書": "クエスト74の報酬（地這い大蛇）", "扇の秘伝書": "クエスト78の報酬（ハッスルダンス）", "ハンマーの秘伝書": "クエスト82の報酬（ビッグバン）", "ブーメランの秘伝書": "クエスト64の報酬（ギガスロー）", "盾の秘伝書": "クエスト88の報酬（痛恨ガード）", "素手の秘伝書": "クエスト90の報酬（ミラクルムーン）", "戦士の秘伝書": "クエスト92の報酬（オートカウンター）", "僧侶の秘伝書": "クエスト94の報酬（ひかりのはどう）", "まほうつかいの書": "クエスト96の報酬（つきのはどう）", "ぶとうかの秘伝書": "クエスト98の報酬（テンションキープ）", "盗賊の秘伝書": "クエスト100の報酬（オートぬすむ）", "旅芸人の秘伝書": "クエスト102の報酬（たたかいのうた）", "バトルマスターの書": "クエスト105の報酬（ダブルこうげき）", "パラディンの秘伝書": "クエスト108の報酬（グランドネビュラ）", "魔法戦士の秘伝書": "クエスト111の報酬（フォースマスター）", "レンジャーの秘伝書": "クエスト114の報酬（瀕死時会心率UP）", "けんじゃの秘伝書": "クエスト117の報酬（やまびこのさとり）", "スーパースターの書": "クエスト120の報酬（ゴールドシャワー）", "とうぞくのカギ": "ちいさなメダル4枚の景品（カラコタ橋）", "まほうのカギ": "グビアナ城3F、屋上の裏から入る部屋", "さいごのカギ": "カデスの牢獄、ゴレオン将軍を倒した後の左側の宝箱", "ちいさなメダル": "各地の宝箱、つぼ、タンスなど"};
+const JOB_SRC=["ダーマ神殿で転職", "ダーマ神殿で転職", "ダーマ神殿で転職", "ダーマ神殿で転職", "ダーマ神殿で転職", "ダーマ神殿で転職", "ダーマ神殿で転職（転職クエストをクリアすると選べる）", "ダーマ神殿で転職（転職クエストをクリアすると選べる）", "ダーマ神殿で転職（転職クエストをクリアすると選べる）", "ダーマ神殿で転職（転職クエストをクリアすると選べる）", "ダーマ神殿で転職（転職クエストをクリアすると選べる）", "ダーマ神殿で転職（転職クエストをクリアすると選べる）", "その職業をLv99にして、クリア後のダーマ神殿で転生", "その職業をLv99にして、クリア後のダーマ神殿で転生", "その職業をLv99にして、クリア後のダーマ神殿で転生", "その職業をLv99にして、クリア後のダーマ神殿で転生", "その職業をLv99にして、クリア後のダーマ神殿で転生", "その職業をLv99にして、クリア後のダーマ神殿で転生", "その職業をLv99にして、クリア後のダーマ神殿で転生", "その職業をLv99にして、クリア後のダーマ神殿で転生", "その職業をLv99にして、クリア後のダーマ神殿で転生", "その職業をLv99にして、クリア後のダーマ神殿で転生", "その職業をLv99にして、クリア後のダーマ神殿で転生", "その職業をLv99にして、クリア後のダーマ神殿で転生"];
+const MSRC={"m0_0": "魔（L1）", "m0_1": "魔（L30）", "m0_2": "魔（L53）", "m0_3": "魔（L64）", "m0_4": "魔（L6）、旅（L8）", "m0_5": "魔（L16）、旅（L16）", "m0_6": "魔（L68）", "m0_7": "魔（L68）", "m0_8": "賢（L2）", "m0_9": "賢（L8）", "m0_10": "賢（L43）", "m0_11": "賢（L61）", "m0_12": "旅（L12）、ス（L11）", "m0_13": "旅（L30）、ス（L36）", "m0_14": "旅（L36）、ス（L45）", "m0_15": "ス（L50）", "m0_16": "魔（L11）", "m0_17": "魔（L28）、賢（L27）", "m0_18": "魔（L47）、賢（L48）", "m0_19": "賢（L66）", "m0_20": "僧（L20）", "m0_21": "僧（L34）", "m0_22": "僧（L55）", "m0_23": "パ（L33）", "m0_24": "賢（L78）", "m1_0": "僧（L1）、盗（L4）、旅（L3）、パ（L7）、レ（L10）、賢（L2）、ス（L4）", "m1_1": "僧（L17）、旅（L21）、レ（22）、パ（L20）、賢（L16）、ス（L23）", "m1_2": "僧（L31）、レ（L34）、賢（L33）", "m1_3": "僧（L47）", "m1_4": "僧（L38）、賢（L24）", "m1_5": "僧（L65）", "m1_6": "僧（L3）、盗（L4）、レ（L5）、賢（L5）", "m1_7": "僧（L22）、レ（L16）", "m1_8": "僧（L11）、レ（L18）", "m1_9": "僧（L18）、旅（L24）、レ（L24）、賢（L20）", "m1_10": "賢（L45）", "m1_11": "パ（L46）", "m2_0": "僧（L3）、パ（L2）", "m2_1": "パ（L26）、賢（L30）", "m2_2": "魔（L7）、魔戦（L5）", "m2_3": "魔（L25）、魔戦（L16）", "m2_4": "盗（L16）", "m2_5": "魔（L4）、魔戦（L12）", "m2_6": "魔戦（L10）", "m2_7": "魔戦（L24）", "m2_8": "魔（L33）、魔戦（L39）", "m2_9": "魔（L42）", "m2_10": "魔（L19）、魔戦（L20）", "m2_11": "魔戦（L31）", "m2_12": "僧（L6）、魔戦（L8）", "m2_13": "魔戦（L28）", "m2_14": "魔戦（L2）", "m2_15": "魔戦（L14）", "m2_16": "魔（L21）、ス（L18）", "m2_17": "パ（L10）", "m2_18": "パ（L28）、賢（L38）", "m2_21": "僧（L14）、レ（L12）", "m2_22": "僧（L43）、レ（L26）", "m2_23": "賢（L13）", "m3_0": "主人公が物語で覚える", "m3_1": "旅（L10）、盗（L12）、レ（L7）、魔（L8）、賢（L5）", "m3_2": "レ（L3）、魔（L13）", "s0_0": "剣 3ポイント", "s0_1": "剣 7ポイント", "s0_2": "剣 13ポイント", "s0_3": "剣 22ポイント", "s0_4": "剣 35ポイント", "s0_5": "剣 42ポイント", "s0_6": "剣 58ポイント", "s0_7": "剣 76ポイント", "s0_8": "剣 88ポイント", "s0_9": "剣 100ポイント", "s1_0": "短剣 3ポイント", "s1_1": "短剣 7ポイント", "s1_2": "短剣 13ポイント", "s1_3": "短剣 22ポイント", "s1_4": "短剣 35ポイント", "s1_5": "短剣 42ポイント", "s1_6": "短剣 58ポイント", "s1_7": "短剣 76ポイント", "s1_8": "短剣 88ポイント", "s1_9": "短剣 100ポイント", "s2_0": "ヤリ 3ポイント", "s2_1": "ヤリ 7ポイント", "s2_2": "ヤリ 13ポイント", "s2_3": "ヤリ 22ポイント", "s2_4": "ヤリ 35ポイント", "s2_5": "ヤリ 42ポイント", "s2_6": "ヤリ 58ポイント", "s2_7": "ヤリ 76ポイント", "s2_8": "ヤリ 88ポイント", "s2_9": "ヤリ 100ポイント", "s3_0": "棍 3ポイント", "s3_1": "棍 7ポイント", "s3_2": "棍 13ポイント", "s3_3": "棍 22ポイント", "s3_4": "棍 35ポイント", "s3_5": "棍 42ポイント", "s3_6": "棍 58ポイント", "s3_7": "棍 76ポイント", "s3_8": "棍 88ポイント", "s3_9": "棍 100ポイント", "s4_0": "ツメ 3ポイント", "s4_1": "ツメ 7ポイント", "s4_2": "ツメ 13ポイント", "s4_3": "ツメ 22ポイント", "s4_4": "ツメ 35ポイント", "s4_5": "ツメ 42ポイント", "s4_6": "ツメ 58ポイント", "s4_7": "ツメ 76ポイント", "s4_8": "ツメ 88ポイント", "s4_9": "ツメ 100ポイント", "s5_0": "オノ 3ポイント", "s5_1": "オノ 7ポイント", "s5_2": "オノ 13ポイント", "s5_3": "オノ 22ポイント", "s5_4": "オノ 35ポイント", "s5_5": "オノ 42ポイント", "s5_6": "オノ 58ポイント", "s5_7": "オノ 76ポイント", "s5_8": "オノ 88ポイント", "s5_9": "オノ 100ポイント", "s6_0": "弓 3ポイント", "s6_1": "弓 7ポイント", "s6_2": "弓 13ポイント", "s6_3": "弓 22ポイント", "s6_4": "弓 35ポイント", "s6_5": "弓 42ポイント", "s6_6": "弓 58ポイント", "s6_7": "弓 76ポイント", "s6_8": "弓 88ポイント", "s6_9": "弓 100ポイント", "s7_0": "杖 3ポイント", "s7_1": "杖 7ポイント", "s7_2": "杖 13ポイント", "s7_3": "杖 21ポイント", "s7_4": "杖 31ポイント", "s7_5": "杖 44ポイント", "s7_6": "杖 57ポイント", "s7_7": "杖 70ポイント", "s7_8": "杖 84ポイント", "s7_9": "杖 100ポイント", "s8_0": "ムチ 3ポイント", "s8_1": "ムチ 7ポイント", "s8_2": "ムチ 13ポイント", "s8_3": "ムチ 22ポイント", "s8_4": "ムチ 35ポイント", "s8_5": "ムチ 42ポイント", "s8_6": "ムチ 58ポイント", "s8_7": "ムチ 76ポイント", "s8_8": "ムチ 88ポイント", "s8_9": "ムチ 100ポイント", "s9_0": "扇 3ポイント", "s9_1": "扇 7ポイント", "s9_2": "扇 13ポイント", "s9_3": "扇 22ポイント", "s9_4": "扇 35ポイント", "s9_5": "扇 42ポイント", "s9_6": "扇 58ポイント", "s9_7": "扇 76ポイント", "s9_8": "扇 88ポイント", "s9_9": "扇 100ポイント", "s10_0": "素手 3ポイント", "s10_1": "素手 7ポイント", "s10_2": "素手 12ポイント", "s10_3": "素手 18ポイント", "s10_4": "素手 25ポイント", "s10_5": "素手 30ポイント", "s10_6": "素手 42ポイント", "s10_7": "素手 60ポイント", "s10_8": "素手 77ポイント", "s10_9": "素手 100ポイント", "s11_0": "ハンマー 3ポイント", "s11_1": "ハンマー 7ポイント", "s11_2": "ハンマー 13ポイント", "s11_3": "ハンマー 22ポイント", "s11_4": "ハンマー 35ポイント", "s11_5": "ハンマー 42ポイント", "s11_6": "ハンマー 58ポイント", "s11_7": "ハンマー 76ポイント", "s11_8": "ハンマー 88ポイント", "s11_9": "ハンマー 100ポイント", "s12_0": "ブーメラン 3ポイント", "s12_1": "ブーメラン 7ポイント", "s12_2": "ブーメラン 13ポイント", "s12_3": "ブーメラン 22ポイント", "s12_4": "ブーメラン 35ポイント", "s12_5": "ブーメラン 42ポイント", "s12_6": "ブーメラン 58ポイント", "s12_7": "ブーメラン 76ポイント", "s12_8": "ブーメラン 88ポイント", "s12_9": "ブーメラン 100ポイント", "s13_0": "盾 6ポイント", "s13_1": "盾 12ポイント", "s13_2": "盾 18ポイント", "s13_3": "盾 32ポイント", "s13_4": "盾 40ポイント", "s13_5": "盾 66ポイント", "s13_6": "盾 82ポイント", "s13_7": "盾 100ポイント", "s14_0": "ゆうかん（戦士） 8ポイント", "s14_1": "ゆうかん（戦士） 16ポイント", "s14_2": "ゆうかん（戦士） 28ポイント", "s14_3": "ゆうかん（戦士） 40ポイント", "s14_4": "ゆうかん（戦士） 48ポイント", "s14_5": "ゆうかん（戦士） 56ポイント", "s14_6": "ゆうかん（戦士） 70ポイント", "s14_7": "ゆうかん（戦士） 80ポイント", "s14_8": "ゆうかん（戦士） 90ポイント", "s14_9": "ゆうかん（戦士） 100ポイント", "s15_0": "きあい（武闘家） 4ポイント", "s15_1": "きあい（武闘家） 10ポイント", "s15_2": "きあい（武闘家） 16ポイント", "s15_3": "きあい（武闘家） 22ポイント", "s15_4": "きあい（武闘家） 32ポイント", "s15_5": "きあい（武闘家） 42ポイント", "s15_6": "きあい（武闘家） 55ポイント", "s15_7": "きあい（武闘家） 68ポイント", "s15_8": "きあい（武闘家） 82ポイント", "s15_9": "きあい（武闘家） 100ポイント", "s16_0": "しんこう心（僧侶） 8ポイント", "s16_1": "しんこう心（僧侶） 16ポイント", "s16_2": "しんこう心（僧侶） 28ポイント", "s16_3": "しんこう心（僧侶） 40ポイント", "s16_4": "しんこう心（僧侶） 48ポイント", "s16_5": "しんこう心（僧侶） 56ポイント", "s16_6": "しんこう心（僧侶） 70ポイント", "s16_7": "しんこう心（僧侶） 80ポイント", "s16_8": "しんこう心（僧侶） 90ポイント", "s16_9": "しんこう心（僧侶） 100ポイント", "s17_0": "きょくげい（旅芸人） 4ポイント", "s17_1": "きょくげい（旅芸人） 10ポイント", "s17_2": "きょくげい（旅芸人） 16ポイント", "s17_3": "きょくげい（旅芸人） 22ポイント", "s17_4": "きょくげい（旅芸人） 32ポイント", "s17_5": "きょくげい（旅芸人） 42ポイント", "s17_6": "きょくげい（旅芸人） 55ポイント", "s17_7": "きょくげい（旅芸人） 68ポイント", "s17_8": "きょくげい（旅芸人） 82ポイント", "s17_9": "きょくげい（旅芸人） 100ポイント", "s18_0": "まほう（魔法使い） 8ポイント", "s18_1": "まほう（魔法使い） 18ポイント", "s18_2": "まほう（魔法使い） 26ポイント", "s18_3": "まほう（魔法使い） 38ポイント", "s18_4": "まほう（魔法使い） 46ポイント", "s18_5": "まほう（魔法使い） 54ポイント", "s18_6": "まほう（魔法使い） 68ポイント", "s18_7": "まほう（魔法使い） 78ポイント", "s18_8": "まほう（魔法使い） 88ポイント", "s18_9": "まほう（魔法使い） 100ポイント", "s19_0": "おたから（盗賊） 4ポイント", "s19_1": "おたから（盗賊） 10ポイント", "s19_2": "おたから（盗賊） 16ポイント", "s19_3": "おたから（盗賊） 22ポイント", "s19_4": "おたから（盗賊） 32ポイント", "s19_5": "おたから（盗賊） 42ポイント", "s19_6": "おたから（盗賊） 55ポイント", "s19_7": "おたから（盗賊） 68ポイント", "s19_8": "おたから（盗賊） 82ポイント", "s19_9": "おたから（盗賊） 100ポイント", "s20_0": "とうこん（バトルマスター） 4ポイント", "s20_1": "とうこん（バトルマスター） 10ポイント", "s20_2": "とうこん（バトルマスター） 16ポイント", "s20_3": "とうこん（バトルマスター） 22ポイント", "s20_4": "とうこん（バトルマスター） 32ポイント", "s20_5": "とうこん（バトルマスター） 42ポイント", "s20_6": "とうこん（バトルマスター） 55ポイント", "s20_7": "とうこん（バトルマスター） 68ポイント", "s20_8": "とうこん（バトルマスター） 82ポイント", "s20_9": "とうこん（バトルマスター） 100ポイント", "s21_0": "フォース（魔法戦士） 4ポイント", "s21_1": "フォース（魔法戦士） 10ポイント", "s21_2": "フォース（魔法戦士） 16ポイント", "s21_3": "フォース（魔法戦士） 22ポイント", "s21_4": "フォース（魔法戦士） 32ポイント", "s21_5": "フォース（魔法戦士） 42ポイント", "s21_6": "フォース（魔法戦士） 55ポイント", "s21_7": "フォース（魔法戦士） 68ポイント", "s21_8": "フォース（魔法戦士） 82ポイント", "s21_9": "フォース（魔法戦士） 100ポイント", "s22_0": "サバイバル（レンジャー） 4ポイント", "s22_1": "サバイバル（レンジャー） 10ポイント", "s22_2": "サバイバル（レンジャー） 16ポイント", "s22_3": "サバイバル（レンジャー） 22ポイント", "s22_4": "サバイバル（レンジャー） 32ポイント", "s22_5": "サバイバル（レンジャー） 42ポイント", "s22_6": "サバイバル（レンジャー） 55ポイント", "s22_7": "サバイバル（レンジャー） 68ポイント", "s22_8": "サバイバル（レンジャー） 82ポイント", "s22_9": "サバイバル（レンジャー） 100ポイント", "s23_0": "はくあい（パラディン） 4ポイント", "s23_1": "はくあい（パラディン） 10ポイント", "s23_2": "はくあい（パラディン） 16ポイント", "s23_3": "はくあい（パラディン） 22ポイント", "s23_4": "はくあい（パラディン） 32ポイント", "s23_5": "はくあい（パラディン） 42ポイント", "s23_6": "はくあい（パラディン） 55ポイント", "s23_7": "はくあい（パラディン） 68ポイント", "s23_8": "はくあい（パラディン） 82ポイント", "s23_9": "はくあい（パラディン） 100ポイント", "s24_0": "さとり（賢者） 4ポイント", "s24_1": "さとり（賢者） 10ポイント", "s24_2": "さとり（賢者） 16ポイント", "s24_3": "さとり（賢者） 22ポイント", "s24_4": "さとり（賢者） 32ポイント", "s24_5": "さとり（賢者） 42ポイント", "s24_6": "さとり（賢者） 55ポイント", "s24_7": "さとり（賢者） 68ポイント", "s24_8": "さとり（賢者） 82ポイント", "s24_9": "さとり（賢者） 100ポイント", "s25_0": "オーラ（スーパースター） 4ポイント", "s25_1": "オーラ（スーパースター） 10ポイント", "s25_2": "オーラ（スーパースター） 16ポイント", "s25_3": "オーラ（スーパースター） 22ポイント", "s25_4": "オーラ（スーパースター） 32ポイント", "s25_5": "オーラ（スーパースター） 42ポイント", "s25_6": "オーラ（スーパースター） 55ポイント", "s25_7": "オーラ（スーパースター） 68ポイント", "s25_8": "オーラ（スーパースター） 82ポイント", "s25_9": "オーラ（スーパースター） 100ポイント", "h_0": "剣の秘伝書", "h_1": "短剣の秘伝書", "h_2": "ヤリの秘伝書", "h_3": "棍の秘伝書", "h_4": "ツメの秘伝書", "h_5": "オノの秘伝書", "h_6": "弓の秘伝書", "h_7": "杖の秘伝書", "h_8": "ムチの秘伝書", "h_9": "扇の秘伝書", "h_10": "ハンマーの秘伝書", "h_11": "ブーメランの秘伝書", "h_12": "盾の秘伝書", "h_13": "素手の秘伝書", "h_14": "戦士の秘伝書", "h_15": "僧侶の秘伝書", "h_16": "まほうつかいの書", "h_17": "ぶとうかの秘伝書", "h_18": "盗賊の秘伝書", "h_19": "旅芸人の秘伝書", "h_20": "バトルマスターの書", "h_21": "パラディンの秘伝書", "h_22": "魔法戦士の秘伝書", "h_23": "レンジャーの秘伝書", "h_24": "けんじゃの秘伝書", "h_25": "スーパースターの書", "p_0": "戦士", "p_1": "武闘家", "p_2": "僧侶", "p_3": "魔法使い", "p_4": "旅芸人", "p_5": "盗賊", "p_6": "魔法戦士", "p_7": "バトルマスター", "p_8": "パラディン", "p_9": "レンジャー", "p_10": "賢者", "p_11": "スーパースター", "p_12": "戦士、レンジャー", "p_13": "武闘家、バトルマスター", "p_14": "僧侶、パラディン", "p_15": "魔法使い、賢者", "p_16": "旅芸人、スーパースター", "p_17": "魔法戦士、盗賊", "q0_0": "ウォルロ村にいるマロンからの依頼／報酬：ゆめみの花", "q0_1": "セントシュタイン城下町の教会にいるアマリスからの依頼／報酬：「まわる」のしぐさ", "q0_2": "セントシュタイン城下町の教会にいるアマリスからの依頼／報酬：「いのる」のしぐさ", "q0_3": "セントシュタイン城下町にいる男（シーベル）からの依頼／報酬：グビアナ銀貨、ちからのゆびわのレシピ、スライムピアスのレシピ、ちょうネクタイのレシピ", "q0_4": "セントシュタイン城2Fにいる兵士（バートン）からの依頼／報酬：グビアナ銅貨", "q0_5": "セントシュタイン城2階【兵士バートン】／報酬：命のきのみ", "q0_6": "セントシュタイン城の井戸の中にいる男（マニー）からの依頼／報酬：ちからのたね", "q0_7": "セントシュタイン城のおじいさん（イロホン）からの依頼／報酬：ふしぎなきのみ", "q0_8": "セントシュタイン城下町、防具屋にいる女性（ジュリア）からの依頼／報酬：うつくしそう", "q0_9": "西セントシュタインとべクセリアの関所にいる兵士（パーシー）からの依頼／報酬：200ゴールド", "q0_10": "ベクセリア、井戸の中にいる囚人からの依頼／報酬：しわよせのぼうし", "q0_11": "ツォの浜、宿屋にいる女（パラペータ）からの依頼／報酬：ノーブルなマント", "q0_12": "カラコタばしの焚火の前にいるおじいさんからの依頼／報酬：1G", "q0_13": "カラコタ橋【あらくれ者バルコ】／報酬：しょくにんのベルト", "q0_14": "ビタリ山7Fで倒れている青年（ヘルマー）からの依頼／報酬：うす暗き獣の地図Lv1", "q0_15": "サンマウロ宿屋2Fのネコ【ニャゴロウ】／報酬：キトンシールド", "q0_16": "ウォルロ村入り口付近民家【マッシュ】／報酬：いのりのゆびわ", "q0_17": "ウォルロ地方とうげの道【母親エミリア】／報酬：スキルのたね", "q0_18": "セントシュタイン城下町の老人からの依頼／報酬：命のゆびわ", "q0_19": "セントシュタイン城下町の女性（ジェスティーヌ）からの依頼／報酬：ピンヒール/ジャガードレス", "q0_20": "セントシュタイン城下町にいる女性（ヌラ）からの依頼／報酬：せいじゃの灰", "q0_21": "セントシュタイン城下町、防具屋にいる詩人（パラペーリ）からの依頼／報酬：きようさのたね、つきのおうぎ", "q0_22": "セントシュタイン城1Fにいるおじいさん（イロホン）からの依頼／報酬：まりょくのたね3つ", "q0_23": "教会の前にいる農民（ヘナトト）からの依頼／報酬：まもりのたね", "q0_24": "教会の横にいるあらくれ者（ガオガ）からの依頼／報酬：グビアナ金貨", "q0_25": "ベクセリア、町長の家の横にいる老人（タツ）からの依頼／報酬：ちいさなメダル", "q0_26": "ベクセリア、町長の家の前にいる詩人（アーネスト）からの依頼／報酬：エルフのおまもり", "q0_27": "グビアナ城の近くの立て札の裏をしらべる／報酬：プラチナこうせき", "q0_28": "グビアナ城下町、マップ左下の兵士詰め所【新人衛兵ホラン】／報酬：1000G", "q0_29": "グビアナ城下町、マップ左下の兵士詰め所【衛兵ナイゲル】／報酬：まもりのルビー", "q0_30": "グビアナ城のダンスホール【いりびたる成年]】／報酬：マジカルスカート", "q0_31": "グビアナ城下町中央【商人のウージョ】／報酬：2000G", "q0_32": "グビアナ城1F左上の小部屋の本棚で「伝説の踊り子メリサ」と書かれた本を読む／報酬：しぐさ「ベリーダンス」", "q0_33": "カルバド集落【少女フルーフ】からの依頼／報酬：古強者のかぶと", "q0_34": "カルパド集落／報酬：かたてグローブ", "q0_35": "エルシオン学院1Fにいる少女（チャチャ）からの依頼／報酬：しぐさ「エルシオン流あいさつ」", "q0_36": "雨の島、南西の島の井戸の中にいる男（ノワール）からの依頼／報酬：ぶどうエキス", "q0_37": "ナザム村武器屋の戦士【コズモ】／報酬：エルフののみぐすり", "q0_38": "ツォの浜にいるオリガからの依頼／報酬：アギロホイッスル（空を飛べるようになります）", "q0_39": "ウォルロのよろずやにいる女性（ミシュラからの依頼）／報酬：せかいじゅのしずく×3", "q0_40": "ウォルロ南東にいる男性（モードン）からの依頼／報酬：すばやさのたね", "q0_41": "セントシュタイン城下町教会の横で寝ている男／報酬：ふしぎなボレロ", "q0_42": "セントシュタイン城下町入り口横民家【ポターじいさん】／報酬：天使のわっか", "q0_43": "ベクセリア、町長の家の前にいるセレブ（ジェンヌ婦人）からの依頼／報酬：ちいさなメダル", "q0_44": "ベクセリア右下の民家前【母親のエミィ】／報酬：インテリのうでわ", "q0_45": "ベクセリア民家／報酬：さとりのワンピース", "q0_46": "ツォの浜村長の家の男／報酬：ふしぎなきのみ", "q0_47": "ふなつきば左下のタル／報酬：まもりのたね", "q0_48": "石の街【ローク】／報酬：さびついた盾", "q0_49": "サンマロウ教会にいるシスター【アグリ】／報酬：しんこうのたね", "q50_0": "グビアナ城下町兵士詰所【ウォルス】／報酬：げんませき", "q50_1": "グビアナ城1F左上、キッチン【ホノム】／報酬：グビアナきんか", "q50_2": "ナザム村道具屋の男の子【ペータ】／報酬：プリンスコート", "q50_3": "ナザム村宿屋の女の子【パティ】／報酬：プリンセスローブ", "q50_4": "ウォルロ地方北にある精霊の泉にいる男の子（ビッケ）からの依頼／報酬：ばくだん石", "q50_5": "東セントシュタインの小島に住む男（スピオ）からの依頼／報酬：まもりのたね", "q50_6": "東セントシュタインの小島／報酬：すばやさのたね", "q50_7": "アユルダーマ島内部、南東の湖の木の近く【男の子】／報酬：ゆらめく獣の地図LV33", "q50_8": "東ナザム地方南東の高台にある井戸にいるバニーガール（ケリー）／報酬：ビーナスのなみだ", "q50_9": "東ナザム地方南東の高台にある井戸にいるメイド（マロア）からの依頼／報酬：せいれいせき", "q50_10": "高台の井戸にいる大魔法使い（ギビリン）からの依頼／報酬：ほしのカケラ", "q50_11": "アイスバリー海岸北東の島の洞窟にいる骸骨（バト）からの依頼／報酬：バラモスの地図Lv1", "q50_12": "エルシオン学院教会【ガザール先生】／報酬：戦士の剣", "q50_13": "エルシオン学院教会【ガザール先生】", "q50_14": "エルシオン学院西側通路【モリスン先生】／報酬：ハルベルト", "q50_15": "エルシオン学院西側通路【モリスン先生】／報酬：ヤリの秘伝書", "q50_16": "エルシオン学生寮食堂【ネージュ先生】／報酬：こおりのやいば", "q50_17": "エルシオン学生寮食堂【ネージュ先生】／報酬：短剣の秘伝書", "q50_18": "エルシオン学院【ゲンカク】／報酬：まてきの杖", "q50_19": "エルシオン学院【ゲンカク】／報酬：杖の秘伝書", "q50_20": "エルシオン学院1F西側の通路【クレイブ先生】／報酬：ぶしんのこん", "q50_21": "エルシオン学院1F西側の通路（夜）【リリアン】／報酬：棍の秘伝書", "q50_22": "エルシオン学院2F右奥の部屋【ナミンゴ】／報酬：はがねのムチ", "q50_23": "エルシオン学院食堂【ビッシバ先生】／報酬：ムチの秘伝書", "q50_24": "エルシオン学院1F右側の部屋【クローイン先生】／報酬：オオワシのツメ", "q50_25": "エルシオン学院1F右側の部屋【クローイン先生】", "q50_26": "エルシオン学院2F右側通路奥【フェイ先生】／報酬：びゃっこのおうぎ", "q50_27": "エルシオン学院2F右側通路奥【フェイ先生】／報酬：扇の秘伝書", "q50_28": "エルシオン学院【中央のおじさん】／報酬：たつじんのオノ", "q50_29": "エルシオン学院【中央のおじさん】", "q50_30": "エルシオン学院2F中央の部屋【ミズッチ】／報酬：大地のかなづち", "q50_31": "エルシオン学院1F入口左の部屋【メイ先生】／報酬：ハンマーの秘伝書", "q50_32": "エルシオン学院ホール【弓使いガルシス】／報酬：あらしの弓", "q50_33": "エルシオン学院ホール【弓使いガルシス】／報酬：弓の秘伝書", "q50_34": "エルシオン学院【ルルズ】／報酬：イーグルフェザー", "q50_35": "エルシオン学院【マリア】／報酬：ブーメランの秘伝書", "q50_36": "エルシオン学院1F【プリスナー】／報酬：ホワイトシールド", "q50_37": "エルシオン学院1F【プリスナー】／報酬：盾の秘伝書", "q50_38": "エルシオン学院ホール【クォン先生】／報酬：いかりのタトゥー", "q50_39": "エルシオン学院ホール【クォン先生】／報酬：素手の秘伝書", "q50_40": "ナザム村の井戸左側【農民トクゾー】／報酬：戦士のよろい", "q50_41": "ナザム村の南にいる農民･･･戦士のレベル15以上が条件／報酬：5000G/戦士の秘伝書", "q50_42": "ナザム村の井戸の中の老人からの依頼／報酬：ぎょうじゃのほうい、にそうのころも", "q50_43": "ナザム村【井戸にいるおじいさん】／報酬：そうりょの秘伝書", "q50_44": "ダーマ神殿の妖精からの依頼／報酬：まじないしの服、まじょの服", "q50_45": "ダーマ神殿の宿屋で宿泊【メレとミリ】／報酬：まほうつかいの書･･･所持者は、”つきのはどう”を使用可能", "q50_46": "ダーマ神殿入り口にいる男･･･ハオチュン。武道家のLv15以上が条件／報酬：しんそくのパオ", "q50_47": "ダーマ神殿入り口にいる老人･･･超天道士からの依頼。武道家のLv40以上が条件／報酬：ぶとうかの秘伝書", "q50_48": "カラコタばしのバーにいる盗賊･･･デュリオ／報酬：貴族のジャケット", "q50_49": "カラコタ橋の酒場【盗賊デュリオ】／報酬：盗賊の秘伝書/10000G", "q100_0": "ダーマ神殿B1Fに透明の男･･･パノン。旅芸人のLv15以上が条件／報酬：おどりこのドレス", "q100_1": "ダーマ神殿B1Fに透明の男･･･パノン。旅芸人のLv40以上が条件／報酬：旅芸人の秘伝書", "q100_2": "ダーマ神殿B1Fにいる僧侶／報酬：バトルマスターに転職できるようになる", "q100_3": "アシュバル地方、東の島にいるバトルマスター･･･ゲルザーからの依頼／報酬：コンバットアーマー、コンバットメイル", "q100_4": "アシュバル地方東の小島【ゲイザー】／報酬：バトルマスターの書", "q100_5": "グビアナ城の屋上左上辺り【パラディンのパスリィ】／報酬：パラディンの悟りをひらく", "q100_6": "グビアナ城の屋上左上辺り【パラディンのパスリィ】／報酬：ホーリーチェイン/チェインドレス", "q100_7": "グビアナ城の屋上左上辺り【パラディンのパスリィ】／報酬：パラディンの秘伝書", "q100_8": "ダーマ神殿1Fにいる魔法戦士･･･スカリオ／報酬：魔法戦士に転職できるようになる", "q100_9": "ダーマ神殿1F【魔法戦士スカリオ】／報酬：フェンサーコート/フェンサードレス", "q100_10": "ダーマ神殿1F【魔法戦士スカリオ】", "q100_11": "ビタリ山入り口にいる男･･･プーディーからの依頼／報酬：レンジャーに転職できるようになる", "q100_12": "ビタリ山でプーディーにレンジャーなら魔物と心を通わせろ！といわれた。魔物を怒らせ注意をひきつけてからなだめるを使い魔物の怒りを20回しずめて／報酬：大地のキルト", "q100_13": "ビタリ山ふもとレンジャーの【フーディー】／報酬：レンジャーの秘伝書", "q100_14": "ガナン帝国城2F北の本棚で見つけた依頼／報酬：賢者に転職できるようになる", "q100_15": "ガナン帝国領の本棚／報酬：けんじゃのローブ", "q100_16": "ガナン帝国城2F北の【本棚の本】／報酬：けんじゃの秘伝書", "q100_17": "グビアナ城下町ダンスホール【サルバリータ】／報酬：スーパースターの悟り", "q100_18": "グビアナ城下町ダンスホール【サルバリータ】／報酬：ドハデなスーツ", "q100_19": "グビアナ城下町ダンスホール【サルバリータ】", "q100_20": "ドミールの里、階段の途中にいる少女（ドルチェ）からの依頼／報酬：天使のはね", "q100_21": "サンマロウの宿屋2階にいるあらくれ男（ロネス）からの依頼／報酬：オープンフィンガー", "q100_22": "セントシュタイン、宿屋にいるリッカにカウンターの裏から話しかける。／報酬：せかいじゅのしずく、せかいじゅの葉", "q100_23": "セントシュタイン城下町の東のお墓にいるおばあさん【コゼット】からの依頼／報酬：「くらやみのミトン」「水着のレシピ」", "q100_24": "セントシュタイン、宿屋にいるリッカにカウンターの裏から話しかける。／報酬：ルイーダの酒場にルイーダが登録される。仲間に入れることも可能。", "q100_25": "かりうどのパオ、マップ左下にいる【チャミー】からの依頼／報酬：やわらかウール", "q100_26": "ナザム村の教会にいる【ドリマ】に、うらみのほうじゅ、どくどくヘドロ、けんじゃのせいすいを渡す、※うらみのほうじゅ→ピンクパール，あくまのタト／報酬：しんかんのグローブ", "q100_27": "セントシュタイン城の北東、外の井戸の中にいるあらくれ男【マニー】からの依頼／報酬：ごうけつのうでわ", "q100_28": "セントシュタイン城2Fにいる【フィオーネ姫】からの依頼託／報酬：しぐさ「王家のあいさつ」", "q100_29": "グビアナ砂漠、西の高台にある毒の沼地にいる幽霊【アルフ】からの依頼、※夜にしかいない／報酬：まんげつのリング", "q100_30": "セントシュタイン城下町、教会の南にいる【マリッサ】からクエスト受託からの依頼／報酬：まじょのてぶくろ", "q100_31": "アユルダーマ島、東の高台にいる【サイクロプス】からの依頼／報酬：命のきのみ(2回目からはジャイアントクラブ)", "q100_32": "セントシュタイン城下町の教会南にいる武闘家【リューマ】からの依頼／報酬：ぶしんのブーツ", "q100_33": "アシュバル地方、高台にある小屋の中にいる【アントン】からの依頼／報酬：だいまどうぼうし", "q100_34": "セントシュタイン城下町、教会の南にいる【マリッサ】からの依頼／報酬：ウィッチハット", "q100_35": "アシュバル地方の高台の小屋にある本棚からの依頼／報酬：メタスラの盾(2回目以降はちいさなメダル)", "q100_36": "セントシュタイン城の王様からの依頼／報酬：ドラゴンの杖、王家の秘伝のレシピ", "q100_37": "西ベクセリア地方、小島の小屋にいるきとうしからの依頼／報酬：しんかんのぼうし", "q100_38": "リッカの宿屋でカウンター裏からロクサーヌに話しかけ、依頼を受ける／報酬：ロクサーヌが仲間になる", "q100_39": "エルシオン地下校舎B2Fの教室でエルシオン卿に「エルシオン流あいさつ」をしてクエストを受ける／報酬：しぐさ「エルシオン流あいさつ」、さとりのうでまき、さとりのズボン、さとりのブーツ", "q100_40": "夜にベクセリア北西の研究室でルーフィンと会話し、クエスト依頼を受ける／報酬：しぐさ「ナゾかいめい」", "q100_41": "ウォルロ地方、高台の精霊の泉にいる【シエナ】からの依頼／報酬：メタスラヘルム（2回目以降はひかりの石）", "q100_42": "封印のほこらの地下1階入り口付近にいる王様の幽霊からの依頼／報酬：スーパーリング", "q100_43": "夜にセントシュタイン城下町の武器屋にいる幽霊からの依頼／報酬：オリハルコン、レシピ（はぐれメタルの剣、やり、盾、よろい、ヘルム、こて、ブーツ）", "q100_44": "ガナン帝国城入口にいるギュメイ将軍からの依頼／報酬：おうじゃのマント、レシピ（えいえんの盾、しゅくふくのかぶと、えいこうのよろい、ツクヨミのこて、おうじゃのブーツ）", "q100_45": "天の箱舟の中でサンディからクエスト依頼を受ける／報酬：ギャルの服", "q100_46": "天の箱舟にいるアギロからの依頼。／報酬：運転めんきょ", "q100_47": "天の箱舟内でサンディから依頼を受ける／報酬：ギャルニーソ、ギャルいミュール", "q100_48": "サンマロウの中央にいる学者【エルク】からの依頼／報酬：マジカルメガネ", "q100_49": "天の箱舟3両目にいるサンディからの依頼／報酬：ギャルのコサージュ", "q150_0": "ビタリ海岸の高台にある洞穴にいる【セコイヤ】からの依頼／報酬：シドーの地図Lv1", "q150_1": "アイスバリー海岸、離れ小島の小屋にいるクロースからの依頼／報酬：エスタークの地図Lv1", "q150_2": "ドミール南東の高台にある洞窟内で、がいこつからクエスト依頼を受ける／報酬：シルバーオーブ", "q150_3": "アイスバリー海岸小島にある小屋で本棚を調べてクエストを受ける／報酬：さとりのマント", "q150_4": "サンマロウの道具屋にいるメリーからクエスト依頼を受ける／報酬：報酬", "q150_5": "ルイーダの酒場で、カウンター裏からルイーダに話しかけてクエスト依頼を受ける／報酬：」", "q150_6": "ルイーダの酒場で、カウンター裏からリッカに話しかけてクエスト依頼を受ける／報酬：リッカが仲間になる", "q150_7": "ビタリ山の入口にいるズッショからクエスト依頼を受ける／報酬：デスタムーアの地図Lv1（2回目以降：ちからのルビー）", "q150_8": "ナザム村の南東の家にいる村長からのクエスト依頼／報酬：せかいじゅのは", "q150_9": "サンマロウの町、宿屋左の民家で町長から依頼を受ける／報酬：きんかい", "q150_10": "アルマの塔【西ベクセリア地方北東（要:アギロホイッスル）】の入口でスライムから依頼を受ける／報酬：オリハルコン", "q150_11": "リッカの宿屋でカウンター裏からラヴィエルに話しかけて依頼を受ける／報酬：イザヤールが仲間になる", "q150_12": "西ナザム地方の高台にある井戸でエッサから依頼を受ける／報酬：さとりのかんむり", "q150_13": "ウォルロ村の井戸の中でベホイムスライムからクエスト依頼を受ける／報酬：メタスラの剣", "q150_14": "オンゴリの崖にある高台の井戸で、学者のルエスタからクエスト依頼を受ける／報酬：レッドオーブ", "q150_15": "アイスバリー海岸北東の小島でヨッピからクエスト依頼を受ける／報酬：ゾーマの地図Lv1", "q150_16": "エラフィタ村の井戸の中にいるガリレーからクエスト依頼を受ける／報酬：まじんのかなづち", "b_0": "宝の地図のダンジョン", "b_1": "宝の地図のダンジョン", "b_2": "宝の地図のダンジョン", "b_3": "宝の地図のダンジョン", "b_4": "宝の地図のダンジョン", "b_5": "宝の地図のダンジョン", "b_6": "宝の地図のダンジョン", "b_7": "宝の地図のダンジョン", "b_8": "宝の地図のダンジョン", "b_9": "宝の地図のダンジョン", "b_10": "宝の地図のダンジョン", "b_11": "宝の地図のダンジョン", "b_12": "魔王の地図", "b_13": "魔王の地図", "b_14": "魔王の地図", "b_15": "魔王の地図", "b_16": "魔王の地図", "b_17": "魔王の地図", "b_18": "魔王の地図", "b_19": "魔王の地図", "b_20": "魔王の地図", "b_21": "魔王の地図", "b_22": "魔王の地図", "b_23": "魔王の地図", "b_24": "魔王の地図", "t_0": "地の底に潜み世界を恐怖に陥れる名だたる大魔王たちをことごとくしりぞけた人間の世界に残った最後の守り人に贈られる称号【全て", "t_1": "宝の地図にかくされたレベル25以上の大魔王をたおした者に贈られる称号、【Lv25以上の魔王を倒す】", "t_2": "宝の地図にかくされたレベル50以上の大魔王をたおした者に贈られる称号、【Lv50以上の魔王を倒す】", "t_3": "宝の地図にかくされたレベル75以上の大魔王をたおした者に贈られる称号、【LV75以上の魔王を倒す】", "t_4": "宝の地図にかくされたレベル99の大魔王をたおした伝説の勇者におくられる称号、【Lv99の魔王を倒す】", "t_5": "宝の地図にかくされたレベル25以上の洞くつをクリアした者に贈られる称号、【宝の地図LV25以上クリア】", "t_6": "宝の地図にかくされたレベル50以上の洞くつをクリアした者に贈られる称号、【宝の地図LV50以上クリア】", "t_7": "宝の地図にかくされたレベル75以上の洞くつをクリアした者に贈られる称号、【宝の地図LV75以上クリア】", "t_8": "宝の地図にかくされたレベル99の洞くつをクリアした者に贈られる称号、【宝の地図LV99クリア】", "t_9": "宝の地図にかくされた洞くつを10回以上クリアした者に贈られる称号、【宝の地図の洞窟を10回以上クリア】", "t_10": "宝の地図にかくされた洞くつを50回以上クリアした者に贈られる称号、【宝の地図の洞窟を50回以上クリア】", "t_11": "宝の地図にかくされた洞くつを100回以上クリアした者に贈られる称号、【宝の地図の洞窟を100回以上クリア】", "t_12": "宝の地図にかくされた洞くつを500回以上クリアした者に贈られる称号、【宝の地図の洞窟を500回以上クリア】", "t_13": "宝の地図にかくされた洞くつを1000回以上クリアした真の強者に贈られる称号、【宝の地図の洞窟を1000回以上クリア】", "t_14": "たのまれるとイヤとは言えず20以上のクエストをクリアした者に贈られる称号、【クエストクリア20以上】", "t_15": "イヤなカオひとつせず50以上のクエストをクリアした者に贈られる称号、【クエストクリア50以上】", "t_16": "困っている人をほうっておけず100以上のクエストをクリアした者に贈られる称号、【クエストクリア100以上】", "t_17": "あらゆる親切心から150以上のクエストをクリアした者に贈られる称号、【クエストクリア150以上】", "t_18": "この世界にいるすべての困っている人の依頼にこたえた真の親切な者に贈られる称号、【クエスト全クリア】", "t_19": "この世のあらゆるしぐさをおぼえた者に贈られる称号、【しぐさを全て覚える】", "t_20": "錬金レシピにあるアイテムの作成率が10%以上となった錬金術師に贈られる称号、【錬金レシピアイテム作成率10%以上】", "t_21": "錬金レシピにあるアイテムの作成率が25%以上となった錬金術師に贈られる称号、【錬金レシピアイテム作成率25%以上】", "t_22": "錬金レシピにあるアイテムの作成率が50%以上となった錬金術師に贈られる称号、【錬金レシピアイテム作成率50%以上】", "t_23": "錬金レシピにあるアイテムの作成率が75%以上となった錬金術師に贈られる称号、【錬金レシピアイテム作成率75%以上】", "t_24": "この世界の錬金レシピにあるすべてのアイテムを作成した真の錬金術師にのみ贈られる称号、【錬金レシピアイテム作成率100%】", "t_25": "錬金の回数が50回以上となった者に贈られる称号、【錬金回数50回以上】", "t_26": "錬金の回数が100回以上となった者に贈られる称号、【錬金回数100回以上】", "t_27": "錬金の回数が250回以上となった者に贈られる称号、【錬金回数250回以上】", "t_28": "錬金の回数が500回以上となった者に贈られる称号、【錬金回数500回以上】", "t_29": "錬金の回数が1000回以上となった者に贈られる称号、【錬金回数1000回以上】", "t_30": "錬金の回数が2000回以上となった究極の錬金術師に贈られる称号、【錬金回数2000回以上】", "t_31": "100時間かかる遠い道のりも大志を心の奥に抱きしめただひたすらに歩き続ける旅人に贈られる称号、【プレイ時間100時間以上", "t_32": "250時間かかった道のりさえ今はもう振りかえることはない。大きな目標に向かってただ前だけを見る旅人に贈られる称号、【プレ", "t_33": "500時間かけてかなえた夢と同じくらい大きな夢がまだこの先に待っている。夢を追う旅人に贈られる称号、【プレイ時間500時", "t_34": "750時間かけて刻みつけた足あとは、この星の記憶として語り継がれる。伝説となった旅人に贈られる称号、【プレイ時間750時", "t_35": "この世界には終わりはありません。あなたが旅を続けるかぎり、この世界は永遠に続きます。これからもよろしくね！、【プレイ時間", "t_36": "マルチプレイ時間が100時間以上となった旅団に贈られる称号、【マルチプレイ時間100時間以上】", "t_37": "マルチプレイ時間が250時間以上となった旅団に贈られる称号、【マルチプレイ時間250時間以上】", "t_38": "マルチプレイ時間が500時間以上となった旅団に贈られる称号、【マルチプレイ時間500時間以上】", "t_39": "マルチプレイ時間が750時間以上となった旅団に贈られる称号、【マルチプレイ時間750時間以上】", "t_40": "マルチプレイ時間が1000時間以上となった旅団に贈られる称号、【マルチプレイ時間1000時間以上】", "t_41": "戦闘勝利回数が100回以上となった者に贈られる称号、【戦闘勝利回数100回以上】", "t_42": "戦闘勝利回数が500回以上となった者に贈られる称号、【戦闘勝利回数500回以上】", "t_43": "戦闘勝利回数が1000回以上となった者に贈られる称号、【戦闘勝利回数1000回以上】", "t_44": "戦闘勝利回数が5000回以上となった者に贈られる称号、【戦闘勝利回数5000回以上】", "t_45": "戦闘勝利回数が10000回以上となった者に贈られる称号、【戦闘勝利回数10000回以上】", "t_46": "称号を獲得した数が10個以上となった者に贈られる称号、【称号獲得数10個以上】", "t_47": "称号を獲得した数が50個以上となった者に贈られる称号、【称号獲得数50個以上】", "t_48": "称号を獲得した数が100個以上となった者に贈られる称号、【称号獲得数100個以上】", "t_49": "称号を獲得した数が200個以上となった者に贈られる称号、【称号獲得数200個以上】", "t_50": "300以上のさまざまな異名を持つ伝説の大称号王に贈られる称号の中の称号、【称号獲得数300個以上】", "t_51": "リッカの宿屋に50人以上の客を呼び込んだ者に贈られる称号、【リッカの宿屋50人以上呼び込み】", "t_52": "リッカの宿屋に100人以上の客を呼び込んだ者に贈られる称号、【リッカの宿屋100人以上呼び込み】", "t_53": "リッカの宿屋に300人以上の客を呼び込んだ者に贈られる称号、【リッカの宿屋300人以上呼び込み】", "t_54": "リッカの宿屋に500人以上の客を呼び込んだ者に贈られる称号、【リッカの宿屋500人以上呼び込み】", "t_55": "リッカの宿屋に1000人以上の客を呼び込んだ者に贈られる称号、【リッカの宿屋1000人以上呼び込み】", "t_56": "討伐モンスターリストコンプ率が10%以上となった者に贈られる称号、【討伐モンスターリストコンプ率10%以上】", "t_57": "討伐モンスターリストコンプ率が25%以上となった者に贈られる称号、【討伐モンスターリストコンプ率25%以上】", "t_58": "討伐モンスターリストコンプ率が50%以上となった者に贈られる称号、【討伐モンスターリストコンプ率50%以上】", "t_59": "討伐モンスターリストコンプ率が75%以上となった者に贈られる称号、【討伐モンスターリストコンプ率75%以上】", "t_60": "この世界にいる全てのモンスターをたおした勇ましい者に贈られる称号、【討伐モンスターリストコンプ率100%】", "t_61": "収集アイテムリストコンプ率が50%以上となったアイテムコレクターに贈られる称号、【収集アイテムリストコンプ率50%以上】", "t_62": "この世界にある全ての使うものを集めたアイテムコレクターに贈られる称号、【収集アイテムリストコンプ率100%】", "t_63": "おしゃれカタログコンプ率が10%以上となったおしゃれ好きに贈られる称号、【おしゃれカタログコンプ率10%以上】", "t_64": "おしゃれカタログコンプ率が25%以上となったおしゃれ好きに贈られる称号、【おしゃれカタログコンプ率25%以上】", "t_65": "おしゃれカタログコンプ率が50%以上となったおしゃれ好きに贈られる称号、【おしゃれカタログコンプ率50%以上】", "t_66": "おしゃれカタログコンプ率が75%以上となったおしゃれ好きに贈られる称号、【おしゃれカタログコンプ率75%以上】", "t_67": "この世界にある全ての装備品を集めたファッションスターに贈られる称号、【おしゃれカタログコンプ率100%】", "t_68": "なんども教会に運び込まれ、神父さまとはもはやカオなじみ。全滅回数が10回以上の強き心の持ち主に贈られる称号【全滅回数10", "t_69": "教会から町の外へは目をつぶってでも出られます。全滅回数が50回以上の強き心の持ち主に贈られる称号、【全滅回数50回以上】", "t_70": "数えきれない数の全滅を繰り返し、それでも決してあきらめることなく悪に立ち向かい続ける熱き思いに贈られる称号【全滅回数10", "t_71": "べつに貯めてたんじゃないの。ほしいものがなかっただけ！そんなケチぐせが身についたしっかり冒険者に贈られる称号【銀行預金額", "t_72": "おろす気もないのについつい銀行の預金総額を見てしまう。そんな生活で50万ゴールドも貯めた貯金好きに贈られる称号【銀行預金", "t_73": "コツコツ貯め続けたお金が気づけば100万ゴールドになったミリオネア級冒険者に贈られる称号、【銀行預金額100万G以上】", "t_74": "かせぎにかせいで銀行預金額が500万ゴールドになったエリート資産家に贈られる称号、【銀行預金額500万G以上】", "t_75": "なんと！銀行預金額が1000万ゴールドになった今世紀最強の大富豪に贈られる称号、【銀行預金額1000万G以上】", "t_76": "草の魅力に取りつかれた者に贈られるなぞの称号、【やくそうをたくさん使う（100個以上？）（どくけしそう等、そうが付く物も", "t_77": "とてもラッキーな人しか手に入れることのできない貴重な称号、【戦闘回数、錬金回数のいずれかがゾロ目の時に戦歴を開く】", "t_78": "あなたが生まれた日を記念して贈られる称号。たんじょうびおめでとう！、【DSで設定した誕生日の時に戦歴を開く】", "t_79": "戦士として最高レベルに達した戦士の中の戦士に贈られる称号、【戦士Lv99】", "t_80": "僧侶として最高レベルに達した僧侶の中の僧侶に贈られる称号、【僧侶Lv99】", "t_81": "魔法使いとして最高レベルに達した魔法使いの中の魔法使いに贈られる称号、【魔法使いLv99】", "t_82": "武闘家として最高レベルに達した武闘家の中の武闘家に贈られる称号、【武闘家Lv99】", "t_83": "盗賊として最高レベルに達した盗賊の中の盗賊に贈られる称号、【盗賊Lv99】", "t_84": "旅芸人として最高レベルに達した旅芸人の中の旅芸人に贈られる称号、【旅芸人Lv99】", "t_85": "バトルマスターとして最高レベルに達したバトルマスターの中のバトルマスターに贈られる称号、【バトルマスターLv99】", "t_86": "魔法戦士として最高レベルに達した魔法戦士の中の魔法戦士に贈られる称号、【魔法戦士Lv99】", "t_87": "パラディンとして最高レベルに達したパラディンの中のパラディンに贈られる称号、【パラディンLv99】", "t_88": "レンジャーとして最高レベルに達したレンジャーの中のレンジャーに贈られる称号、【レンジャーLv99】", "t_89": "賢者として最高レベルに達した賢者の中の賢者に贈られる称号、【賢者Lv99】", "t_90": "スーパースターとして最高レベルに達したスーパースターの中のスーパースターに贈られる称号、【スーパースターLv99】", "t_91": "戦士としての転生を極めた究極の戦士に贈られる称号、【戦士で10回転生する】", "t_92": "僧侶としての転生を極めた究極の戦士に贈られる称号、【僧侶で10回転生する】", "t_93": "魔法使いとしての転生を極めた究極の戦士に贈られる称号、【魔法使いで10回転生する】", "t_94": "武闘家としての転生を極めた究極の戦士に贈られる称号、【武闘家で10回転生する】", "t_95": "盗賊としての転生を極めた究極の戦士に贈られる称号、【盗賊で10回転生する】", "t_96": "旅芸人としての転生を極めた究極の戦士に贈られる称号、【旅芸人で10回転生する】", "t_97": "バトルマスターとしての転生を極めた究極の戦士に贈られる称号、【バトルマスターで10回転生する】", "t_98": "魔法戦士としての転生を極めた究極の戦士に贈られる称号、【魔法戦士で10回転生する】", "t_99": "パラディンとしての転生を極めた究極の戦士に贈られる称号、【パラディンで10回転生する】", "t_100": "レンジャーとしての転生を極めた究極の戦士に贈られる称号、【レンジャーで10回転生する】", "t_101": "賢者としての転生を極めた究極の戦士に贈られる称号、【賢者で10回転生する】", "t_102": "スーパースターとしての転生を極めた究極の戦士に贈られる称号、【スーパースターで10回転生する】", "t_103": "フリーダムなオウンスタイルでストリートの主役を一人占め。そんな圧倒的なカジュアルさをほこる者に贈られる称号【】", "t_104": "かっこいいからかっこつける。それ以外に理由はない。そんな圧倒的なかっこよさをほこる者に贈られる称号、【】", "t_105": "かわいさアピール全開で異性のハートをわしづかみ。そんな圧倒的なかわいさをほこる者に贈られる称号、【】", "t_106": "語る言葉はなにもなく、ただ背中がすべてを語る。そんな圧倒的なクールさをほこる者に贈られる称号、【】", "t_107": "ツンとすましたそのカオはクールビューティなプリンセス。そんな圧倒的なクールさをほこる者に贈られる称号、【】", "t_108": "けがれを知らないそのひとみには誰もがたちまちいやされてしまう。そんなあっとうてきなそぼくさをほこる者に贈られる称号【】", "t_109": "何事にも動じることのない誇り高き真のジェントルマン。そんな圧倒的なフォーマルさをほこる者に贈られる称号、【】", "t_110": "社交界に咲いた気高き一輪のバラ。その前では誰もがひざまずく。そんな圧倒的なフォーマルさをほこる者に贈られる称号、【】", "t_111": "ラダトームの勇者のコスプレを完成させた者に贈られる称号、【ラダトームかぶと、ラダトームよろい、ラダトームグローブ、ラダト", "t_112": "ローレシアの王子のコスプレを完成させた者に贈られる称号、【ローレシアメット、ローレシアの服、ローレシアグローブ、ローレシ", "t_113": "サマルトリアの王子のコスプレを完成させた者に贈られる称号、【サマルトリアヘア、サマルトリアの服、サマルトリアグラブ、サマ", "t_114": "ムーンブルクの王女のコスプレを完成させた者に贈られる称号、【ムーンブルクフード、ムーンブルクドレス、ムーンブルクのくつを", "t_115": "ライアンのコスプレを完成させた者に贈られる称号、【ライアンのかぶと、ライアンのよろい、ライアンのグローブ、ライアンのブー", "t_116": "アリーナのコスプレを完成させた者に贈られる称号、【アリーナハット、アリーナの服、アリーナのてぶくろ、アリーナタイツ、アリ", "t_117": "ブライのコスプレを完成させた者に贈られる称号、【ブライヘア、ブライのローブ、ブライのくつ】", "t_118": "クリフトのコスプレを完成させた者に贈られる称号、【クリフトのぼうし、クリフトの服、クリフトのズボン、クリフトのくつを装備", "t_119": "トルネコのコスプレを完成させた者に贈られる称号、【トルネコのぼうし、トルネコの服、トルネコのズボン、トルネコのサンダルを", "t_120": "マーニャのコスプレを完成させた者に贈られる称号、【マーニャヘア、マーニャのドレス上、マーニャのリスト、マーニャのドレス下", "t_121": "ミネアのコスプレを完成させた者に贈られる称号、【ミネアヘア、ミネアのローブ、ミネアのうでかざり、ミネアのサンダルを装備】", "t_122": "ビアンカのコスプレを完成させた者に贈られる称号、【ビアンカヘア、ビアンカの服、ビアンカのリスト、ビアンカのくつを装備】", "t_123": "フローラのコスプレを完成させた者に贈られる称号、【フローラヘア、フローラのドレス、フローラのリスト、フローラのくつを装備", "t_124": "デボラのコスプレを完成させた者に贈られる称号、【デボラコサージュ、デボラワンピース、クインヒールを装備】", "t_125": "ハッサンのコスプレを完成させた者に贈られる称号、【ハッサンヘア、ハッサンのベスト、ハッサンのリスト、ハッサンのズボン、ハ", "t_126": "ミレーユのコスプレを完成させた者に贈られる称号、【ミレーユヘア、ミレーユの服、ミレーユのうであて、ミレーユのズボン、ミレ", "t_127": "バーバラのコスプレを完成させた者に贈られる称号、【バーバラヘア、バーバラの服、バーバラのグローブ、バーバラのくつを装備】", "t_128": "キーファのコスプレを完成させた者に贈られる称号、【キーファヘア、キーファの服、キーファのてぶくろ、キーファのズボン、キー", "t_129": "マリベルのコスプレを完成させた者に贈られる称号、【マリベルのずきん、マリベルの服、マリベルのくつを装備】", "t_130": "トロデのコスプレを完成させた者に贈られる称号、【トロデマスク、トロデのローブ、トロデのくつを装備】", "t_131": "ヤンガスのコスプレを完成させた者に贈られる称号、【ヤンガスのかぶと、ヤンガスのベスト、ヤンガスのリスト、ヤンガスのズボン", "t_132": "ゼシカのコスプレを完成させた者に贈られる称号、【ゼシカヘア、ゼシカの服、ゼシカのくつを装備】", "t_133": "ククールのコスプレを完成させた者に贈られる称号、【ククールヘア、ククールの服、ククールのグローブ、ククールズボン、ククー", "t_134": "モリーのコスプレを完成させた者に贈られる称号、【モリーヘア、モリースーツ、モリーグローブ、モリータイツ、モリーシューズを", "t_135": "セティアのコスプレを完成させた者に贈られる称号、【セティアコサージュ、セティアドレス、セティアニーソ、セティアブーツを装", "t_136": "伝説の勇者のコスプレを完成させた者に贈られる称号、【ゆうしゃのかんむり、ゆうしゃの服、ゆうしゃのグローブ、ゆうしゃのズボ", "t_137": "天空の勇者のコスプレを完成させた者に贈られる称号【天空のかぶと、天空の服（天空のレオタード上）、天空のグローブ、天空のズ", "t_138": "キラーパンサーをしたがえたいだいなる魔物使いのコスプレを完成させた者に贈られる称号、【グランターバン、グランバニアローブ", "t_139": "ライフコッドの勇敢なる青年のコスプレを完成させた者に贈られる称号、【レイドックヘア、レイドックの服、レイドックグローブ、", "t_140": "世界のナゾを解き明かすフィッシュベルの若者のコスプレを完成させた者に贈られる称号、【エスタードずきん、エスタードの服、エ", "t_141": "ミーティアに忠誠をちかう近衛隊長のコスプレを完成させた者に贈られる称号、【トロデーンバンダナ、トロデーンの服、トロデーン", "t_142": "サンディのコスプレを完成させた者に贈られる称号、♂【ギャルのコサージュ、ギャルの服、ギャルニーソ、ギャルいミュール、旅芸", "t_143": "どこかで見たことのある、あの賢者の姿をバッチリと再現してみせた者に贈られる称号、♂【ミネルヴァミトル、けんじゃのローブ、", "t_144": "どこかで見たことのある、あのスーパースターの姿をバッチリと再現してみせた者に贈られる称号、♂【スターハット、ドハデなスー", "t_145": "どこかで見たことのある、あの戦士の姿をバッチリと再現してみせた者に贈られる称号、♂【戦士のかぶと、戦士のよろい、戦士のグ", "t_146": "どこかで見たことのある、あの僧侶の姿をバッチリと再現してみせた者に贈られる称号、♂【聖なるカロット、ぎょうじゃのほうい、", "t_147": "どこかで見たことのある、あの旅芸人の姿をバッチリと再現してみせた者に贈られる称号、♂【はねかざりバンド、ダンサーのシャツ", "t_148": "どこかで見たことのある、あの盗賊の姿をバッチリと再現してみせた者に贈られる称号、♂【かげのターバン、ぎぞくのジャケット、", "t_149": "どこかで見たことのある、あのバトルマスターの姿をバッチリと再現してみせた者に贈られる称号、♂【ヘッドバンド、コンバットア", "t_150": "どこかで見たことのある、あのパラディンの姿をバッチリと再現してみせた者に贈られる称号、♂【チェインフード、ホーリーチェイ", "t_151": "どこかで見たことのある、あの武闘家の姿をバッチリと再現してみせた者に贈られる称号、♂【けんぽうぎ上、ぶおうのうであて、け", "t_152": "どこかで見たことのある、あの魔法戦士の姿をバッチリと再現してみせた者に贈られる称号、♂【ビーバーハット、フェンサーコート", "t_153": "どこかで見たことのある、あの魔法使いの姿をバッチリと再現してみせた者に贈られる称号、♂【まがんのぼうし、まじないしの服、", "t_154": "どこかで見たことのある、あのレンジャーの姿をバッチリと再現してみせた者に贈られる称号、♂【ハンターぼうし、けがわのベスト", "t_155": "究極の速さで世界を救いだした勇者に贈られるクリア称号、【プレイ時間11時間59分以内に本編クリア】", "t_156": "ものすごい速さで世界を救いだした勇者に贈られるクリア称号、【プレイ時間12時間0分～19時間0分で本編クリア】", "t_157": "電源をつけたまま眠ってしまった寝オチの容疑アリ。だが、とにかく世界を救いだした勇者に贈られるクリア称号、【プレイ時間22", "t_158": "ものすごくのんびりしたペースで世界を救った、ぼんやりした勇者に贈られるクリア称号、【プレイ時間152時間0分～227時間", "t_159": "魔界をもほろぼしかけない勢いで戦いまくって世界を救いだした、バトル大好きな勇者に贈られるクリア称号、【戦闘勝利回数150", "t_160": "ただ戦うだけじゃつまらない！おしゃれだってバッチリ楽しみながら世界を救いだした、着こなし上手な勇者に贈られるクリア称号【", "t_161": "なるべくムダな戦いはせず世界を救いだした心やさしい勇者に贈られるクリア称号、【戦闘勝利回数250回以下で本編クリア】", "t_162": "気づけば自分のまわりに自然と人の輪ができていた。みんなに愛されるそんな人気者勇者に贈られるクリア称号【マルチプレイ時間1", "t_163": "世界にいる困っている人たちにいくどとなく手を貸しながら世界を救いだした、まごころあふれる勇者に贈られるクリア称号【クエス", "t_164": "宝の地図にかくされたいくつもの洞くつをクリアしながら世界を救いだした冒険王な勇者に贈られるクリア称号、【宝の地図クリア数", "t_165": "リアル世界の多くの旅人を自分の世界に連れてきながら世界を救いだした、呼び込み名人な勇者に贈られるクリア称号【すれ違い来客", "t_166": "世界各地で活躍し、いくつもの異名をとどろかせながら世界を救いだした、称号大好き勇者に贈られるクリア称号【獲得称号数60個", "t_167": "錬金を繰り返しいくつものアイテムを生み出しながら世界を救いだしたリサイクルな勇者に贈られるクリア称号、【錬金回数120回", "t_168": "なかなか出合えないレアな魔物もバッチリ倒しながら世界を救いだした、研究熱心な勇者に贈られるクリア称号、【討伐モンスターリ", "t_169": "全滅しても全滅しても決してくじけることなく世界を救いだした、ど根性勇者に贈られるクリア称号、【全滅回数24回以上で本編ク", "t_170": "いろいろな着まわしを試しながら、おしゃれに世界を救いだした勇者に贈られるクリア称号、【おしゃれカタログコンプ率38%～4", "t_171": "世界の本棚から集めたレシピのアイテムをいろいろ作りまくりつつ世界を救いだした、錬金大好き勇者に贈られるクリア称号、【錬金", "t_172": "ほしいものも買わず、宿屋代ですら惜しんで貯めに貯めながら世界を救いだした、計画性バッチリの勇者に贈られるクリア称号【所持", "t_173": "基本姿勢はいつも前のめり。なんども全滅しながら、それでも世界を救いだした勇者に贈られるクリア称号、【全滅回数16回～23", "t_174": "とにかく多くのバトルに勝利して世界を救いだした勇者に贈られるクリア称号、【戦闘勝利回数1000回～1499回で本編クリア", "t_175": "かなりの速さで世界を救いだした勇者に贈られるクリア称号、【プレイ時間19時間1分～26時間59分で本編クリア】", "t_176": "かなりのんびりしたスピードで世界を救いだした、マイペース勇者に贈られるクリア称号、【プレイ時間76時間0分～151時間5", "t_177": "いつもみんなでワイワイと世界を救いだした、仲間の多い勇者に贈られるクリア称号、【マルチプレイ時間9時間0分～14時間59", "t_178": "ついに一度たりとも全滅することなく世界を救いだした、無敵の勇者に贈られるクリア称号、【一度も全滅せずに本編クリア】", "t_179": "天使であることを捨てて人間になり、ついに世界を救いだした数奇な運命をたどった、勇気ある者に贈られるクリア称号【】", "t_180": "天使であることを捨てて人間になり、ついに世界を救いだした数奇な運命をたどった、勇気ある者に贈られるクリア称号【】", "t_181": "天使であることを捨てて人間になり、ついに世界を救いだした数奇な運命をたどった、勇気ある者に贈られるクリア称号【】", "t_182": "天使であることを捨てて人間になり、ついに世界を救いだした数奇な運命をたどった、勇気ある者に贈られるクリア称号【】", "t_183": "天使であることを捨てて人間になり、ついに世界を救いだした数奇な運命をたどった、勇気ある者に贈られるクリア称号【】"};
+const MDEF={};
+const lvStr=()=>{const a=CHARS.map(([k])=>+((S.st[k]||{}).lv)||1);return a.length>4?"平均"+Math.round(a.reduce((x,y)=>x+y,0)/a.length):a.join("/")};
+/* ---------- 状態 ---------- */
+const LSK="dq9-tracker-v1";
+const blank=()=>({log:[],jobs:{},st:{},mg:{},items:{},tgt:{},ren:{},custom:[],hid:{},td:{},tp:{},x:{},opt:{},mt:{goals:["","",""],rows:[]},ts:0});
+let S=blank();
+try{const x=JSON.parse(localStorage.getItem(LSK)||"null");if(x)S=Object.assign(blank(),x)}catch(e){}
+/* 旧版（道具27種・番号のID）の記録を引き継ぐ */
+function migrate(){return false}
+migrate();
+const ITEMS=()=>BASE_ITEMS.filter(b=>!S.hid[b.id]).concat((S.custom||[]).map(c=>Object.assign({g:c.g||"道具",m:"",eq:(c.g||"道具")!=="道具"},c)));
+const iname=it=>S.ren[it.id]||it.n;
+/* 入手できる上限 */
+const LIMIT={"ようせいの杖": 1, "白のブーケ": 1, "さびついた盾": 1, "赤いアフロ": 1, "がいこつマスク": 1, "さびついたかぶと": 1, "サングラス": 1, "白いシルクハット": 1, "竜戦士のかぶと": 1, "あくむのころも": 1, "アリーナの服": 1, "おどりこのドレス": 1, "がいこつスーツ": 1, "ぎぞくのチュニック": 1, "クインローブ": 1, "さびついたよろい": 1, "しんわのよろい": 1, "セラフィムのローブ": 1, "そうてんのトーガ": 1, "ダンサーのシャツ": 1, "天使のふく": 1, "ドクロのTシャツ": 1, "ドラゴンローブ": 1, "プリンスコート": 1, "プリンセスローブ": 1, "竜戦士のよろい": 1, "ルイーダの服": 1, "かたてグローブ": 2, "さびついたこて": 1, "まじょのてぶくろ": 1, "竜戦士のこて": 1, "アリーナタイツ": 1, "がいこつタイツ": 1, "しんそくのパオ": 1, "竜戦士のズボン": 1, "イデアのサンダル": 1, "竜戦士のブーツ": 1, "ルイーダのくつ": 1, "けんじゃの証": 1, "けっこんゆびわ": 1, "戦士の証": 1, "そうりょの証": 1, "スーパースターの証": 1, "とうぞくの証": 1, "旅芸人の証": 1, "ビーナスのなみだ": 1, "ぶとうかの証": 1, "バトルマスターの証": 1, "パラディンの証": 1, "まほうつかいの証": 1, "魔法戦士の証": 1, "レンジャーの証": 1, "ハッピークラッカー": 1, "おせちりょうり": 1, "ふつうのチョコ": 1, "ごうかなチョコ": 1, "ふつうのクッキー": 1, "ごうかなクッキー": 1, "クリスマスケーキ": 1, "バースデーケーキ": 1, "グビアナどうか": 1, "グビアナぎんか": 1, "アギロホイッスル": 1, "ときのすいしょう": 1, "剣の秘伝書": 1, "短剣の秘伝書": 1, "ヤリの秘伝書": 1, "棍の秘伝書": 1, "ツメの秘伝書": 1, "オノの秘伝書": 1, "弓の秘伝書": 1, "杖の秘伝書": 1, "ムチの秘伝書": 1, "扇の秘伝書": 1, "ハンマーの秘伝書": 1, "ブーメランの秘伝書": 1, "盾の秘伝書": 1, "素手の秘伝書": 1, "戦士の秘伝書": 1, "僧侶の秘伝書": 1, "まほうつかいの書": 1, "ぶとうかの秘伝書": 1, "盗賊の秘伝書": 1, "旅芸人の秘伝書": 1, "バトルマスターの書": 1, "パラディンの秘伝書": 1, "魔法戦士の秘伝書": 1, "レンジャーの秘伝書": 1, "けんじゃの秘伝書": 1, "スーパースターの書": 1, "とうぞくのカギ": 1, "まほうのカギ": 1, "さいごのカギ": 1, "ちいさなメダル": 80};
+const PAIR={};
+const STACK=99,ONE_CAT=/^(秘伝書|だいじなもの|大事なもの|特別な道具|かぎ|紋章|オーブ|記念品|究極リミット技の書|カード|七曜の武器|印・聖印|アルベド語辞書|ジェクトスフィア)$/;
+function limitOf(it){
+  if(PAIR[it.n]){const o=BASE_ITEMS.find(b=>b.n===PAIR[it.n]);return o&&(S.items[o.id]||0)>0?{n:0,k:"二択"}:{n:1,k:"二択"}}
+  if(LIMIT[it.n]!=null)return {n:LIMIT[it.n],k:"上限"};
+  const t=ISRC[it.n];if(ONE_CAT.test(it.c))return {n:1,k:""};if(!t)return {n:STACK,k:""};
+  if(/(^|・)(店|落とす|錬金|宝の地図の宝箱|採取|ちいさなメダルと交換)/.test(t))return {n:STACK,k:""};
+  const n=/初期装備/.test(t)&&/『/.test(t)?(t.match(/『/g)||[]).length:t.replace(/（.*?）/g,"").split(/[・。、]/).filter(x=>x.trim()).length;return {n:Math.max(1,Math.min(99,n)),k:"上限（推定）"}}
+const iDef=it=>it.eq&&S.opt.eq1?Math.min(1,limitOf(it).n):limitOf(it).n;
+const itgt=it=>S.tgt[it.id]!=null?S.tgt[it.id]:iDef(it);
+
+let docRef=null,saveTimer=null;
+const clone=o=>JSON.parse(JSON.stringify(o));
+let C=clone(S);
+function save(){const n=diffs(C,S).length;if(!n){persist();C=clone(S)}updBar(n)}
+function persist(){S.ts=Date.now();try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}
+  clearTimeout(saveTimer);if(docRef)saveTimer=setTimeout(()=>{docRef.set({state:JSON.stringify(S)}).then(()=>$("sync").textContent="保存先：アカウント（同期済み）").catch(()=>$("sync").textContent="保存先：この端末（同期に失敗）")},700)}
+const unwrap=s=>{if(!s)return null;if(typeof s.data==="function")return s.data();if(s.data&&typeof s.data==="object")return s.data;return s};
+(async()=>{try{
+  if(!window.claude||!claude.use){$("sync").textContent="保存先：この端末";return}
+  const timer=setTimeout(()=>{if(!docRef)$("sync").textContent="保存先：この端末"},10000);
+  const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+  if(!d||!u){clearTimeout(timer);$("sync").textContent="保存先：この端末";return}
+  const id=await u.id();const ref=d.collection("data/users/"+id).doc("progress");
+  const v=unwrap(await ref.get());clearTimeout(timer);docRef=ref;
+  if(v&&v.state){const r=JSON.parse(v.state);if((r.ts||0)>(S.ts||0)){S=Object.assign(blank(),r);C=clone(S);try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}renderAll()}else if((S.ts||0)>(r.ts||0))persist()}
+  else if(S.ts)persist();
+  $("sync").textContent="保存先：アカウント（同期済み）";
+}catch(e){$("sync").textContent="保存先：この端末"}})();
+
+/* ---------- 集計 ---------- */
+const jobSum=()=>{let a=0;const per={};JCH.forEach(([k])=>{const n=JOBS.filter((_,i)=>(S.jobs[k]||{})[i]).length;per[k]=n;a+=n});return {a,b:JCH.length*JOBS.length,per}};
+/* レベルは上限に届いていなくても、Lv1→0%・上限→100% の割合で進捗に入れる */
+const statSum=()=>{let a=0;CHARS.forEach(([k])=>{const st=S.st[k]||{};STATS.forEach(([s,,mx])=>{const v=Math.min(mx,+st[s]||0);a+=s==="lv"?Math.max(0,v-1)/(mx-1):v/mx})});return {a,b:CHARS.length*STATS.length}};
+const magSum=()=>{const g={};MAGIC.forEach(([k,t])=>g[k]=[t,0,0]);MG.forEach(m=>{g[m.k][2]++;if(S.mg[m.id])g[m.k][1]++});const a=MG.filter(m=>S.mg[m.id]).length;return {a,b:MG.length,g}};
+const itemSum=()=>{let n=0,t=0,k=0,q=0,qt=0;const grp={};ITEMS().forEach(it=>{const g=itgt(it),v=Math.min(g,S.items[it.id]||0);q+=v;qt+=g;n+=g?v/g:1;t+=1;if(v>=g)k++;const G=grp[it.c]||(grp[it.c]=[0,0,0,0]);if(v>=g)G[0]++;G[1]++;G[2]+=v;G[3]+=g});return {n,t,k,q,qt,len:ITEMS().length,grp}};
+function xSum(){const x=S.x||{};const parts=[];
+  const pair=(l,a,b)=>{if(+b>0)parts.push([l,Math.min(+a||0,+b),+b])};
+  const gT=+x.gilT||9999999;parts.push(["ゴールド",Math.min(+x.gil||0,gT),gT]);
+  const p=parts.reduce((a,q)=>a+q[1]/q[2],0)/parts.length*100;return {parts,p}}
+function bar(label,a,b){return `<div><div class="row"><span>${esc(label)}</span><b>${a.toLocaleString()} / ${b.toLocaleString()}</b></div><div class="bar"><i style="width:${pct(a,b)}%"></i></div></div>`}
+function ring(p){const R=40,C=2*Math.PI*R;return `<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--chip)" stroke-width="9"/>${p>0?`<circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--acc)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}"/>`:""}</svg><b>${Math.floor(p)}%</b></div>`}
+
+/* ---------- 進捗 ---------- */
+function renderProg(){
+  const j=jobSum(),s=statSum(),m=magSum(),i=itemSum(),x=xSum();
+  const P=[pct(j.a,j.b),pct(s.a,s.b),pct(m.a,m.b),pct(i.n,i.t)];
+  $("totalPct").textContent=(P.reduce((a,b)=>a+b,0)/P.length).toFixed(1)+"%";
+  const g=(p,t,n)=>`<div class="gt">${ring(p)}<div class="t">${t}</div><div class="n">${n}</div></div>`;
+  const lv=lvStr();
+  $("goals").innerHTML=g(P[0],"職業・転生",`${j.a}/${j.b}`)+g(P[1],"レベル・能力",`Lv ${lv}`)+g(P[2],"クエストなど",`${m.a}/${m.b}`)+g(P[3],"アイテム",`${i.k}/${i.len}種<br>${i.q.toLocaleString()}/${i.qt.toLocaleString()}個`);
+  $("jobSum").innerHTML=JCH.map(([k,n])=>bar(n,j.per[k],JOBS.length)).join("");
+  $("magSum").innerHTML=MAGIC.map(([k])=>bar(m.g[k][0],m.g[k][1],m.g[k][2])).join("");
+  $("xSum").innerHTML=x.parts.map(([l,a,b])=>bar(l,a,b)).join("");
+  $("itemCat").innerHTML=ICATS.filter(c=>i.grp[c]).map(c=>bar(c,i.grp[c][2],i.grp[c][3]).replace("</span>",`<small style="display:block;color:var(--mute)">${i.grp[c][0]}/${i.grp[c][1]}種</small></span>`)).join("");
+  const left=TODOS.map((t,i)=>[t,i]).filter(([t,i])=>!tdDone(t,i));
+  $("todoNext").innerHTML=left.length?left.slice(0,3).map(([t])=>`<li><span>${esc(t[2])}</span><span class="pill w">${esc(t[4])}</span></li>`).join("")+(left.length>3?`<li><span class="note">ほか ${left.length-3} 件は「時限TODO」タブ</span></li>`:""):`<li><span>取り逃しやすい項目はすべて済みました。</span><span class="pill ok">完了</span></li>`;
+}
+
+
+const STORY=[
+[1,"セントシュタイン・ベクセリア",/(?:：|、)(?:エラフィタ|ウォルロ|セントシュタイン|西セントシュタイン|東セントシュタイン|とうげのみち|ルディアノ|キサゴナ|ほろびの森|ベクセリア|西ベクセリア|東ベクセリア|ふういんのほこら)/],
+[1,"ダーマ神殿・アユルダーマ島",/(?:：|、)(?:ダーマ|アユルダーマ|ツォのはま|ツォの浜|海べのどうくつ|ふなつきば|オンゴリ)/],
+[1,"ビタリ・サンマロウ・カラコタ",/(?:：|、)(?:ビタリ|サンマロウ|カラコタ)/],
+[2,"グビアナ・カルバド",/(?:：|、)(?:グビアナ|カルバド|カズチャ|カズチィチィ|ダダマルダ|ベレン|ヤハーン)/],
+[2,"エルシオン・エルマニオン",/(?:：|、)(?:エルシオン|エルマニオン|アイスバリー)/],
+[2,"ナザム・ドミール",/(?:：|、)(?:ナザム|西ナザム|東ナザム|魔獣の洞窟|ドミール|竜の|雨の島|アシュバル|ジャーホジ)/],
+[3,"天使界・ガナン帝国・終盤",/(?:：|、)(?:天使界|ガナン|カデス|閉ざされた牢獄|絶望と憎悪|アルマの塔|神の国)/],
+[4,"宝の地図",/宝の地図の宝箱|宝の地図のボス|宝の地図のダンジョン|魔王の地図/]].map(([part,t,re,pri],i)=>({id:"s"+i,part,t,re,pri:!!pri}));
+const WNAME={"1": "前半（天使界〜サンマロウ）", "2": "中盤（グビアナ〜ドミール）", "3": "終盤（ガナン帝国・絶望と憎悪の魔宮）", "4": "宝の地図"};const PART_NAME=p=>p===9?"場所を問わないもの":WNAME[p];
+const STORY_ORDER=()=>{const o=STORY.slice();o.push({id:"rest9",part:9,t:"敵が落とすもの・錬金・クエスト・スキルなど／入手先が未確認のもの"});return o};
+const ITEM_MISS={};
+function storyEntries(){const out=[];const MM={};TODOS.forEach(t=>{if(t[5]&&!["クリアまで"].includes(t[4]))MM[t[5]]=t[4]});
+  ITEMS().forEach(it=>{const memo=(S.memo||{})[it.id]||"";const how=(ISRC[it.n]||"")+(ISRC[it.n]&&memo?"／メモ：":"")+memo||"入手先は未確認";out.push({key:"i:"+it.id,name:iname(it),type:it.c,how,where:(ISRC[it.n]||"")+" "+memo,part:9,miss:ITEM_MISS[it.n]||"",
+    done:()=>(S.items[it.id]||0)>0,q:()=>(S.items[it.id]||0)+"/"+itgt(it),toggle:()=>{if((S.items[it.id]||0)>0)delete S.items[it.id];else S.items[it.id]=1}})});
+  MG.forEach(m=>{const how=MSRC[m.id]||MDEF[m.k]||"";out.push({key:"m:"+m.id,name:m.n,type:m.t,how:how||"場所は未確認",where:MSRC[m.id]||"",part:9,miss:MM["m:"+m.id]||"",
+    done:()=>!!S.mg[m.id],q:()=>S.mg[m.id]?"習得":"",toggle:()=>{S.mg[m.id]?delete S.mg[m.id]:S.mg[m.id]=1}})});
+  return out}
+
+/* ---------- ストーリー別チェックリスト ---------- */
+const stOpenSet=new Set();
+function placeOf(text){const t=String(text);for(const sc of STORY.filter(x=>x.pri))if(sc.re.test(t))return sc.id;for(const sc of STORY)if(!sc.pri&&sc.re.test(t))return sc.id;return null}
+function renderStory(){
+  const hide=!!(S.opt||{}).stHide,all=!!(S.opt||{}).stAll,onlyMiss=!!(S.opt||{}).stMiss;$("stHide").checked=hide;$("stOpen").checked=all;$("stMiss").checked=onlyMiss;
+  const buckets={};STORY.forEach(sc=>buckets[sc.id]=[]);
+  storyEntries().filter(e=>!onlyMiss||e.miss).forEach(e=>{const id=placeOf(e.where)||("rest"+e.part);(buckets[id]||(buckets[id]=[])).push(e)});
+  let h="",lastPart=null;
+  STORY_ORDER().forEach(sc=>{const list=buckets[sc.id]||[];if(!list.length)return;
+    if(sc.part!==lastPart){h+=`<div class="disc"><h2>${esc(PART_NAME(sc.part))}</h2></div>`;lastPart=sc.part}
+    const dn=list.filter(e=>e.done()).length;const open=all||stOpenSet.has(sc.id);const mc=list.filter(e=>e.miss&&!e.done()).length;
+    const rows=list.filter(e=>!(hide&&e.done())).map(e=>`<div class="ck${e.done()?" on":""}" data-st="${esc(e.key)}" role="checkbox" tabindex="0" aria-checked="${e.done()}"><span class="chk">✓</span><div><div class="j">${esc(e.name)} <span class="pill">${esc(e.type)}</span>${e.miss?` <span class="pill w">取り逃し注意</span>`:""}</div><div class="h">${esc(e.how)}</div>${e.miss?`<div class="dl">期限：${esc(e.miss)}</div>`:""}</div><span class="q">${esc(e.q())}</span></div>`).join("")||`<div class="ck"><span class="h">すべて入手済みです</span></div>`;
+    h+=`<details class="cl" data-sc="${sc.id}"${open?" open":""}><summary><span>${esc(sc.t)}</span>${mc?` <span class="pill w">取り逃し注意 ${mc}</span>`:""}<span class="mini">${dn} / ${list.length}</span></summary>${rows}</details>`});
+  $("stList").innerHTML=h;
+}
+const stIndex=()=>{const m={};storyEntries().forEach(e=>m[e.key]=e);return m};
+function stToggle(k){const e=stIndex()[k];if(!e)return;e.toggle();save();renderAll()}
+$("stList").addEventListener("click",e=>{const r=e.target.closest("[data-st]");if(r)stToggle(r.dataset.st)});
+$("stList").addEventListener("keydown",e=>{const r=e.target.closest("[data-st]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();stToggle(r.dataset.st)}});
+$("stList").addEventListener("toggle",e=>{const d=e.target.closest("details[data-sc]");if(!d)return;d.open?stOpenSet.add(d.dataset.sc):stOpenSet.delete(d.dataset.sc)},true);
+$("stHide").addEventListener("change",e=>{S.opt.stHide=e.target.checked;save();renderStory()});
+$("stMiss").addEventListener("change",e=>{S.opt.stMiss=e.target.checked;save();renderStory()});
+$("stOpen").addEventListener("change",e=>{S.opt.stAll=e.target.checked;save();renderStory()});
+/* ---------- 時限TODO・稼ぎどころ ---------- */
+const tdDone=(t,i)=>{const l=t[5];if(l&&l.startsWith("m:"))return !!S.mg[l.slice(2)];return !!S.td[i]};
+function listHTML(rows,doneFn,attr,third){let h="";[1,2,3].forEach(w=>{const r=rows.filter(([t])=>t[0]===w);if(!r.length)return;const dn=r.filter(([t,i])=>doneFn(t,i)).length;
+  h+=`<div class="disc"><h2>${WNAME[w]}</h2><span class="mini">${dn} / ${r.length}</span></div><div class="list">`;
+  const hide=attr==="td"?S.opt.tdHide:S.opt.fpHide;
+  h+=r.filter(([t,i])=>!(hide&&doneFn(t,i))).map(([t,i])=>{const ok=doneFn(t,i);return `<div class="it${ok?" done":""}"><div class="td" data-${attr}="${i}" role="checkbox" tabindex="0" aria-checked="${ok}"><span class="chk">✓</span><div><div class="j">${esc(t[2])} <span class="pill">${esc(t[1])}</span></div><div class="e">${esc(t[3])}</div>${third(t)}</div></div></div>`}).join("")||`<div class="empty">この世界はすべて済みました</div>`;
+  h+=`</div>`});return h}
+function renderTodo(){$("tdHide").checked=!!S.opt.tdHide;$("tdList").innerHTML=listHTML(TODOS.map((t,i)=>[t,i]),tdDone,"td",t=>`<div class="dl">期限：${esc(t[4])}</div>`)}
+function renderFarm(){$("fpHide").checked=!!S.opt.fpHide;$("fpList").innerHTML=listHTML(TIPS.map((t,i)=>[t,i]),(t,i)=>!!S.tp[i],"fp",t=>`<div class="why">なぜ今：${esc(t[4])}</div>`)}
+function tdToggle(i){const t=TODOS[i],l=t[5];if(l&&l.startsWith("m:")){const k=l.slice(2);S.mg[k]?delete S.mg[k]:S.mg[k]=1}else{S.td[i]?delete S.td[i]:S.td[i]=1}save();renderAll()}
+function fpToggle(i){S.tp[i]?delete S.tp[i]:S.tp[i]=1;save();renderFarm()}
+for(const [id,attr,fn] of [["tdList","td",tdToggle],["fpList","fp",fpToggle]]){
+  $(id).addEventListener("click",e=>{const r=e.target.closest(`[data-${attr}]`);if(r)fn(+r.dataset[attr])});
+  $(id).addEventListener("keydown",e=>{const r=e.target.closest(`[data-${attr}]`);if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();fn(+r.dataset[attr])}})}
+$("tdHide").addEventListener("change",e=>{S.opt.tdHide=e.target.checked;save();renderTodo()});
+$("fpHide").addEventListener("change",e=>{S.opt.fpHide=e.target.checked;save();renderFarm()});
+
+/* ---------- ジョブ ---------- */
+function renderJobs(){
+  $("jobList").innerHTML=JCH.map(([k,n])=>{const jb=S.jobs[k]||{};const c=JOBS.filter((_,i)=>jb[i]).length;
+    return `<div class="card gf${c===JOBS.length?" done":""}"><div class="top"><span class="name">${n}</span><span class="mini">${c} / ${JOBS.length}</span><button class="btn sm" data-jall="${k}">すべて済み</button></div><div class="tg">${JOBS.map((j,i)=>`<button data-job="${k}|${i}" aria-pressed="${!!jb[i]}">${j}</button>`).join("")}</div></div>`}).join("")+`<details class="cl" style="grid-column:1/-1"><summary>転職と転生の条件</summary>${JOBS.map((j,i)=>`<div class="cr"><span class="n">${j}</span><span class="c"></span><span class="h">${JOB_SRC[i]}</span></div>`).join("")}</details>`}
+$("jobList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.job){const [k,i]=b.dataset.job.split("|");const jb=S.jobs[k]||(S.jobs[k]={});jb[i]?delete jb[i]:jb[i]=1}
+  else if(b.dataset.jall){const jb=S.jobs[b.dataset.jall]={};JOBS.forEach((_,i)=>jb[i]=1);toast("すべて済みにしました")}else return;
+  save();renderJobs();renderProg()});
+
+/* ---------- ステータス ---------- */
+function renderStats(){
+  $("chars").innerHTML=CHARS.map(([k,n])=>{const st=S.st[k]||{};let x=0;
+    const rows=STATS.map(([s,l,mx])=>{const v=st[s];const m=(+v||0)>=mx;if(m)x++;return `<div class="sr pmr${m?" max":""}"><span class="l">${l}</span><div class="bar"><i style="width:${pct(Math.min(+v||0,mx),mx)}%"></i></div><button class="sp" data-sd="${k}|${s}|-1" aria-label="${n}の${l}を1下げる">−</button><input type="number" inputmode="numeric" min="0" max="${mx}" id="st_${k}_${s}" data-c="${k}" data-s="${s}" value="${v==null?"":v}" aria-label="${n} ${l}"><button class="sp" data-sd="${k}|${s}|1" aria-label="${n}の${l}を1上げる">＋</button><button data-mx="${k}|${s}" aria-label="${n}の${l}を上限に">MAX</button></div>`}).join("");
+    return `<div class="card ch${x===STATS.length?" done":""}"><div class="top"><span class="name">${n}</span><span class="sc">${x} / ${STATS.length}</span></div><div class="st">${rows}</div><div style="margin-top:8px;display:flex;justify-content:flex-end"><button class="btn sm" data-all="${k}">すべてMAXにする</button></div></div>`}).join("")}
+$("chars").addEventListener("change",e=>{const t=e.target.closest("input[data-c]");if(!t)return;const mx=STATS.find(s=>s[0]===t.dataset.s)[2];const st=S.st[t.dataset.c]||(S.st[t.dataset.c]={});if(t.value==="")delete st[t.dataset.s];else st[t.dataset.s]=clamp(t.value,mx);save();renderStats();renderProg()});
+$("chars").addEventListener("click",e=>{const b=e.target.closest("[data-mx],[data-all],[data-sd]");if(!b)return;
+  if(b.dataset.sd){const [k,s,d]=b.dataset.sd.split("|");const mx=STATS.find(x=>x[0]===s)[2];const st=S.st[k]||(S.st[k]={});const cur=st[s]==null?(s==="lv"?1:0):+st[s];st[s]=Math.max(1,Math.min(mx,cur+(+d)))}
+  else if(b.dataset.mx){const [k,s]=b.dataset.mx.split("|");(S.st[k]||(S.st[k]={}))[s]=STATS.find(x=>x[0]===s)[2]}
+  else{const st=S.st[b.dataset.all]||(S.st[b.dataset.all]={});STATS.forEach(([s,,mx])=>st[s]=mx);toast("すべて上限にしました")}
+  save();renderStats();renderProg()});
+
+/* ---------- 魔法 ---------- */
+function renderMagic(){
+  $("magList").innerHTML=MAGIC.map(([k,t])=>{const ms=MG.filter(m=>m.k===k);const c=ms.filter(m=>S.mg[m.id]).length;
+    return `<div class="card" style="margin-bottom:12px"><div class="xsec"><h2>${t}</h2><b>${c} / ${ms.length}</b></div><div class="tg">${ms.map(m=>`<button data-mg="${m.id}" aria-pressed="${!!S.mg[m.id]}">${esc(m.n)}</button>`).join("")}</div><details class="cl" style="margin:10px 0 0"><summary>入手方法</summary>${MDEF[k]?`<div class="cr"><span class="h">共通：${MDEF[k]}</span></div>`:""}${ms.map(m=>`<div class="cr${S.mg[m.id]?" ok":""}"><span class="n">${esc(m.n)}</span><span class="c">${S.mg[m.id]?"済":""}</span><span class="h">${esc(MSRC[m.id]||(k==="s"?"":"場所は未確認"))}</span></div>`).join("")}</details><div style="margin-top:8px;display:flex;justify-content:flex-end"><button class="btn sm" data-mgall="${k}">すべて覚えた</button></div></div>`}).join("")+`<p class="note">魔法の名前は攻略資料により表記が違うことがあります。</p>`}
+$("magList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.mg){const k=b.dataset.mg;S.mg[k]?delete S.mg[k]:S.mg[k]=1}
+  else if(b.dataset.mgall){MG.filter(m=>m.k===b.dataset.mgall).forEach(m=>S.mg[m.id]=1)}else return;
+  save();renderMagic();renderTodo();renderProg()});
+
+/* ---------- アイテム ---------- */
+const iOpen=new Set();
+
+
+function renderItems(){
+  $("eq1").checked=!!S.opt.eq1;
+  const q=$("iq").value.trim(),fg=$("ig").value,fc=$("ic").value,f=$("is").value;
+  $("ic").innerHTML=`<option value="">すべての分類</option>`+ICATS.filter(c=>!fg||IDEF.some(d=>d[1]===c&&d[0]===fg)||c==="追加した項目").map(c=>`<option${c===fc?" selected":""}>${esc(c)}</option>`).join("");
+  const arr=ITEMS().filter(it=>{const v=S.items[it.id]||0,g=itgt(it);if(fg&&it.g!==fg)return false;if(fc&&it.c!==fc)return false;if(q&&!iname(it).includes(q))return false;if(f==="todo"&&v>=g)return false;if(f==="zero"&&v>0)return false;if(f==="done"&&v<g)return false;return true});
+  $("iCnt").textContent=arr.length+"種";renderHid();
+  $("iList").innerHTML=arr.length?arr.map(it=>{const v=S.items[it.id]||0,g=itgt(it),op=iOpen.has(it.id),cu=String(it.id).startsWith("u");
+    const body=op?`<div class="body"><label>目標の個数 <input type="number" inputmode="numeric" min="0" max="999" id="tg_${it.id}" data-tg="${it.id}" value="${g}"></label><label>表示名 <input class="wide" id="rn_${it.id}" data-rn="${it.id}" value="${esc(iname(it))}"></label><label>入手先メモ <input class="wide" id="mm_${it.id}" data-mm="${it.id}" value="${esc((S.memo||{})[it.id]||"")}" placeholder="例：〇〇から盗む"></label><div>${cu?`<button class="btn sm" data-del="${it.id}">この項目を削除</button>`:`<button class="btn sm" data-hide="${it.id}">一覧から外す</button>`}</div></div>`:"";
+    return `<div class="it${v>=g?" done":""}"><div class="hd"><div class="nm" data-open="${it.id}" role="button" tabindex="0" aria-expanded="${op}"><div class="j">${esc(iname(it))}${it.lim?' <span class="pill r">入手数限定</span>':""}${(()=>{const L=limitOf(it);return L.k?` <span class="pill r">${L.k} ${L.n}</span>`:""})()}</div><div class="e">${esc(it.g)}・${esc(it.c)}${it.m?"・"+esc(it.m):""}<br><span class="src">入手：${esc(ISRC[it.n]||(S.memo||{})[it.id]||"未確認（行を開いてメモできます）")}${ISRC[it.n]&&(S.memo||{})[it.id]?"／メモ："+esc(S.memo[it.id]):""}</span></div></div><div class="qty"><button class="pm" data-d="-1" data-id="${it.id}" aria-label="1減らす">−</button><input type="number" inputmode="numeric" min="0" max="${Math.max(g,999)}" id="q_${it.id}" data-q="${it.id}" value="${v}" aria-label="所持数"><button class="pm" data-d="1" data-id="${it.id}" aria-label="1増やす">+</button><span class="of">/${g}</span><button class="mx" data-d="max" data-id="${it.id}">MAX</button></div></div>${body}</div>`}).join(""):`<div class="empty">条件に合うアイテムがありません</div>`}
+const findIt=id=>ITEMS().find(x=>x.id===id);
+function setQty(id,v){const it=findIt(id);v=clamp(v,999);if(v)S.items[id]=v;else delete S.items[id];save();renderItems();renderProg()}
+$("iList").addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(o){iOpen.has(o.dataset.open)?iOpen.delete(o.dataset.open):iOpen.add(o.dataset.open);renderItems();return}
+  const b=e.target.closest("button[data-d]");if(b){const id=b.dataset.id,it=findIt(id);setQty(id,b.dataset.d==="max"?itgt(it):(S.items[id]||0)+(+b.dataset.d));return}
+  const hb=e.target.closest("[data-hide]");if(hb){S.hid[hb.dataset.hide]=1;save();renderItems();renderProg();toast("一覧から外しました（下の欄から戻せます）");return}
+  const d=e.target.closest("[data-del]");if(d){const id=d.dataset.del;S.custom=S.custom.filter(x=>x.id!==id);delete S.items[id];delete S.tgt[id];delete S.ren[id];save();renderItems();renderProg();toast("削除しました")}});
+$("iList").addEventListener("keydown",e=>{const o=e.target.closest("[data-open]");if(o&&(e.key==="Enter"||e.key===" ")){e.preventDefault();iOpen.has(o.dataset.open)?iOpen.delete(o.dataset.open):iOpen.add(o.dataset.open);renderItems()}});
+$("iList").addEventListener("change",e=>{const t=e.target;
+  if(t.dataset.q)setQty(t.dataset.q,t.value);
+  else if(t.dataset.mm!=null){S.memo=S.memo||{};const v=t.value.trim();if(v)S.memo[t.dataset.mm]=v;else delete S.memo[t.dataset.mm];save();renderItems();renderStory();toast("メモを保存しました")}
+  else if(t.dataset.tg){const g=clamp(t.value,999),it=findIt(t.dataset.tg);if(g===iDef(it))delete S.tgt[t.dataset.tg];else S.tgt[t.dataset.tg]=g;save();renderItems();renderProg()}
+  else if(t.dataset.rn){const it=findIt(t.dataset.rn),v=t.value.trim();if(!v||v===it.n)delete S.ren[it.id];else S.ren[it.id]=v;save();renderItems();toast("名前を変更しました")}});
+$("iq").addEventListener("input",renderItems);$("ic").addEventListener("change",renderItems);$("is").addEventListener("change",renderItems);$("ig").addEventListener("change",()=>{$("ic").value="";renderItems()});
+$("eq1").addEventListener("change",e=>{S.opt.eq1=e.target.checked;save();renderItems();renderProg();renderStory()});
+function renderHid(){const ids=Object.keys(S.hid||{});$("hidBox").innerHTML=ids.length?`<p class="note" style="margin:6px 0">一覧から外した項目：${ids.map(id=>{const b=BASE_ITEMS.find(x=>x.id===id);return b?`<button class="btn sm" data-unhide="${esc(id)}" style="margin:2px">${esc(b.n)} を戻す</button>`:""}).join("")}</p>`:""}
+$("hidBox").addEventListener("click",e=>{const b=e.target.closest("[data-unhide]");if(!b)return;delete S.hid[b.dataset.unhide];save();renderItems();renderProg()});
+$("addBtn").addEventListener("click",()=>{const n=$("addName").value.trim();if(!n){toast("アイテム名を入れてください");return}S.custom.push({id:"u"+Date.now().toString(36),g:$("addCat").value,c:"追加した項目",n});$("addName").value="";save();renderItems();renderProg();toast("追加しました：「"+n+"」")});
+
+/* ---------- 図鑑・そのほか ---------- */
+const XF=[["xGil","gil"]];
+function renderExtra(){const x=S.x||{};XF.forEach(([id,k])=>$(id).value=x[k]==null?"":x[k]);$("xGilT").value=x.gilT||9999999;
+  const gT=+x.gilT||9999999;$("xGilP").textContent=(Math.min(+x.gil||0,gT)/gT*100).toFixed(1)+"%";
+  $("chList").innerHTML=""}
+$("extra").addEventListener("change",e=>{const t=e.target,x=S.x||(S.x={});const f=XF.find(q=>q[0]===t.id);
+  if(f){x[f[1]]=t.value===""?null:clamp(t.value,99999999)}else if(t.id==="xGilT"){const v=clamp(t.value,99999999);x.gilT=v>0?v:9999999}else return;save();renderExtra();renderProg()});
+$("chList").addEventListener("click",e=>{const b=e.target.closest("[data-ch]");if(!b)return;const x=S.x||(S.x={});x[b.dataset.ch]=!x[b.dataset.ch];save();renderExtra();renderProg()});
+
+/* ---------- データ ---------- */
+$("expBtn").addEventListener("click",async()=>{const t=JSON.stringify(S);$("io").value=t;try{await navigator.clipboard.writeText(t);toast("コピーしました")}catch(e){$("io").select();toast("欄の中のテキストを手動でコピーしてください")}});
+$("impBtn").addEventListener("click",()=>{try{const r=JSON.parse($("io").value);if(!r||typeof r!=="object"||!r.jobs||!r.items)throw 0;S=Object.assign(blank(),r);migrate();save();renderAll();toast("読み込みました")}catch(e){toast("JSONの形式が正しくありません。書き出したテキストをそのまま貼ってください")}});
+let arm=0;$("resetBtn").addEventListener("click",()=>{if(Date.now()-arm>3000){arm=Date.now();$("resetBtn").textContent="もう一度押すとリセット";setTimeout(()=>$("resetBtn").textContent="記録をすべてリセット",3000);return}S=blank();save();renderAll();$("resetBtn").textContent="記録をすべてリセット";toast("リセットしました")});
+
+function renderMicro(){}
+/* ---------- タブ ---------- */
+const TABS=["prog","todo","farm","story","jobs","stats","magic","items","extra","guide","data"];
+function tab(t){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));TABS.forEach(s=>$(s).hidden=s!==t);if(t==="prog")renderProg()}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{tab(b.dataset.t);try{history.replaceState(null,"","#"+b.dataset.t)}catch(e){}}));
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.includes(h))tab(h)});
+/* ---------- プレイ時間 ---------- */
+/* ---------- 反映・履歴・グラフ ---------- */
+const fmtPT=(h,m)=>`${h||0}時間${String(m||0).padStart(2,"0")}分`;
+const fmtD=t=>new Date(t).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+function renderPT(){const p=S.pt||{};$("ptView").textContent=p.at?`プレイ時間 ${fmtPT(p.h,p.m)}`:"プレイ時間：反映時に記録"}
+const nm=id=>{const it=ITEMS().find(x=>x.id===id)||BASE_ITEMS.find(x=>x.id===id);return it?iname(it):id.replace(/^n:[^:]*:/,"")};
+function diffs(A,B){const o=[];const ja=(A.jobs||{}).hero||{},jb=(B.jobs||{}).hero||{};
+  JOBS.forEach((j,i)=>{if(!!ja[i]!==!!jb[i])o.push(`${j}：${jb[i]?"済み":"取り消し"}`)});
+  CHARS.forEach(([k,n])=>STATS.forEach(([sk,l])=>{const la=((A.st||{})[k]||{})[sk],lb=((B.st||{})[k]||{})[sk];if((la??null)!==(lb??null))o.push(`${n} ${l} ${la??"-"}→${lb??"-"}`)}));
+  MG.forEach(m=>{if(!!(A.mg||{})[m.id]!==!!(B.mg||{})[m.id])o.push(`${m.n}：${(B.mg||{})[m.id]?"習得":"取り消し"}`)});
+  const ids=new Set([...Object.keys(A.items||{}),...Object.keys(B.items||{})]);
+  ids.forEach(id=>{const x=(A.items||{})[id]||0,y=(B.items||{})[id]||0;if(x!==y)o.push(`${nm(id)} ${x}→${y}`)});
+  const xa=A.x||{},xb=B.x||{};[["gil","ゴールド"],["gilT","ゴールド目標"]].forEach(([k,l])=>{if((xa[k]??null)!==(xb[k]??null))o.push(`${l} ${xa[k]??"-"}→${xb[k]??"-"}`)});
+  TODOS.forEach((t,i)=>{if(!!(A.td||{})[i]!==!!(B.td||{})[i])o.push(`TODO「${t[2]}」：${(B.td||{})[i]?"済み":"取り消し"}`)});
+  TIPS.forEach((t,i)=>{if(!!(A.tp||{})[i]!==!!(B.tp||{})[i])o.push(`稼ぎ「${t[2]}」：${(B.tp||{})[i]?"済み":"取り消し"}`)});
+  for(const [k,l] of [["tgt","目標の個数"],["ren","表示名"],["memo","入手先メモ"],["hid","一覧から外す"],["custom","追加したアイテム"]])if(JSON.stringify(A[k]||{})!==JSON.stringify(B[k]||{}))o.push(`${l}を変更`);
+  return o}
+function updBar(n){n=n==null?diffs(C,S).length:n;$("rbar").hidden=!n;$("rbarT").textContent=`未反映の変更 ${n}件`}
+window.addEventListener("beforeunload",e=>{if(diffs(C,S).length){e.preventDefault();e.returnValue=""}});
+$("rUndo").addEventListener("click",()=>{S=clone(C);renderAll();updBar(0);toast("変更を取り消しました")});
+function calcP(){const j=jobSum(),s=statSum(),m=magSum(),i=itemSum(),x=xSum();const P=[pct(j.a,j.b),pct(s.a,s.b),pct(m.a,m.b),pct(i.n,i.t)];return {P,t:P.reduce((a,b)=>a+b,0)/P.length}}
+const xText=e=>`ドラクエ9カンスト進捗 ${e.t.toFixed(1)}%（プレイ時間 ${fmtPT(e.h,e.m)}）\n${e.c?e.c+"\n":""}${e.n?e.n+"\n":""}#dq9カンスト`;
+/* Xの文字数：全角は2、半角は1として280まで（全角なら140文字） */
+const XMAX=280;const xLen=t=>[...t].reduce((a,ch)=>{const c=ch.codePointAt(0);return a+((c<=0x10FF)||(c>=0x2000&&c<=0x200D)||(c>=0x2010&&c<=0x201F)||(c>=0x2032&&c<=0x2037)?1:2)},0);
+function addPT(){const ah=Math.max(0,Math.round(+$("rH").value||0)),am=Math.max(0,Math.round(+$("rM").value||0));const p=S.pt||{};const tot=(+p.h||0)*60+(+p.m||0)+ah*60+am;return {h:Math.floor(tot/60),m:tot%60,add:ah*60+am}}
+function draftEnt(){const {h,m}=addPT();return {h,m,t:calcP().t,c:$("rC").value.trim(),n:$("rMemo").value.trim()}}
+function updCnt(){const n=xLen(xText(draftEnt()));const left=XMAX-n;const el=$("rCnt");el.classList.toggle("over",left<0);
+  el.textContent=left<0?`Xの文字数を超えています（${Math.ceil(-left/2)}文字ほど減らしてください）`:`Xに投稿できる残り：全角 ${Math.floor(left/2)} 文字（半角 ${left}）`;$("rSave").disabled=left<0}
+function updSum(){const p=S.pt||{};const a=addPT();$("rSum").textContent=`累計 ${fmtPT(p.h,p.m)} → ${fmtPT(a.h,a.m)}`}
+["rC","rMemo","rH","rM"].forEach(id=>$(id).addEventListener("input",updCnt));["rH","rM"].forEach(id=>$(id).addEventListener("input",updSum));
+const xUrl=e=>"https://x.com/intent/post?text="+encodeURIComponent(xText(e));
+$("rOpen").addEventListener("click",()=>{const d=diffs(C,S);$("rH").value="";$("rM").value="";updSum();$("rC").value="";$("rMemo").value="";
+  $("rN").textContent=d.length+"件";$("rChg").innerHTML=d.slice(0,60).map(x=>`<li>${esc(x)}</li>`).join("")+(d.length>60?`<li>ほか ${d.length-60}件</li>`:"");
+  $("rStep1").hidden=false;$("rStep2").hidden=true;updCnt();$("rdlg").showModal();$("rH").focus()});
+$("rCancel").addEventListener("click",()=>$("rdlg").close());
+$("rClose").addEventListener("click",()=>$("rdlg").close());
+$("rForm").addEventListener("submit",e=>{if(!$("rStep2").hidden){return}e.preventDefault();if(xLen(xText(draftEnt()))>XMAX){updCnt();return}
+  const {h,m,add}=addPT();
+  const ch=diffs(C,S);const {P,t}=calcP();const at=Date.now();
+  const ent={at,h,m,add,c:$("rC").value.trim().slice(0,30),n:$("rMemo").value.trim(),t:Math.round(t*10)/10,p:P.map(v=>Math.round(v*10)/10),lv:lvStr(),ch:ch.slice(0,80)};
+  S.pt={h,m,at};S.log=(S.log||[]).concat(ent);persist();C=clone(S);updBar(0);renderAll();
+  showDone(ent);if(!$("rdlg").open)$("rdlg").showModal()});
+let IMG=null;
+function showDone(ent){$("rDone").textContent=ent.t.toFixed(1)+"%";$("rDoneC").textContent=`${fmtD(ent.at)}・プレイ時間 ${fmtPT(ent.h,ent.m)}・変更 ${(ent.ch||[]).length}件${ent.c?"・"+ent.c:""}${ent.n?"・"+ent.n:""}`;$("rX").href=xUrl(ent);
+  $("rStep1").hidden=true;$("rStep2").hidden=false;$("rImg").hidden=true;$("rImgN").textContent="画像を作っています…";$("rDl").disabled=true;$("rShare").hidden=true;IMG=null;
+  makeImage(ent).then(b=>{IMG={blob:b,name:`dq9-kansuto-${new Date(ent.at).toISOString().slice(0,10)}.png`,ent};const u=URL.createObjectURL(b);$("rImg").src=u;$("rImg").hidden=false;$("rDl").disabled=false;
+    let sh=false;try{const f=new File([b],IMG.name,{type:"image/png"});sh=!!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}$("rShare").hidden=!sh;
+    $("rImgN").textContent=sh?"「画像つきでシェア」からXを選ぶと、画像と文章を一緒に投稿できます。":"「画像を保存」してから「Xに投稿」を押し、開いた投稿画面で保存した画像を添付してください（Xの投稿リンクでは画像を自動で添付できません）。";
+  }).catch(()=>{$("rImgN").textContent="画像を作れませんでした。"})}
+$("rShare").addEventListener("click",async()=>{if(!IMG)return;try{const f=new File([IMG.blob],IMG.name,{type:"image/png"});await navigator.share({files:[f],text:xText(IMG.ent)})}catch(e){if(e&&e.name!=="AbortError")toast("シェアできませんでした。「画像を保存」をお使いください")}});
+$("rDl").addEventListener("click",async()=>{if(!IMG)return;let dl=null;try{dl=window.claude&&claude.use?await claude.use("downloads"):null}catch(e){}
+  if(dl){try{await dl.save({filename:IMG.name,data:IMG.blob});toast("画像を保存しました")}catch(e){if(e&&e.code!=="declined")toast("保存できませんでした")}return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(IMG.blob);a.download=IMG.name;document.body.appendChild(a);a.click();a.remove();toast("画像を保存しました")});
+function rr(x,c,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath();x.fillStyle=c;x.fill()}
+async function makeImage(ent){try{await document.fonts.ready}catch(e){}
+  const W=1200,H=675,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  const FJ='"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif',FN='"Chakra Petch","Zen Kaku Gothic New",monospace',FD='"Cinzel","Times New Roman",serif';
+  const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#121a33");bg.addColorStop(1,"#0b1022");x.fillStyle=bg;x.fillRect(0,0,W,H);
+  const ACC="#8ec0ff",GOLD="#e6be62",INK="#e8ecf8",MUTE="#9aa3c4",LINE="#2a3354";
+  x.fillStyle=GOLD;x.font=`700 20px ${FD}`;x.fillText("DRAGON QUEST III · SMARTPHONE · COMPLETION LOG",56,62);
+  x.fillStyle=INK;x.font=`700 40px ${FJ}`;x.fillText("DQ9 星空の守り人の記録",56,112);
+  x.fillStyle=MUTE;x.font=`400 22px ${FJ}`;x.fillText(new Date(ent.at).toLocaleDateString("ja-JP",{year:"numeric",month:"long",day:"numeric"})+" 時点",56,148);
+  rr(x,"rgba(255,255,255,.05)",40,172,520,200,18);
+  x.fillStyle=MUTE;x.font=`700 22px ${FJ}`;x.fillText("総合達成率",64,212);
+  x.fillStyle=ACC;x.font=`700 108px ${FN}`;x.fillText(ent.t.toFixed(1)+"%",60,315);
+  x.fillStyle=INK;x.font=`500 24px ${FJ}`;x.fillText("プレイ時間 "+fmtPT(ent.h,ent.m),64,354);
+  // graph
+  rr(x,"rgba(255,255,255,.05)",580,172,580,200,18);x.fillStyle=MUTE;x.font=`700 20px ${FJ}`;x.fillText("進捗の推移",604,206);
+  const L=(S.log||[]).filter(e=>e.at<=ent.at);const gl=640,gr=1136,gt=222,gb=352;
+  x.strokeStyle=LINE;x.lineWidth=1;x.font=`500 14px ${FN}`;x.fillStyle=MUTE;x.textAlign="right";
+  [0,50,100].forEach(v=>{const y=gb-(gb-gt)*v/100;x.beginPath();x.moveTo(gl,y);x.lineTo(gr,y);x.stroke();x.fillText(v+"%",gl-8,y+5)});x.textAlign="left";
+  if(L.length){let t0=L[0].at,t1=L[L.length-1].at;if(t1===t0){t0-=1;t1+=1}const pts=L.map(e=>[gl+(e.at-t0)/(t1-t0)*(gr-gl),gb-(gb-gt)*e.t/100]);
+    x.strokeStyle=ACC;x.lineWidth=4;x.lineJoin="round";x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();
+    x.fillStyle=ACC;pts.forEach(q=>{x.beginPath();x.arc(q[0],q[1],6,0,Math.PI*2);x.fill()})}
+  // rings
+  const names=["職業・転生", "レベル・能力", "クエストなど", "アイテム"];
+  names.forEach((n,i)=>{const cx=180+i*280,cy=468,R=58,v=ent.p[i]||0;
+    x.lineWidth=14;x.strokeStyle=LINE;x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.stroke();
+    if(v>0){x.strokeStyle=ACC;x.lineCap="round";x.beginPath();x.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(v,100)/100);x.stroke();x.lineCap="butt"}
+    x.fillStyle=INK;x.textAlign="center";x.font=`700 30px ${FN}`;x.fillText(Math.floor(v)+"%",cx,cy+11);
+    x.font=`700 22px ${FJ}`;x.fillText(n,cx,cy+R+36);
+    if(i===1){x.fillStyle=MUTE;x.font=`500 17px ${FN}`;x.fillText("Lv "+(ent.lv||1),cx,cy+R+60)}
+    x.textAlign="left"});
+  // comment & tag
+  let c=ent.c||"";x.font=`500 24px ${FJ}`;x.fillStyle=INK;while(c&&x.measureText("“"+c+"”").width>860)c=c.slice(0,-2)+"…";
+  if(c)x.fillText("“"+c+"”",56,640);
+  x.fillStyle=GOLD;x.font=`700 26px ${FJ}`;x.textAlign="right";x.fillText("#dq9カンスト",W-56,640);x.textAlign="left";
+  return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(),"image/png"))}
+let AX="d";
+$("prog").addEventListener("click",e=>{const sb=e.target.closest("[data-share]");if(sb){const L=S.log||[];if(L.length){showDone(L[L.length-1]);$("rdlg").showModal()}return}const b=e.target.closest("[data-ax]");if(!b)return;AX=b.dataset.ax;document.querySelectorAll("[data-ax]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.ax===AX));renderGraph()});
+function renderGraph(){const L=(S.log||[]);$("histN").textContent=L.length?L.length+"件":"";
+  $("histList").innerHTML=L.slice().reverse().map((e,k)=>`<div class="hi"><div class="t1"><b>${e.t.toFixed(1)}%</b><span>${fmtD(e.at)}</span><span class="mini">${fmtPT(e.h,e.m)}${e.add?`（+${fmtPT(Math.floor(e.add/60),e.add%60)}）`:""}</span>${k===0?`<button class="btn sm" data-share="1">画像・Xに投稿</button>`:""}</div>${e.c?`<div class="c">${esc(e.c)}</div>`:""}${e.n?`<div class="c">${esc(e.n)}</div>`:""}<div class="ch">${esc((e.ch||[]).slice(0,8).join("、"))}${(e.ch||[]).length>8?` ほか${e.ch.length-8}件`:""}</div></div>`).join("")||`<div class="hi">まだ反映していません。</div>`;
+  if(!L.length){$("graph").innerHTML=`<div class="em">記録を変えて「反映」を押すと、ここに進捗の推移が表示されます。</div>`;return}
+  const W=340,H=130,l=30,r=10,t=8,b=22;const xs=L.map(e=>AX==="d"?e.at:(e.h*60+e.m));let x0=Math.min(...xs),x1=Math.max(...xs);if(x1===x0){x0-=1;x1+=1}
+  const X=v=>l+(v-x0)/(x1-x0)*(W-l-r),Y=v=>t+(1-v/100)*(H-t-b);
+  const pts=L.map((e,i)=>[X(xs[i]),Y(e.t)]);
+  const lab=v=>AX==="d"?new Date(v).toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"}):Math.floor(v/60)+"h";
+  let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="進捗率の推移">`;
+  [0,50,100].forEach(v=>g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-4}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="var(--mute)">${v}%</text>`);
+  g+=`<text x="${l}" y="${H-6}" font-size="10" fill="var(--mute)">${lab(x0)}</text><text x="${W-r}" y="${H-6}" text-anchor="end" font-size="10" fill="var(--mute)">${lab(x1)}</text>`;
+  if(pts.length>1)g+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="2"/>`;
+  g+=pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--acc)"><title>${fmtD(L[i].at)}・${fmtPT(L[i].h,L[i].m)}・${L[i].t.toFixed(1)}%</title></circle>`).join("");
+  $("graph").innerHTML=g+"</svg>"}
+function renderAll(){renderMicro();renderPT();renderGraph();renderProg();renderTodo();renderFarm();renderStory();renderJobs();renderStats();renderMagic();renderItems();renderExtra()}
+const h=location.hash.slice(1);if(TABS.includes(h))tab(h);
+renderAll();updBar();
+}
+</script>
+</body>
+</html>
