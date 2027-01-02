@@ -318,7 +318,7 @@ dialog#rdlg h2{font-size:17px;margin:0 0 10px}
 </div>
 <div class="card"><div class="gh"><h2>進捗グラフ</h2><div class="seg" role="group" aria-label="横軸"><button data-ax="d" aria-pressed="true">日付</button><button data-ax="h" aria-pressed="false">プレイ時間</button></div></div><div id="graph"></div><details class="hist"><summary>反映の履歴 <span class="mini" id="histN"></span></summary><div id="histList"></div></details></div>
 <div class="card"><h2>次の取り逃し注意</h2><ul class="todo" id="todoNext"></ul></div>
-<div class="card"><h2>アイテム（目標到達の種類）</h2><div class="cats" id="itemCat"></div></div>
+<div class="card"><h2>アイテム（所持数）</h2><div class="cats" id="itemCat"></div></div>
 <div hidden><div id="jobSum"></div><div id="magSum"></div><div id="xSum"></div></div>
 </section>
 
@@ -536,7 +536,7 @@ const jobSum=()=>{let a=0;const per={};JCH.forEach(([k])=>{const n=JOBS.filter((
 /* レベルは上限に届いていなくても、Lv1→0%・上限→100% の割合で進捗に入れる */
 const statSum=()=>{let a=0;CHARS.forEach(([k])=>{const st=S.st[k]||{};STATS.forEach(([s,,mx])=>{const v=Math.min(mx,+st[s]||0);a+=s==="lv"?Math.max(0,v-1)/(mx-1):v/mx})});return {a,b:CHARS.length*STATS.length}};
 const magSum=()=>{const g={};MAGIC.forEach(([k,t])=>g[k]=[t,0,0]);MG.forEach(m=>{g[m.k][2]++;if(S.mg[m.id])g[m.k][1]++});const a=MG.filter(m=>S.mg[m.id]).length;return {a,b:MG.length,g}};
-const itemSum=()=>{let n=0,t=0,k=0,q=0,qt=0;const grp={};ITEMS().forEach(it=>{const g=itgt(it),v=Math.min(g,S.items[it.id]||0);q+=v;qt+=g;n+=g?v/g:1;t+=1;if(v>=g)k++;const G=grp[it.c]||(grp[it.c]=[0,0]);if(v>=g)G[0]++;G[1]++});return {n,t,k,q,qt,len:ITEMS().length,grp}};
+const itemSum=()=>{let n=0,t=0,k=0,q=0,qt=0;const grp={};ITEMS().forEach(it=>{const g=itgt(it),v=Math.min(g,S.items[it.id]||0);q+=v;qt+=g;n+=g?v/g:1;t+=1;if(v>=g)k++;const G=grp[it.c]||(grp[it.c]=[0,0,0,0]);if(v>=g)G[0]++;G[1]++;G[2]+=v;G[3]+=g});return {n,t,k,q,qt,len:ITEMS().length,grp}};
 function xSum(){const x=S.x||{};const parts=[];
   const pair=(l,a,b)=>{if(+b>0)parts.push([l,Math.min(+a||0,+b),+b])};
   const gT=+x.gilT||9999999;parts.push(["ギル",Math.min(+x.gil||0,gT),gT]);
@@ -555,7 +555,7 @@ function renderProg(){
   $("jobSum").innerHTML=JCH.map(([k,n])=>bar(n,j.per[k],JOBS.length)).join("");
   $("magSum").innerHTML=MAGIC.map(([k])=>bar(m.g[k][0],m.g[k][1],m.g[k][2])).join("");
   $("xSum").innerHTML=x.parts.map(([l,a,b])=>bar(l,a,b)).join("");
-  $("itemCat").innerHTML=ICATS.filter(c=>i.grp[c]).map(c=>bar(c,i.grp[c][0],i.grp[c][1])).join("");
+  $("itemCat").innerHTML=ICATS.filter(c=>i.grp[c]).map(c=>bar(c,i.grp[c][2],i.grp[c][3]).replace("</span>",`<small style="display:block;color:var(--mute)">${i.grp[c][0]}/${i.grp[c][1]}種</small></span>`)).join("");
   const left=TODOS.map((t,i)=>[t,i]).filter(([t,i])=>!tdDone(t,i));
   $("todoNext").innerHTML=left.length?left.slice(0,3).map(([t])=>`<li><span>${esc(t[2])}</span><span class="pill w">${esc(t[4])}</span></li>`).join("")+(left.length>3?`<li><span class="note">ほか ${left.length-3} 件は「時限TODO」タブ</span></li>`:""):`<li><span>取り逃しやすい項目はすべて済みました。</span><span class="pill ok">完了</span></li>`;
 }

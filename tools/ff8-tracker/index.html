@@ -248,7 +248,7 @@ details.cl>summary .mini{margin-left:auto}
 <div class="grid g2">
 <div class="card"><h2>Disc 3 までに終わらせたいこと</h2><p class="note" style="margin:0 0 8px">Disc 4 で勝負できるのは CC団だけで、効率がかなり落ちます。カード勝負でしか集められないカードは Disc 3 までに。<a href="#todo" data-go="todo">時限TODO</a>：<b id="tdProg"></b>　<a href="#farm" data-go="farm">稼ぎどころ</a>：<b id="fpProg"></b></p><ul class="todo" id="todoDisc"></ul></div>
 <div class="card"><h2>カードのレベル別</h2><div class="stack" id="cardLv"></div></div>
-<div class="card"><h2>アイテムの分類別</h2><div class="stack" id="itemCat"></div></div>
+<div class="card"><h2>アイテムの分類別（所持数）</h2><div class="stack" id="itemCat"></div></div>
 <div class="card"><h2>キャラクター別</h2><div class="stack" id="charSum"></div></div>
 <div class="card"><h2>そのほかの内訳</h2><div class="stack" id="xSum"></div></div>
 </div>
@@ -760,7 +760,7 @@ const unwrap=s=>{if(!s)return null;if(typeof s.data==="function")return s.data()
 /* ---------- 集計 ---------- */
 function statSum(){let a=0,b=0,per={};for(const [k,n] of charsOn()){let x=0;const st=S.st[k]||{};for(const [s,,mx] of statsOn()){if((+st[s]||0)>=mx)x++}per[k]=[x,statsOn().length];a+=x;b+=statsOn().length}return {a,b,per}}
 function cardSum(){let n=0,kinds=0,have=0;const lv={};for(const c of CARDS){const v=Math.min(c.max,S.cards[c.id]||0);n+=v;if(v>=c.max)kinds++;if(v>0)have++;const L=lv[c.lv]||(lv[c.lv]=[0,0]);L[0]+=v;L[1]+=c.max}return {n,kinds,have,lv}}
-function itemSum(){let n=0,t=0,kinds=0;const cat={};for(const it of ITEMS){const g=itgt(it),v=Math.min(g,S.items[it.id]||0);n+=v;t+=g;if(v>=g)kinds++;const C=cat[it.c]||(cat[it.c]=[0,0]);C[0]+=v>=g?1:0;C[1]++}return {n,t,kinds,cat}}
+function itemSum(){let n=0,t=0,kinds=0;const cat={};for(const it of ITEMS){const g=itgt(it),v=Math.min(g,S.items[it.id]||0);n+=v;t+=g;if(v>=g)kinds++;const C=cat[it.c]||(cat[it.c]=[0,0,0,0]);C[0]+=v>=g?1:0;C[1]++;C[2]+=v;C[3]+=g}return {n,t,kinds,cat}}
 const pct=(a,b)=>b?a/b*100:0;
 function bar(label,a,b,cls){const p=pct(a,b);return `<div><div class="row"><span>${esc(label)}</span><b>${a.toLocaleString()} / ${b.toLocaleString()}</b></div><div class="bar ${cls||""}"><i style="width:${p}%"></i></div></div>`}
 function ring(p){const R=40,C=2*Math.PI*R;return `<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--chip)" stroke-width="9"/>${p>0?`<circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--acc)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}"/>`:""}</svg><b>${Math.floor(p)}%</b></div>`}
@@ -1052,7 +1052,7 @@ function renderProg(){
    `<div class="goal">${ring(px)}<div><div class="k">EXTRA</div><div class="t">そのほか</div><div class="n">G.F.・魔法・特殊技・武器<br>ギル・SeeD・実績・チャレンジ</div></div></div>`;
   $("xSum").innerHTML=x.parts.map(([l,a,b])=>bar(l,a,b)).join("");
   $("cardLv").innerHTML=Object.keys(c.lv).map(l=>bar("Lv"+l+(l>=8?"（レア）":""),c.lv[l][0],c.lv[l][1],l>=8?"g":"")).join("");
-  $("itemCat").innerHTML=ICATS.map(k=>bar(k+"（種類）",i.cat[k][0],i.cat[k][1])).join("");
+  $("itemCat").innerHTML=ICATS.map(k=>bar(k,i.cat[k][2],i.cat[k][3]).replace("</span>",`<small style="display:block;color:var(--mute)">${i.cat[k][0]}/${i.cat[k][1]}種</small></span>`)).join("");
   $("charSum").innerHTML=charsOn().map(([k,n])=>bar(n,s.per[k][0],s.per[k][1])).join("");
   const need=CARDS.filter(x=>x.lv>=6&&(S.cards[x.id]||0)<x.max);
   const rare=need.filter(x=>x.lv>=8),boss=need.filter(x=>x.lv<8);
